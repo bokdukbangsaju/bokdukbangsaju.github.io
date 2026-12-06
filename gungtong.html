@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>『궁통보감』의 취용 요약표 (역자 첩)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            background-color: #f4f6f9;
+            color: #222;
+            padding: 24px;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 24px 28px;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #d8dee6;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 18px;
+            color: #1e293b;
+        }
+        h1 span.sub {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+        }
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table.gungtong-table {
+            width: 100%;
+            min-width: 960px;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            text-align: center;
+        }
+        table.gungtong-table th,
+        table.gungtong-table td {
+            border: 1px solid #475569;
+            padding: 6px 4px;
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+        table.gungtong-table thead th {
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 14.5px;
+            padding: 8px 4px;
+        }
+        .header-split {
+            position: relative;
+            background-color: #cbd5e1 !important;
+            min-width: 72px;
+        }
+        .header-split .top-right {
+            display: block;
+            text-align: right;
+            padding-right: 4px;
+            font-size: 13px;
+        }
+        .header-split .bottom-left {
+            display: block;
+            text-align: left;
+            padding-left: 4px;
+            font-size: 13px;
+        }
+        .col-ilgan {
+            width: 44px;
+            font-weight: 700;
+            font-size: 15px;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .col-type {
+            width: 52px;
+            font-weight: 600;
+            font-size: 12.5px;
+            color: #334155;
+        }
+        .row-yongsin {
+            background-color: #ffffff;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .row-yongsin:hover {
+            background-color: #eff6ff;
+        }
+        .row-bojo {
+            background-color: #fcfcfd;
+            color: #334155;
+            font-size: 12.5px;
+        }
+        .row-bojo:hover {
+            background-color: #f8fafc;
+        }
+        .row-bojo td:last-child,
+        .row-yongsin td:last-child {
+            border-bottom-width: 2px;
+            border-bottom-color: #334155;
+        }
+        .multi-line {
+            display: inline-block;
+            line-height: 1.25;
+            font-size: 12px;
+        }
+        .note {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>『궁통보감』의 취용 요약표 <span class="sub">(역자 첩)</span></h1>
+        <div class="table-wrapper">
+            <table class="gungtong-table" id="gungtongTable"></table>
+        </div>
+        <p class="note">※ 첨부된 「궁통보감」 취용 요약표 이미지를 기준으로 각 일간(甲~癸) 및 월지(寅~丑)별 용신과 보조를 정리한 표입니다.</p>
+    </div>
+
+    <script>
+        const branches = ["寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥", "子", "丑"];
+
+        // 각 일간별 [용신(12개), 보조(12개)] 데이터
+        const gungtongData = [
+            {
+                ilgan: "甲",
+                yongsin: ["丙", "庚", "庚", "癸", "癸", "癸", "丁", "丁", "甲", "庚", "丁", "丁"],
+                bojo: [
+                    "癸",
+                    '<span class="multi-line">丙丁<br>戊己</span>',
+                    "丁壬",
+                    "丁庚",
+                    "丁庚",
+                    "庚丁",
+                    "壬庚",
+                    "丙庚",
+                    '<span class="multi-line">庚丁<br>壬癸</span>',
+                    '<span class="multi-line">丁丙<br>戊</span>',
+                    '<span class="multi-line">庚丙<br>戊</span>',
+                    "庚丙"
+                ]
+            },
+            {
+                ilgan: "乙",
+                yongsin: ["丙", "丙", "癸", "癸", "癸", "癸", "丙", "癸", "癸", "丙", "丙", "丙"],
+                bojo: ["癸", "癸", "丙戊", "辛", "丙", "丙", "癸己", "丙丁", "辛", "戊", "", ""]
+            },
+            {
+                ilgan: "丙",
+                yongsin: ["壬", "壬", "壬", "壬", "壬", "壬", "壬", "壬", "甲", "甲", "壬", "壬"],
+                bojo: [
+                    "庚",
+                    "庚己",
+                    "甲",
+                    "庚癸",
+                    "庚",
+                    "庚",
+                    "戊",
+                    "癸",
+                    "壬",
+                    '<span class="multi-line">戊庚<br>壬</span>',
+                    "戊己",
+                    "甲"
+                ]
+            },
+            {
+                ilgan: "丁",
+                yongsin: ["甲", "庚", "甲", "甲", "壬", "甲", "甲", "甲", "甲", "甲", "甲", "甲"],
+                bojo: [
+                    "庚壬",
+                    "甲",
+                    "庚",
+                    "庚",
+                    "庚癸",
+                    "壬庚",
+                    '<span class="multi-line">庚丙<br>戊</span>',
+                    '<span class="multi-line">庚丙<br>戊</span>',
+                    "庚戊",
+                    "庚",
+                    "庚",
+                    "庚"
+                ]
+            },
+            {
+                ilgan: "戊",
+                yongsin: ["丙", "丙", "甲", "甲", "壬", "癸", "丙", "丙", "甲", "甲", "丙", "丙"],
+                bojo: ["甲癸", "甲癸", "丙癸", "丙癸", "甲丙", "丙甲", "癸甲", "癸", "丙癸", "丙", "甲", "甲"]
+            },
+            {
+                ilgan: "己",
+                yongsin: ["丙", "甲", "丙", "癸", "癸", "癸", "丙", "丙", "甲", "丙", "丙", "丙"],
+                bojo: ["庚甲", "癸丙", "癸甲", "丙辛", "丙辛", "丙辛", "癸", "癸", "丙癸", "甲戊", "甲戊", "甲戊"]
+            },
+            {
+                ilgan: "庚",
+                yongsin: ["丙", "丁", "甲", "壬", "壬", "丁", "丁", "丁", "甲", "丁", "丁", "丙"],
+                bojo: [
+                    '<span class="multi-line">戊甲<br>壬丁</span>',
+                    '<span class="multi-line">甲庚<br>丙</span>',
+                    '<span class="multi-line">丁壬<br>癸</span>',
+                    '<span class="multi-line">戊丙<br>丁</span>',
+                    "癸",
+                    "甲",
+                    "甲",
+                    "甲丙",
+                    "壬",
+                    "丙",
+                    "甲丙",
+                    "丁甲"
+                ]
+            },
+            {
+                ilgan: "辛",
+                yongsin: ["己", "壬", "壬", "壬", "壬", "壬", "壬", "壬", "壬", "壬", "丙", "丙"],
+                bojo: [
+                    "壬庚",
+                    "甲",
+                    "甲",
+                    "甲癸",
+                    "己癸",
+                    "庚甲",
+                    "甲戊",
+                    "甲",
+                    "甲",
+                    "丙",
+                    '<span class="multi-line">戊壬<br>甲</span>',
+                    '<span class="multi-line">壬戊<br>己</span>'
+                ]
+            },
+            {
+                ilgan: "壬",
+                yongsin: ["庚", "庚", "甲", "壬", "癸", "辛", "戊", "甲", "甲", "戊", "戊", "丙"],
+                bojo: [
+                    "丙戊",
+                    "辛戊",
+                    "庚",
+                    '<span class="multi-line">辛庚<br>癸</span>',
+                    "庚辛",
+                    "甲",
+                    "丁",
+                    "庚",
+                    "丙",
+                    "丙庚",
+                    "丙",
+                    "丁甲"
+                ]
+            },
+            {
+                ilgan: "癸",
+                yongsin: ["辛", "庚", "丙", "辛", "庚", "庚", "丁", "辛", "辛", "庚", "丙", "丙"],
+                bojo: [
+                    "丙",
+                    "辛",
+                    "辛甲",
+                    "",
+                    '<span class="multi-line">辛壬<br>癸</span>',
+                    "辛壬",
+                    "",
+                    "丙",
+                    '<span class="multi-line">甲壬<br>癸</span>',
+                    '<span class="multi-line">辛戊<br>丁</span>',
+                    "辛",
+                    "丁"
+                ]
+            }
+        ];
+
+        function buildTable() {
+            const table = document.getElementById("gungtongTable");
+
+            let theadHtml = `
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="header-split">
+                            <span class="top-right">월지</span>
+                            <span class="bottom-left">일간</span>
+                        </th>
+                        <th rowspan="2" class="col-type">구분</th>
+                        ${branches.map(b => `<th>${b}</th>`).join("")}
+                    </tr>
+                </thead>
+            `;
+
+            let tbodyHtml = "<tbody>";
+
+            gungtongData.forEach(item => {
+                // 용신 행
+                tbodyHtml += `
+                    <tr class="row-yongsin">
+                        <td rowspan="2" class="col-ilgan">${item.ilgan}</td>
+                        <td class="col-type">용신</td>
+                        ${item.yongsin.map(val => `<td>${val}</td>`).join("")}
+                    </tr>
+                `;
+
+                // 보조 행
+                tbodyHtml += `
+                    <tr class="row-bojo">
+                        <td class="col-type">보조</td>
+                        ${item.bojo.map(val => `<td>${val}</td>`).join("")}
+                    </tr>
+                `;
+            });
+
+            tbodyHtml += "</tbody>";
+            table.innerHTML = theadHtml + tbodyHtml;
+        }
+
+        buildTable();
+    </script>
+</body>
+</html>
