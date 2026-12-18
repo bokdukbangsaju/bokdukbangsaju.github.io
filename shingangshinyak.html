@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 사주 신강할까? 신약할까? - 목요일사주 강약 계산기</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard / Noto Sans KR Web Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+        /* 전통 만세력 오행 색상 토큰 */
+        .oheng-wood { background-color: #22c55e; color: #ffffff; border-color: #16a34a; }
+        .oheng-fire { background-color: #ef4444; color: #ffffff; border-color: #dc2626; }
+        .oheng-earth { background-color: #eab308; color: #1e293b; border-color: #ca8a04; }
+        .oheng-metal { background-color: #f8fafc; color: #1e293b; border-color: #64748b; }
+        .oheng-water { background-color: #1e293b; color: #ffffff; border-color: #0f172a; }
+
+        /* 내 편 / 네 편 카드 강조 */
+        .my-team-card {
+            box-shadow: 0 0 0 3px #f59e0b, 0 8px 16px -4px rgba(245, 158, 11, 0.25);
+            transform: translateY(-2px);
+        }
+        .other-team-card {
+            opacity: 0.72;
+            filter: saturate(0.8);
+        }
+        .day-master-card {
+            box-shadow: 0 0 0 4px #6366f1, 0 10px 20px -5px rgba(99, 102, 241, 0.35);
+        }
+        /* 부드러운 전환 애니메이션 */
+        .transition-all-smooth {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* 토글 스위치 */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-100 text-indigo-700">목요일사주 용신찾기 1편</span>
+                    <span class="text-xs text-slate-400 font-medium">10점 만점 기준 시각화</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tracking-tight">내 사주 신강할까? 신약할까?</h1>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span>신강·신약은 <strong>사주의 체력</strong>을 의미합니다.</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+
+        <!-- 1. 만세력 8글자 입력 & 원국 시각화 카드 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">사주 팔자(8글자) 입력 및 원국 분석</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">전통 만세력 순서(오른쪽 → 왼쪽: 연주·월주·일주·시주)로 배치되어 있습니다. 각 글자를 클릭해 변경하세요.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-medium">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm ring-2 ring-amber-500 inline-block bg-white"></span> 내 편 (득점)</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm border border-slate-300 opacity-60 inline-block bg-slate-100"></span> 네 편 (0점)</span>
+                </div>
+            </div>
+
+            <!-- 4기둥 그리드 (HTML 상 좌->우: 시주, 일주, 월주, 연주) -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-2xl mx-auto">
+                <!-- 시주 (時柱) -->
+                <div id="pillar-hour" class="flex flex-col items-center gap-2 transition-all-smooth">
+                    <div class="text-center">
+                        <div class="text-xs sm:text-sm font-bold text-slate-700">시주(時柱)</div>
+                        <div class="text-[10px] sm:text-xs text-slate-400">태어난 시</div>
+                    </div>
+                    <!-- 시간 -->
+                    <div class="w-full relative">
+                        <div id="badge-hour-stem" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-slate-100 text-slate-500 truncate">득세 (1점)</div>
+                        <div id="card-hour-stem" onclick="openPicker('hour', 'stem')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-hour-stem" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-hour-stem" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-hour-stem" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                    <!-- 시지 -->
+                    <div class="w-full relative mt-1">
+                        <div id="badge-hour-branch" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-slate-100 text-slate-500 truncate">득세 (1점)</div>
+                        <div id="card-hour-branch" onclick="openPicker('hour', 'branch')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-hour-branch" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-hour-branch" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-hour-branch" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                </div>
+
+                <!-- 일주 (日柱) -->
+                <div id="pillar-day" class="flex flex-col items-center gap-2">
+                    <div class="text-center">
+                        <div class="text-xs sm:text-sm font-extrabold text-indigo-700">일주(日柱)</div>
+                        <div class="text-[10px] sm:text-xs text-indigo-500 font-medium">나(일간) 중심</div>
+                    </div>
+                    <!-- 일간 (나) -->
+                    <div class="w-full relative">
+                        <div class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-indigo-600 text-white truncate">나 (일간·0점)</div>
+                        <div id="card-day-stem" onclick="openPicker('day', 'stem')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 day-master-card flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-day-stem" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-day-stem" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-day-stem" class="mt-1 text-center text-[10px] sm:text-xs font-bold text-indigo-600">기준 오행</div>
+                    </div>
+                    <!-- 일지 -->
+                    <div class="w-full relative mt-1">
+                        <div id="badge-day-branch" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-amber-100 text-amber-800 truncate">득지 (2점)</div>
+                        <div id="card-day-branch" onclick="openPicker('day', 'branch')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-day-branch" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-day-branch" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-day-branch" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                </div>
+
+                <!-- 월주 (月柱) -->
+                <div id="pillar-month" class="flex flex-col items-center gap-2">
+                    <div class="text-center">
+                        <div class="text-xs sm:text-sm font-bold text-slate-700">월주(月柱)</div>
+                        <div class="text-[10px] sm:text-xs text-slate-400">태어난 달</div>
+                    </div>
+                    <!-- 월간 -->
+                    <div class="w-full relative">
+                        <div id="badge-month-stem" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-slate-100 text-slate-500 truncate">득세 (1점)</div>
+                        <div id="card-month-stem" onclick="openPicker('month', 'stem')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-month-stem" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-month-stem" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-month-stem" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                    <!-- 월지 -->
+                    <div class="w-full relative mt-1">
+                        <div id="badge-month-branch" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-rose-100 text-rose-800 truncate">득령 (3점)</div>
+                        <div id="card-month-branch" onclick="openPicker('month', 'branch')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-month-branch" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-month-branch" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-month-branch" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                </div>
+
+                <!-- 연주 (年柱) -->
+                <div id="pillar-year" class="flex flex-col items-center gap-2">
+                    <div class="text-center">
+                        <div class="text-xs sm:text-sm font-bold text-slate-700">연주(年柱)</div>
+                        <div class="text-[10px] sm:text-xs text-slate-400">태어난 해</div>
+                    </div>
+                    <!-- 연간 -->
+                    <div class="w-full relative">
+                        <div id="badge-year-stem" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-slate-100 text-slate-500 truncate">득세 (1점)</div>
+                        <div id="card-year-stem" onclick="openPicker('year', 'stem')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-year-stem" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-year-stem" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-year-stem" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                    <!-- 연지 -->
+                    <div class="w-full relative mt-1">
+                        <div id="badge-year-branch" class="text-center text-[10px] sm:text-xs font-bold py-0.5 px-1.5 rounded-t-lg bg-slate-100 text-slate-500 truncate">득세 (1점)</div>
+                        <div id="card-year-branch" onclick="openPicker('year', 'branch')" class="cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none">
+                            <span id="hanja-year-branch" class="text-2xl sm:text-4xl font-extrabold leading-none"></span>
+                            <span id="hangul-year-branch" class="text-[11px] sm:text-xs font-semibold mt-1 opacity-90"></span>
+                        </div>
+                        <div id="team-year-branch" class="mt-1 text-center text-[10px] sm:text-xs font-bold"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 일간 기준 '내 편 오행' 안내 칩 -->
+            <div id="myTeamSummaryBanner" class="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <!-- JS 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 3. 점수 계산 결과 & 스펙트럼 시각화 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-6">
+            <!-- 상단 결과 요약 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div>
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">자동 계산 결과</div>
+                    <div class="flex items-baseline gap-3">
+                        <span id="result-score" class="text-4xl sm:text-5xl font-black text-slate-900">7</span>
+                        <span id="result-max-score" class="text-lg font-bold text-slate-400">/ 10점</span>
+                        <span id="result-badge" class="ml-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold">신강(身強)</span>
+                    </div>
+                </div>
+                <div class="sm:text-right max-w-md">
+                    <p id="result-desc" class="text-sm font-medium text-slate-700 leading-relaxed"></p>
+                    <p id="result-warning" class="text-xs font-semibold text-rose-600 mt-1.5 hidden"></p>
+                </div>
+            </div>
+
+            <!-- 스펙트럼 게이지 바 -->
+            <div>
+                <div class="flex justify-between items-center text-xs font-bold text-slate-600 mb-2">
+                    <span>사주 강약 판정 구간</span>
+                    <span id="gauge-mode-label" class="text-indigo-600">10점 만점 기준</span>
+                </div>
+                <div class="relative pt-7 pb-6">
+                    <!-- 현재 점수 마커 -->
+                    <div id="score-marker" class="absolute top-0 -translate-x-1/2 transition-all-smooth z-20 flex flex-col items-center">
+                        <div id="marker-label" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold text-white bg-slate-900 shadow-md whitespace-nowrap">7점</div>
+                        <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[6px] border-t-slate-900"></div>
+                    </div>
+
+                    <!-- 게이지 바 트랙 -->
+                    <div id="gauge-track" class="w-full h-7 rounded-full overflow-hidden flex shadow-inner border border-slate-200 relative">
+                        <!-- JS로 10점/8점 구간 동적 렌더링 -->
+                    </div>
+
+                    <!-- 눈금 라벨 -->
+                    <div id="gauge-ticks" class="flex justify-between text-[11px] font-semibold text-slate-400 mt-2 px-0.5">
+                        <!-- JS 동적 렌더링 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 점수 구성 수식 시각화 -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                <div class="text-xs font-bold text-slate-500 mb-2.5">점수 합산 수식 (내 편 글자)</div>
+                <div id="formula-container" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+                    <!-- JS 동적 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 줄다리기 비율 시각화 -->
+            <div>
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-2">
+                    <span class="text-amber-700 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        내 편 (비겁+인성): <span id="tug-my-score">7점 (70%)</span>
+                    </span>
+                    <span class="text-slate-600 flex items-center gap-1.5">
+                        네 편 (식상+재성+관성): <span id="tug-other-score">3점 (30%)</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    </span>
+                </div>
+                <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 shadow-inner">
+                    <div id="tug-my-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all-smooth flex items-center justify-center text-[10px] font-bold text-white" style="width: 70%;"></div>
+                    <div id="tug-other-bar" class="h-full bg-gradient-to-r from-slate-400 to-slate-500 transition-all-smooth flex items-center justify-center text-[10px] font-bold text-white" style="width: 30%;"></div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5 text-center">줄다리기에서 내 편이 많으면 신강, 적으면 신약이 됩니다. (일간 0점 제외 기준)</p>
+            </div>
+        </section>
+
+        <!-- 4. 핵심 태도 & 학습 참고 섹션 -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 만세력 입력 전 2가지 주의사항 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-black">!</span>
+                    만세력 입력 전 확인할 2가지 주의사항
+                </h3>
+                <div class="space-y-3 text-xs sm:text-sm">
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-800 mb-1">1. 야자시·조자시 (밤 11:30 ~ 새벽 1:30 출생)</div>
+                        <p class="text-slate-600 leading-relaxed">날짜가 넘어가는 경계 시간이라 기준에 따라 일주가 바뀔 수 있습니다. 보통 조자시를 기준으로 보지만, 살아온 삶과 연계해야 하므로 <strong>당일과 다음 날을 모두 입력해 비교</strong>해 보는 것이 좋습니다.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="font-bold text-slate-800 mb-1">2. 서머타임 (Summer Time) 적용 시기</div>
+                        <p class="text-slate-600 leading-relaxed"><strong>1948~1951년, 1955~1960년, 1987~1988년 (약 5~9월)</strong> 출생자는 시간이 1시간 앞당겨 기록되었을 수 있습니다. 부모님이 기억하는 시간이 서머타임 적용 시간 그대로라면 만세력 앱이 자동으로 보정해 줍니다.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 일간별 내 편 오행 색상 요약표 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-black">표</span>
+                    일간별 '내 편' 오행 색상 요약표
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="py-2 pr-2 font-bold">일간(나)</th>
+                                <th class="py-2 px-2 font-bold">내 편 (비겁+인성)</th>
+                                <th class="py-2 pl-2 font-bold">원리</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="py-2.5 pr-2 font-bold"><span class="inline-block w-2.5 h-2.5 rounded-full bg-green-500 mr-1.5"></span>목(甲·乙)</td>
+                                <td class="py-2.5 px-2 font-semibold text-slate-800">목(초록) + 수(검정)</td>
+                                <td class="py-2.5 pl-2 text-slate-500">수생목</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 pr-2 font-bold"><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1.5"></span>화(丙·丁)</td>
+                                <td class="py-2.5 px-2 font-semibold text-slate-800">화(빨강) + 목(초록)</td>
+                                <td class="py-2.5 pl-2 text-slate-500">목생화</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 pr-2 font-bold"><span class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-500 mr-1.5"></span>토(戊·己)</td>
+                                <td class="py-2.5 px-2 font-semibold text-slate-800">토(노랑) + 화(빨강)</td>
+                                <td class="py-2.5 pl-2 text-slate-500">화생토</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 pr-2 font-bold"><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-200 border border-slate-400 mr-1.5"></span>금(庚·辛)</td>
+                                <td class="py-2.5 px-2 font-semibold text-slate-800">금(흰색) + 토(노랑)</td>
+                                <td class="py-2.5 pl-2 text-slate-500">토생금</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2.5 pr-2 font-bold"><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-800 mr-1.5"></span>수(壬·癸)</td>
+                                <td class="py-2.5 px-2 font-semibold text-slate-800">수(검정) + 금(흰색)</td>
+                                <td class="py-2.5 pl-2 text-slate-500">금생수</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 핵심 태도 안내 배너 -->
+        <section class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+            <div class="text-xl shrink-0 mt-0.5">💡</div>
+            <div class="text-xs sm:text-sm text-indigo-900 leading-relaxed">
+                <strong>중요한 태도:</strong> 신강·신약 점수가 높다고 좋아하거나 낮다고 실망할 일이 아닙니다. 사주의 강약은 내 사주에 필요한 핵심 오행인 <strong>용신(用神)</strong>을 찾기 위한 기초 단계이며, 반드시 <strong>대운(운의 흐름)</strong>과 함께 보아야 합니다.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 글자 선택 모달 (10천간 / 12지지 선택기) -->
+    <div id="pickerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closePicker(event)">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                <h3 id="pickerTitle" class="text-lg font-extrabold text-slate-900">글자 선택</h3>
+                <button onclick="forceClosePicker()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+            <div id="pickerGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
+                <!-- JS 동적 버튼 생성 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 명리학 오행 및 간지 데이터 정의 ---
+        const STEMS = [
+            { hanja: '甲', hangul: '갑', oheng: 'wood', name: '목' },
+            { hanja: '乙', hangul: '을', oheng: 'wood', name: '목' },
+            { hanja: '丙', hangul: '병', oheng: 'fire', name: '화' },
+            { hanja: '丁', hangul: '정', oheng: 'fire', name: '화' },
+            { hanja: '戊', hangul: '무', oheng: 'earth', name: '토' },
+            { hanja: '己', hangul: '기', oheng: 'earth', name: '토' },
+            { hanja: '庚', hangul: '경', oheng: 'metal', name: '금' },
+            { hanja: '辛', hangul: '신', oheng: 'metal', name: '금' },
+            { hanja: '壬', hangul: '임', oheng: 'water', name: '수' },
+            { hanja: '癸', hangul: '계', oheng: 'water', name: '수' }
+        ];
+
+        const BRANCHES = [
+            { hanja: '子', hangul: '자', oheng: 'water', name: '수' },
+            { hanja: '丑', hangul: '축', oheng: 'earth', name: '토' },
+            { hanja: '寅', hangul: '인', oheng: 'wood', name: '목' },
+            { hanja: '卯', hangul: '묘', oheng: 'wood', name: '목' },
+            { hanja: '辰', hangul: '진', oheng: 'earth', name: '토' },
+            { hanja: '巳', hangul: '사', oheng: 'fire', name: '화' },
+            { hanja: '午', hangul: '오', oheng: 'fire', name: '화' },
+            { hanja: '未', hangul: '미', oheng: 'earth', name: '토' },
+            { hanja: '申', hangul: '신', oheng: 'metal', name: '금' },
+            { hanja: '酉', hangul: '유', oheng: 'metal', name: '금' },
+            { hanja: '戌', hangul: '술', oheng: 'earth', name: '토' },
+            { hanja: '亥', hangul: '해', oheng: 'water', name: '수' }
+        ];
+
+        // 오행별 '내 편' (비겁 + 인성) 정의
+        const OHENG_INFO = {
+            wood:  { label: '목(木)', colorName: '초록', myTeam: ['wood', 'water'], desc: '물이 나무를 키워줌 (수생목)' },
+            fire:  { label: '화(火)', colorName: '빨강', myTeam: ['fire', 'wood'], desc: '나무가 불을 지펴줌 (목생화)' },
+            earth: { label: '토(土)', colorName: '노랑', myTeam: ['earth', 'fire'], desc: '불이 타고 남은 재가 흙이 됨 (화생토)' },
+            metal: { label: '금(金)', colorName: '흰색', myTeam: ['metal', 'earth'], desc: '흙 속에서 쇠·보석이 나옴 (토생금)' },
+            water: { label: '수(水)', colorName: '검정', myTeam: ['water', 'metal'], desc: '쇠·바위에서 물이 생겨남 (금생수)' }
+        };
+
+        // 현재 사주 상태 (초기 기본값)
+        let currentSaju = {
+            year:  { stem: '癸', branch: '巳' },
+            month: { stem: '戊', branch: '亥' },
+            day:   { stem: '甲', branch: '寅' },
+            hour:  { stem: '丙', branch: '寅' }
+        };
+        let pickerTarget = null; // { pillar, type }
+
+        // 헬퍼: 한자 정보 찾기
+        function getCharInfo(hanja, type) {
+            const list = type === 'stem' ? STEMS : BRANCHES;
+            return list.find(item => item.hanja === hanja) || list[0];
+        }
+
+        // 헬퍼: 오행 CSS 클래스
+        function getOhengClass(oheng) {
+            return `oheng-${oheng}`;
+        }
+
+        // --- 2. 글자 선택 모달 열기/닫기 ---
+        function openPicker(pillar, type) {
+            pickerTarget = { pillar, type };
+            const titleMap = {
+                year: '연주', month: '월주', day: '일주', hour: '시주'
+            };
+            const typeMap = { stem: '천간 (윗글자)', branch: '지지 (아랫글자)' };
+            document.getElementById('pickerTitle').innerText = `${titleMap[pillar]} ${typeMap[type]} 선택`;
+
+            const grid = document.getElementById('pickerGrid');
+            const list = type === 'stem' ? STEMS : BRANCHES;
+            grid.innerHTML = '';
+
+            list.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = `flex flex-col items-center justify-center p-2.5 rounded-xl border-2 font-bold transition-all-smooth hover:scale-105 active:scale-95 ${getOhengClass(item.oheng)}`;
+                btn.innerHTML = `
+                    <span class="text-2xl leading-none">${item.hanja}</span>
+                    <span class="text-xs mt-1 opacity-90">${item.hangul}(${item.name})</span>
+                `;
+                btn.onclick = () => selectChar(item.hanja);
+                grid.appendChild(btn);
+            });
+
+            const modal = document.getElementById('pickerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function selectChar(hanja) {
+            if (!pickerTarget) return;
+            currentSaju[pickerTarget.pillar][pickerTarget.type] = hanja;
+            forceClosePicker();
+            renderAll();
+        }
+
+        function closePicker(event) {
+            if (event.target.id === 'pickerModal') forceClosePicker();
+        }
+
+        function forceClosePicker() {
+            const modal = document.getElementById('pickerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pickerTarget = null;
+        }
+
+        // --- 4. 핵심 계산 및 화면 전체 렌더링 ---
+        function renderAll() {
+            // 일간(나) 기준 오행 파악
+            const dayStemInfo = getCharInfo(currentSaju.day.stem, 'stem');
+            const myOheng = dayStemInfo.oheng;
+            const myTeamOhengs = OHENG_INFO[myOheng].myTeam;
+
+            // 자리별 정의 (배점 포함)
+            const positions = [
+                { pillar: 'month', type: 'branch', label: '월지', score: 3, role: '득령' },
+                { pillar: 'day',   type: 'branch', label: '일지', score: 2, role: '득지' },
+                { pillar: 'year',  type: 'stem',   label: '연간', score: 1, role: '득세' },
+                { pillar: 'year',  type: 'branch', label: '연지', score: 1, role: '득세' },
+                { pillar: 'month', type: 'stem',   label: '월간', score: 1, role: '득세' },
+                { pillar: 'hour',  type: 'stem',   label: '시간', score: 1, role: '득세' },
+                { pillar: 'hour',  type: 'branch', label: '시지', score: 1, role: '득세' }
+            ];
+
+            // 일간(나) 카드 렌더링
+            renderSingleCard('day', 'stem', dayStemInfo, true, false, 0);
+
+            // 점수 합산 계산
+            // 점수 합산 계산 (10점 만점 고정)
+            let totalMyScore = 0;
+            const maxScore = 10;
+            let scoringDetails = [];
+
+            positions.forEach(pos => {
+                const info = getCharInfo(currentSaju[pos.pillar][pos.type], pos.type);
+                const isMyTeam = myTeamOhengs.includes(info.oheng);
+
+                renderSingleCard(pos.pillar, pos.type, info, false, isMyTeam, pos.score);
+
+                if (isMyTeam) {
+                    totalMyScore += pos.score;
+                    scoringDetails.push({
+                        label: `${pos.label} ${info.hangul}`,
+                        score: pos.score,
+                        role: pos.role,
+                        oheng: info.oheng
+                    });
+                }
+            });
+
+            // 4-1. 내 편 오행 안내 배너 렌더링
+            const team1 = OHENG_INFO[myTeamOhengs[0]];
+            const team2 = OHENG_INFO[myTeamOhengs[1]];
+            document.getElementById('myTeamSummaryBanner').innerHTML = `
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold text-slate-500">나(일간):</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getOhengClass(myOheng)}">${dayStemInfo.hanja}(${dayStemInfo.hangul}) · ${OHENG_INFO[myOheng].label}</span>
+                    <span class="text-slate-400 font-bold">→</span>
+                    <span class="text-xs font-bold text-slate-700">내 편 오행:</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getOhengClass(myTeamOhengs[0])}">${team1.label}</span>
+                    <span class="text-slate-400 font-bold">+</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getOhengClass(myTeamOhengs[1])}">${team2.label}</span>
+                </div>
+                <div class="text-xs font-medium text-slate-500">${OHENG_INFO[myOheng].desc}</div>
+            `;
+
+            // 4-2. 판정 결과 텍스트 및 색상
+            const resultScoreEl = document.getElementById('result-score');
+            const resultMaxEl = document.getElementById('result-max-score');
+            const resultBadgeEl = document.getElementById('result-badge');
+            const resultDescEl = document.getElementById('result-desc');
+            const resultWarnEl = document.getElementById('result-warning');
+
+            resultScoreEl.innerText = totalMyScore;
+            resultMaxEl.innerText = `/ ${maxScore}점`;
+            resultWarnEl.classList.add('hidden');
+
+            // 일반 모드 (10점 만점)
+            if (totalMyScore >= 9) {
+                resultBadgeEl.innerText = '극신강(極身強)';
+                resultBadgeEl.className = 'ml-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold bg-rose-600 text-white';
+                resultDescEl.innerText = '내 편 에너지가 매우 강한 극신강 구간입니다.';
+                resultWarnEl.innerText = '※ 주의: 9점 이상은 점수만으로 단정하지 말고, 살아온 인생을 반추하며 경우의 수를 함께 살펴야 합니다.';
+                resultWarnEl.classList.remove('hidden');
+            } else if (totalMyScore >= 6) {
+                resultBadgeEl.innerText = totalMyScore === 6 ? '신강(身強 · 중강 경계)' : '신강(身強)';
+                resultBadgeEl.className = 'ml-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold bg-red-100 text-red-700 border border-red-200';
+                resultDescEl.innerText = totalMyScore === 6
+                    ? '신강 구간에 속하지만 중화(5점)와의 경계선(중강)에 있습니다.'
+                    : '내 편이 든든하게 받쳐주는 체력이 강한 신강 사주입니다.';
+            } else if (totalMyScore === 5) {
+                resultBadgeEl.innerText = '중화(中和)';
+                resultBadgeEl.className = 'ml-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
+                resultDescEl.innerText = '오행이 고루 균형을 이루어 흉신·구신이 와도 크게 무너지지 않는 안정적인 사주입니다.';
+            } else if (totalMyScore >= 2) {
+                resultBadgeEl.innerText = totalMyScore === 4 ? '신약(身弱 · 중약 경계)' : '신약(身弱)';
+                resultBadgeEl.className = 'ml-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold bg-blue-100 text-blue-700 border border-blue-200';
+                resultDescEl.innerText = totalMyScore === 4
+                    ? '신약 구간에 속하지만 중화(5점)와의 경계선(중약)에 있습니다.'
+                    : '내 편보다 네 편이 많아 나를 돕는 기운이 필요한 신약 사주입니다.';
+            } else {
+                resultBadgeEl.innerText = '극신약(極身弱)';
+                resultBadgeEl.className = 'ml-2 px-3.5 py-1 rounded-full text-sm sm:text-base font-extrabold bg-blue-700 text-white';
+                resultDescEl.innerText = '내 편 에너지가 매우 적은 극신약 구간입니다.';
+                resultWarnEl.innerText = '※ 주의: 1점 이하는 점수만으로 단정하지 말고, 살아온 인생을 반추하며 경우의 수를 함께 살펴야 합니다.';
+                resultWarnEl.classList.remove('hidden');
+            }
+
+            // 4-3. 스펙트럼 게이지 바 렌더링
+            renderGauge(totalMyScore, maxScore);
+
+            // 4-4. 점수 합산 수식 칩 렌더링
+            const formulaContainer = document.getElementById('formula-container');
+            if (scoringDetails.length === 0) {
+                formulaContainer.innerHTML = `<span class="text-slate-400">내 편 글자 없음 (0점)</span>`;
+            } else {
+                // 점수 높은 순(월지->일지->득세) 정렬
+                scoringDetails.sort((a, b) => b.score - a.score);
+                let chipsHtml = scoringDetails.map((d, idx) => {
+                    const plus = idx > 0 ? '<span class="text-slate-400">+</span>' : '';
+                    return `${plus}<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 shadow-sm text-slate-800">${d.label} <span class="text-amber-600">(${d.score})</span></span>`;
+                }).join('');
+                chipsHtml += `<span class="text-slate-400 mx-1">=</span><span class="px-3 py-1 rounded-lg bg-slate-900 text-white">${totalMyScore}점</span>`;
+                formulaContainer.innerHTML = chipsHtml;
+            }
+
+            // 4-5. 줄다리기 비율 시각화
+            const otherScore = maxScore - totalMyScore;
+            const myPct = Math.round((totalMyScore / maxScore) * 100);
+            const otherPct = 100 - myPct;
+
+            document.getElementById('tug-my-score').innerText = `${totalMyScore}점 (${myPct}%)`;
+            document.getElementById('tug-other-score').innerText = `${otherScore}점 (${otherPct}%)`;
+            document.getElementById('tug-my-bar').style.width = `${myPct}%`;
+            document.getElementById('tug-my-bar').innerText = myPct >= 15 ? `${myPct}%` : '';
+            document.getElementById('tug-other-bar').style.width = `${otherPct}%`;
+            document.getElementById('tug-other-bar').innerText = otherPct >= 15 ? `${otherPct}%` : '';
+        }
+
+        // 개별 글자 카드 렌더링
+        function renderSingleCard(pillar, type, info, isDayMaster, isMyTeam, score) {
+            const card = document.getElementById(`card-${pillar}-${type}`);
+            const hanjaEl = document.getElementById(`hanja-${pillar}-${type}`);
+            const hangulEl = document.getElementById(`hangul-${pillar}-${type}`);
+            const teamEl = document.getElementById(`team-${pillar}-${type}`);
+
+            hanjaEl.innerText = info.hanja;
+            hangulEl.innerText = `${info.hangul} (${info.name})`;
+
+            // 기본 오행 색상 클래스 초기화 후 적용
+            card.className = `cursor-pointer w-full aspect-square rounded-b-xl border-2 flex flex-col items-center justify-center p-1 transition-all-smooth hover:opacity-95 select-none ${getOhengClass(info.oheng)}`;
+
+            if (isDayMaster) {
+                card.classList.add('day-master-card');
+                return;
+            }
+
+            if (isMyTeam) {
+                card.classList.add('my-team-card');
+                teamEl.innerText = `내 편 +${score}`;
+                teamEl.className = 'mt-1 text-center text-[10px] sm:text-xs font-extrabold text-amber-600';
+            } else {
+                card.classList.add('other-team-card');
+                teamEl.innerText = '네 편 (0)';
+                teamEl.className = 'mt-1 text-center text-[10px] sm:text-xs font-medium text-slate-400';
+            }
+        }
+
+        // 게이지 바 렌더링 (10점 만점 고정)
+        function renderGauge(score, maxScore) {
+            const track = document.getElementById('gauge-track');
+            const ticks = document.getElementById('gauge-ticks');
+            const marker = document.getElementById('score-marker');
+            const markerLabel = document.getElementById('marker-label');
+            const modeLabel = document.getElementById('gauge-mode-label');
+
+            modeLabel.innerText = '10점 만점 기준';
+            track.innerHTML = `
+                <div class="h-full bg-blue-500 flex items-center justify-center text-[10px] sm:text-xs font-bold text-white border-r border-white/40" style="width: 40%;">신약 (0~4)</div>
+                <div class="h-full bg-amber-400 flex items-center justify-center text-[10px] sm:text-xs font-bold text-slate-900 border-r border-white/40" style="width: 20%;">중화 (4~6)</div>
+                <div class="h-full bg-red-500 flex items-center justify-center text-[10px] sm:text-xs font-bold text-white" style="width: 40%;">신강 (6~10)</div>
+            `;
+            ticks.innerHTML = Array.from({ length: 11 }, (_, i) => `<span>${i}</span>`).join('');
+
+            const pct = (score / maxScore) * 100;
+            marker.style.left = `${pct}%`;
+            markerLabel.innerText = `${score}점`;
+        }
+
+        // 초기 실행
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
