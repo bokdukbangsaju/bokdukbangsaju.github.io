@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12지지 형·충·회·합·파·해 원형 시각화</title>
+  <style>
+    /* 기본 리셋 및 다크 테마 토큰 */
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .reset-btn {
+      border: 1px solid #475569;
+      background: transparent;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .reset-btn:hover {
+      background: #334155;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 12px;
+      }
+      header h1 {
+        font-size: 1.12rem;
+      }
+    }
+
+    .diagram-card,
+    .info-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+    }
+
+    .diagram-wrap {
+      width: 100%;
+      max-width: 600px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    svg#jiji-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .legend {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sub-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .relation-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 960px) {
+      .relation-list {
+        max-height: none;
+      }
+    }
+
+    .rel-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .rel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .rel-badge {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      flex-shrink: 0;
+    }
+
+    .rel-desc {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+    }
+
+    .branch-node {
+      cursor: pointer;
+    }
+
+    .branch-node circle.main-circle {
+      transition: transform 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .branch-node:hover circle.main-circle {
+      stroke-width: 4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>12지지 형·충·회·합·파·해 원형 시각화</h1>
+        <p>방위·원형 구조로 보는 12지지 역학 — 관계 필터를 켜고 끄거나, 지지(午~巳)를 클릭해 연결 관계를 확인하세요.</p>
+      </div>
+    </header>
+
+    <!-- 관계별 필터 및 선택 해제 툴바 -->
+    <div class="toolbar">
+      <div class="filter-group" id="filter-group"></div>
+      <button type="button" class="reset-btn" id="clear-selection-btn">선택 해제</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- 좌/상단: 12지지 원형 다이어그램 -->
+      <section class="diagram-card">
+        <div class="diagram-wrap">
+          <svg id="jiji-svg" viewBox="-320 -320 640 640" aria-label="12지지 원형 다이어그램">
+            <defs>
+              <marker id="arrow-chung" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#ef4444" />
+              </marker>
+            </defs>
+            <g id="layer-banghap"></g>
+            <g id="layer-samhap"></g>
+            <g id="layer-yukap"></g>
+            <g id="layer-chung"></g>
+            <g id="layer-hyung"></g>
+            <g id="layer-pa"></g>
+            <g id="layer-hae"></g>
+            <circle cx="0" cy="0" r="215" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" />
+            <g id="layer-nodes"></g>
+          </svg>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background:#22c55e;"></span>방합: 계절·방위 영역(寅卯辰·巳午未·申酉戌·亥子丑)</div>
+          <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span>삼합: 원 안의 삼각형(申子辰·亥卯未·寅午戌·巳酉丑)</div>
+          <div class="legend-item"><span class="dot" style="background:#a3e635;"></span>육합: 짝을 잇는 곡선(子丑·寅亥·卯戌·辰酉·巳申·午未)</div>
+          <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>충: 180° 정면 대립 직선</div>
+          <div class="legend-item"><span class="dot" style="background:#c084fc;"></span>형: 마찰·조율 점선(삼형·자형)</div>
+          <div class="legend-item"><span class="dot" style="background:#fb923c;"></span>파: 균열 파선</div>
+          <div class="legend-item"><span class="dot" style="background:#2dd4bf;"></span>해: 방해·엇갈림 꺾은선</div>
+        </div>
+      </section>
+
+      <!-- 우/하단: 상세 관계 설명 패널 -->
+      <aside class="info-card">
+        <h2 id="info-title">전체 12지지 관계 요약</h2>
+        <p class="sub-note" id="info-subtitle">지지를 클릭하면 해당 글자와 연결된 관계만 밝게 강조되고 상세 설명이 나타납니다.</p>
+        <div class="relation-list" id="relation-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // 12지지 배치 순서: 午·未·申·酉·戌·亥·子·丑·寅·卯·辰·巳 (30도 간격 원형 배치)
+    const BRANCHES = [
+      { key: "午", hanja: "午", kor: "오", ohaeng: "火", color: "#ef4444", dir: "남(정오)", angle: -90 },
+      { key: "未", hanja: "未", kor: "미", ohaeng: "土", color: "#eab308", dir: "남서", angle: -60 },
+      { key: "申", hanja: "申", kor: "신", ohaeng: "金", color: "#e2e8f0", textDark: true, dir: "서남", angle: -30 },
+      { key: "酉", hanja: "酉", kor: "유", ohaeng: "金", color: "#e2e8f0", textDark: true, dir: "서(정유)", angle: 0 },
+      { key: "戌", hanja: "戌", kor: "술", ohaeng: "土", color: "#eab308", dir: "서북", angle: 30 },
+      { key: "亥", hanja: "亥", kor: "해", ohaeng: "水", color: "#3b82f6", dir: "북서", angle: 60 },
+      { key: "子", hanja: "子", kor: "자", ohaeng: "水", color: "#3b82f6", dir: "북(정자)", angle: 90 },
+      { key: "丑", hanja: "丑", kor: "축", ohaeng: "土", color: "#eab308", dir: "북동", angle: 120 },
+      { key: "寅", hanja: "寅", kor: "인", ohaeng: "木", color: "#22c55e", dir: "동북", angle: 150 },
+      { key: "卯", hanja: "卯", kor: "묘", ohaeng: "木", color: "#22c55e", dir: "동(정묘)", angle: 180 },
+      { key: "辰", hanja: "辰", kor: "진", ohaeng: "土", color: "#eab308", dir: "동남", angle: -150 },
+      { key: "巳", hanja: "巳", kor: "사", ohaeng: "火", color: "#ef4444", dir: "남동", angle: -120 }
+    ];
+
+    const RADIUS = 215;
+    const coords = {};
+    BRANCHES.forEach((b) => {
+      const rad = (b.angle * Math.PI) / 180;
+      coords[b.key] = {
+        x: Math.cos(rad) * RADIUS,
+        y: Math.sin(rad) * RADIUS,
+        angle: b.angle
+      };
+    });
+
+    // 방합·삼합·육합·충·형·파·해 관계 데이터
+    const RELATIONS = [
+      // 방합
+      { cat: "방합", label: "목방합(木方合)", members: ["寅", "卯", "辰"], color: "#22c55e", fill: "rgba(34, 197, 94, 0.14)", desc: "봄·동쪽 기운이 응집해 성장과 추진력을 키우는 방위의 합" },
+      { cat: "방합", label: "화방합(火方合)", members: ["巳", "午", "未"], color: "#ef4444", fill: "rgba(239, 68, 68, 0.14)", desc: "여름·남쪽 기운이 모여 확산·표현·열정을 강화하는 방위의 합" },
+      { cat: "방합", label: "금방합(金方合)", members: ["申", "酉", "戌"], color: "#cbd5e1", fill: "rgba(203, 213, 225, 0.14)", desc: "가을·서쪽 기운이 결집해 정리·결실·단호함을 높이는 방위의 합" },
+      { cat: "방합", label: "수방합(水方合)", members: ["亥", "子", "丑"], color: "#3b82f6", fill: "rgba(59, 130, 246, 0.14)", desc: "겨울·북쪽 기운이 모여 지혜·응축·저장력을 키우는 방위의 합" },
+
+      // 삼합
+      { cat: "삼합", label: "수국삼합(申子辰)", members: ["申", "子", "辰"], color: "#38bdf8", desc: "생(申)·왕(子)·고(辰)의 흐름으로 물의 운동성을 완성하는 삼합" },
+      { cat: "삼합", label: "목국삼합(亥卯未)", members: ["亥", "卯", "未"], color: "#4ade80", desc: "생(亥)·왕(卯)·고(未)의 흐름으로 나무의 성장 에너지를 완성하는 삼합" },
+      { cat: "삼합", label: "화국삼합(寅午戌)", members: ["寅", "午", "戌"], color: "#f87171", desc: "생(寅)·왕(午)·고(戌)의 흐름으로 불의 확산력을 완성하는 삼합" },
+      { cat: "삼합", label: "금국삼합(巳酉丑)", members: ["巳", "酉", "丑"], color: "#facc15", desc: "생(巳)·왕(酉)·고(丑)의 흐름으로 금의 수렴력을 완성하는 삼합" },
+
+      // 육합
+      { cat: "육합", label: "자축합(子丑合)", members: ["子", "丑"], color: "#a3e635", desc: "북방 수와 축토가 서로 끌어당겨 결합하는 육합" },
+      { cat: "육합", label: "인해합(寅亥合)", members: ["寅", "亥"], color: "#a3e635", desc: "해수가 인목을 생조하며 결합하는 육합" },
+      { cat: "육합", label: "묘술합(卯戌合)", members: ["卯", "戌"], color: "#a3e635", desc: "묘목과 술토가 서로 호응하며 결합하는 육합" },
+      { cat: "육합", label: "진유합(辰酉合)", members: ["辰", "酉"], color: "#a3e635", desc: "진토와 유금이 짝을 이루는 육합" },
+      { cat: "육합", label: "사신합(巳申合)", members: ["巳", "申"], color: "#a3e635", desc: "사화와 신금이 합을 이루며 변화·작용을 만드는 육합" },
+      { cat: "육합", label: "오미합(午未合)", members: ["午", "未"], color: "#a3e635", desc: "오화와 미토가 한 쌍으로 결합하는 육합" },
+
+      // 충
+      { cat: "충", label: "자오충(子午沖)", members: ["子", "午"], color: "#ef4444", desc: "남북 정중앙(수 vs 화)의 정면 충돌 — 이동·변동·긴장" },
+      { cat: "충", label: "축미충(丑未沖)", members: ["丑", "未"], color: "#ef4444", desc: "동북·남서 토끼리 부딪히는 충 — 기반·환경·고집의 충돌" },
+      { cat: "충", label: "인신충(寅申沖)", members: ["寅", "申"], color: "#ef4444", desc: "생지 간 충돌 — 역마·출행·추진과 제동의 정면 대립" },
+      { cat: "충", label: "묘유충(卯酉沖)", members: ["卯", "酉"], color: "#ef4444", desc: "동서 왕지 간 충돌 — 대인관계·기준·팽팽한 힘겨루기" },
+      { cat: "충", label: "진술충(辰戌沖)", members: ["辰", "戌"], color: "#ef4444", desc: "계절 고지 간 충돌 — 자리 이동·터전 변동·재조정" },
+      { cat: "충", label: "사해충(巳亥沖)", members: ["巳", "亥"], color: "#ef4444", desc: "사화와 해수의 정면 충돌 — 환경 변화·활동성·갈등" },
+
+      // 형
+      { cat: "형", label: "인사신 삼형(寅巳申)", members: ["寅", "巳", "申"], color: "#c084fc", desc: "세 지지가 맞물리며 마찰·개입·조율 압력이 커지는 삼형" },
+      { cat: "형", label: "축술미 삼형(丑戌未)", members: ["丑", "戌", "未"], color: "#c084fc", desc: "세 토 지지가 얽히며 고집·기준·내부 갈등이 드러나는 삼형" },
+      { cat: "형", label: "자묘형(子卯刑)", members: ["子", "卯"], color: "#c084fc", desc: "수생목의 흐름 속에서 지나친 자극·불균형·예민함이 생기는 형" },
+      { cat: "형", label: "진진 자형", members: ["辰"], color: "#c084fc", desc: "같은 지지가 겹칠 때 스스로에게 가해지는 압박·과열·되새김" },
+      { cat: "형", label: "오오 자형", members: ["午"], color: "#c084fc", desc: "불 기운이 겹치며 열기·조급함이 증폭되는 자형" },
+      { cat: "형", label: "유유 자형", members: ["酉"], color: "#c084fc", desc: "금 기운이 겹치며 날카로움·완벽주의가 강해지는 자형" },
+      { cat: "형", label: "해해 자형", members: ["亥"], color: "#c084fc", desc: "수 기운이 겹치며 생각이 많아지는 자형" },
+
+      // 파
+      { cat: "파", label: "자유파(子酉破)", members: ["子", "酉"], color: "#fb923c", desc: "자수와 유금이 만나 균열·어긋남을 만드는 파" },
+      { cat: "파", label: "묘오파(卯午破)", members: ["卯", "午"], color: "#fb923c", desc: "묘목과 오화가 부딪치며 계획이나 흐름에 금이 가는 파" },
+      { cat: "파", label: "진축파(辰丑破)", members: ["辰", "丑"], color: "#fb923c", desc: "진토와 축토 사이의 틈과 어긋남을 뜻하는 파" },
+      { cat: "파", label: "술미파(戌未破)", members: ["戌", "未"], color: "#fb923c", desc: "술토와 미토가 맞물리며 균형이 흔들리는 파" },
+      { cat: "파", label: "인해파(寅亥破)", members: ["寅", "亥"], color: "#fb923c", desc: "인목과 해수 관계에서 생기는 틈·변화 작용" },
+      { cat: "파", label: "사신파(巳申破)", members: ["巳", "申"], color: "#fb923c", desc: "사화와 신금 사이에서 작용하는 균열·변동 요소" },
+
+      // 해
+      { cat: "해", label: "자미해(子未害)", members: ["子", "未"], color: "#2dd4bf", desc: "자미합(육합)을 방해하며 속앓이나 엇갈림을 만드는 해" },
+      { cat: "해", label: "축오해(丑午害)", members: ["丑", "午"], color: "#2dd4bf", desc: "오미합을 방해하며 타이밍·마음이 엇갈리는 해" },
+      { cat: "해", label: "인사해(寅巳害)", members: ["寅", "巳"], color: "#2dd4bf", desc: "사신합을 방해하며 관계나 일의 흐름을 빗겨가게 하는 해" },
+      { cat: "해", label: "묘진해(卯辰害)", members: ["卯", "辰"], color: "#2dd4bf", desc: "진유합을 방해하며 사소한 마찰·방해를 일으키는 해" },
+      { cat: "해", label: "신해해(申亥害)", members: ["申", "亥"], color: "#2dd4bf", desc: "인해합을 방해하며 의도와 결과가 엇갈리는 해" },
+      { cat: "해", label: "유술해(酉戌害)", members: ["酉", "戌"], color: "#2dd4bf", desc: "묘술합을 방해하며 서운함·거리감을 만드는 해" }
+    ];
+
+    const CATEGORIES = ["전체", "방합", "삼합", "육합", "충", "형", "파", "해"];
+    const CAT_COLORS = {
+      "전체": "#38bdf8",
+      "방합": "#22c55e",
+      "삼합": "#38bdf8",
+      "육합": "#a3e635",
+      "충": "#ef4444",
+      "형": "#c084fc",
+      "파": "#fb923c",
+      "해": "#2dd4bf"
+    };
+
+    let activeCategory = "전체";
+    let selectedBranch = null;
+
+    // 필터 버튼 생성
+    function renderFilters() {
+      const container = document.getElementById("filter-group");
+      container.innerHTML = "";
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn" + (activeCategory === cat ? " active" : "");
+        btn.innerHTML = `<span class="dot" style="background:${CAT_COLORS[cat]}"></span>${cat}`;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderFilters();
+          renderDiagram();
+          renderInfo();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // 현재 필터 및 선택 지지 기준 하이라이트 여부 판별
+    function isRelationHighlighted(rel) {
+      const catMatch = activeCategory === "전체" || rel.cat === activeCategory;
+      if (!catMatch) return false;
+      if (!selectedBranch) return true;
+      return rel.members.includes(selectedBranch);
+    }
+
+    // SVG 엘리먼트 생성 헬퍼
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    // 관계선 및 영역 렌더링
+    function renderDiagram() {
+      const layers = {
+        방합: document.getElementById("layer-banghap"),
+        삼합: document.getElementById("layer-samhap"),
+        육합: document.getElementById("layer-yukap"),
+        충: document.getElementById("layer-chung"),
+        형: document.getElementById("layer-hyung"),
+        파: document.getElementById("layer-pa"),
+        해: document.getElementById("layer-hae")
+      };
+      Object.values(layers).forEach((g) => (g.innerHTML = ""));
+
+      RELATIONS.forEach((rel) => {
+        const showCat = activeCategory === "전체" || rel.cat === activeCategory;
+        if (!showCat) return;
+
+        const highlighted = !selectedBranch || rel.members.includes(selectedBranch);
+        const opacity = selectedBranch ? (highlighted ? 0.95 : 0.14) : 0.72;
+        const strokeWidth = selectedBranch && highlighted ? 3.4 : 2.1;
+
+        if (rel.cat === "방합") {
+          const pts = rel.members.map((m) => `${coords[m].x.toFixed(1)},${coords[m].y.toFixed(1)}`).join(" ");
+          const poly = createSvgEl("polygon", {
+            points: pts,
+            fill: rel.fill || "rgba(34,197,94,0.14)",
+            stroke: rel.color,
+            "stroke-width": strokeWidth,
+            opacity
+          });
+          layers.방합.appendChild(poly);
+        } else if (rel.cat === "삼합") {
+          const pts = rel.members.map((m) => `${coords[m].x.toFixed(1)},${coords[m].y.toFixed(1)}`).join(" ");
+          const tri = createSvgEl("polygon", {
+            points: pts,
+            fill: "rgba(56, 189, 248, 0.06)",
+            stroke: rel.color,
+            "stroke-width": strokeWidth,
+            "stroke-linejoin": "round",
+            opacity
+          });
+          layers.삼합.appendChild(tri);
+        } else if (rel.cat === "육합" && rel.members.length === 2) {
+          const a = coords[rel.members[0]];
+          const b = coords[rel.members[1]];
+          const cx = (a.x + b.x) * 0.25;
+          const cy = (a.y + b.y) * 0.25;
+          const path = createSvgEl("path", {
+            d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+            fill: "none",
+            stroke: rel.color,
+            "stroke-width": strokeWidth,
+            opacity
+          });
+          layers.육합.appendChild(path);
+        } else if (rel.cat === "충" && rel.members.length === 2) {
+          const a = coords[rel.members[0]];
+          const b = coords[rel.members[1]];
+          const line = createSvgEl("line", {
+            x1: a.x.toFixed(1),
+            y1: a.y.toFixed(1),
+            x2: b.x.toFixed(1),
+            y2: b.y.toFixed(1),
+            stroke: rel.color,
+            "stroke-width": strokeWidth + 0.4,
+            "marker-start": "url(#arrow-chung)",
+            "marker-end": "url(#arrow-chung)",
+            opacity
+          });
+          layers.충.appendChild(line);
+        } else if (rel.cat === "형") {
+          if (rel.members.length === 3) {
+            const pts = rel.members.map((m) => `${coords[m].x.toFixed(1)},${coords[m].y.toFixed(1)}`).join(" ");
+            const p = createSvgEl("polygon", {
+              points: pts,
+              fill: "none",
+              stroke: rel.color,
+              "stroke-width": strokeWidth,
+              "stroke-dasharray": "6 4",
+              opacity
+            });
+            layers.형.appendChild(p);
+          } else if (rel.members.length === 2) {
+            const a = coords[rel.members[0]];
+            const b = coords[rel.members[1]];
+            const l = createSvgEl("line", {
+              x1: a.x.toFixed(1),
+              y1: a.y.toFixed(1),
+              x2: b.x.toFixed(1),
+              y2: b.y.toFixed(1),
+              stroke: rel.color,
+              "stroke-width": strokeWidth,
+              "stroke-dasharray": "6 4",
+              opacity
+            });
+            layers.형.appendChild(l);
+          } else if (rel.members.length === 1) {
+            const p = coords[rel.members[0]];
+            const ring = createSvgEl("circle", {
+              cx: p.x.toFixed(1),
+              cy: p.y.toFixed(1),
+              r: "35",
+              fill: "none",
+              stroke: rel.color,
+              "stroke-width": strokeWidth + 0.5,
+              "stroke-dasharray": "4 3",
+              opacity
+            });
+            layers.형.appendChild(ring);
+          }
+        } else if (rel.cat === "파" && rel.members.length === 2) {
+          const a = coords[rel.members[0]];
+          const b = coords[rel.members[1]];
+          const l = createSvgEl("line", {
+            x1: a.x.toFixed(1),
+            y1: a.y.toFixed(1),
+            x2: b.x.toFixed(1),
+            y2: b.y.toFixed(1),
+            stroke: rel.color,
+            "stroke-width": strokeWidth,
+            "stroke-dasharray": "10 5 2 5",
+            opacity
+          });
+          layers.파.appendChild(l);
+        } else if (rel.cat === "해" && rel.members.length === 2) {
+          const a = coords[rel.members[0]];
+          const b = coords[rel.members[1]];
+          const midX = (a.x + b.x) / 2 - (a.y - b.y) * 0.14;
+          const midY = (a.y + b.y) / 2 + (a.x - b.x) * 0.14;
+          const path = createSvgEl("path", {
+            d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} L ${midX.toFixed(1)} ${midY.toFixed(1)} L ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+            fill: "none",
+            stroke: rel.color,
+            "stroke-width": strokeWidth,
+            opacity
+          });
+          layers.해.appendChild(path);
+        }
+      });
+
+      renderNodes();
+    }
+
+    // 12지지 노드 렌더링
+    function renderNodes() {
+      const nodeLayer = document.getElementById("layer-nodes");
+      nodeLayer.innerHTML = "";
+
+      BRANCHES.forEach((b) => {
+        const pt = coords[b.key];
+        const isSelected = selectedBranch === b.key;
+
+        const g = createSvgEl("g", {
+          class: "branch-node",
+          transform: `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`
+        });
+
+        const circle = createSvgEl("circle", {
+          class: "main-circle",
+          r: isSelected ? "28" : "24",
+          fill: b.color,
+          stroke: isSelected ? "#38bdf8" : "#0f172a",
+          "stroke-width": isSelected ? "4.5" : "2.5"
+        });
+
+        const txt = createSvgEl("text", {
+          x: "0",
+          y: "6",
+          "text-anchor": "middle",
+          "font-size": "18",
+          "font-weight": "800",
+          fill: b.textDark ? "#0f172a" : "#ffffff"
+        });
+        txt.textContent = b.key;
+
+        const labelRad = (b.angle * Math.PI) / 180;
+        const lx = Math.cos(labelRad) * 44;
+        const ly = Math.sin(labelRad) * 44 + 4;
+        const subTxt = createSvgEl("text", {
+          x: lx.toFixed(1),
+          y: ly.toFixed(1),
+          "text-anchor": "middle",
+          "font-size": "11",
+          fill: "#94a3b8"
+        });
+        subTxt.textContent = `${b.kor}·${b.ohaeng}`;
+
+        g.appendChild(circle);
+        g.appendChild(txt);
+        g.appendChild(subTxt);
+
+        g.addEventListener("click", () => {
+          selectedBranch = selectedBranch === b.key ? null : b.key;
+          renderDiagram();
+          renderInfo();
+        });
+
+        nodeLayer.appendChild(g);
+      });
+    }
+
+    // 상세 관계 설명 패널 업데이트
+    function renderInfo() {
+      const titleEl = document.getElementById("info-title");
+      const subEl = document.getElementById("info-subtitle");
+      const listEl = document.getElementById("relation-list");
+      listEl.innerHTML = "";
+
+      const filtered = RELATIONS.filter(isRelationHighlighted);
+
+      if (selectedBranch) {
+        const info = BRANCHES.find((x) => x.key === selectedBranch);
+        titleEl.innerHTML = `<span style="color:${info.color}">${info.key}(${info.kor})</span> · ${info.ohaeng} · ${info.dir}`;
+        subEl.textContent = `필터 [${activeCategory}] 기준 연결된 관계 ${filtered.length}건`;
+      } else {
+        titleEl.textContent = `관계 목록 (${activeCategory})`;
+        subEl.textContent = `총 ${filtered.length}개 항목 — 특정 지지를 클릭하면 해당 글자 위주로 볼 수 있습니다.`;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="rel-box" style="border-left-color:#64748b;"><div class="rel-desc">선택한 조건에 해당하는 관계가 없습니다.</div></div>`;
+        return;
+      }
+
+      filtered.forEach((rel) => {
+        const box = document.createElement("div");
+        box.className = "rel-box";
+        box.style.borderLeftColor = rel.color;
+        box.innerHTML = `
+          <div class="rel-header">
+            <span>${rel.label}</span>
+            <span class="rel-badge">${rel.cat}</span>
+          </div>
+          <div class="rel-desc">${rel.desc}</div>
+        `;
+        listEl.appendChild(box);
+      });
+    }
+
+    // 선택 해제 버튼 이벤트
+    document.getElementById("clear-selection-btn").addEventListener("click", () => {
+      selectedBranch = null;
+      renderDiagram();
+      renderInfo();
+    });
+
+    // 초기화
+    window.addEventListener("DOMContentLoaded", () => {
+      renderFilters();
+      renderDiagram();
+      renderInfo();
+    });
+  </script>
+</body>
+</html>
