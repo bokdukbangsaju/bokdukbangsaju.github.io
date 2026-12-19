@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명리학 관련 | 복덕방사주</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #1b2430;
+      --muted: #7a838e;
+      --accent: #8c6a56;      /* 웜 브라운 톤 */
+      --accent-dark: #6f5241;
+      --line: #eceef1;
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 상단 미니멀 헤더 */
+    .site-header {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 28px 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand-group h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .brand-group span {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .back-link {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .back-link:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    /* 메인 영역: 4열 지그재그 카드 */
+    .main {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 46px 28px 96px;
+    }
+
+    .card-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 56px 38px;
+      align-items: start;
+    }
+
+    /* 엇갈린 높이(지그재그) 유지 */
+    .item-card {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .item-card:nth-child(even) {
+      margin-top: 52px;
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3.9;
+      border-radius: var(--radius);
+      overflow: visible;
+      margin-bottom: 22px;
+    }
+
+    .thumb-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #f1f3f5;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.08);
+      transition: box-shadow 0.35s ease;
+    }
+
+    .thumb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(100%) contrast(1.03);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+    }
+
+    /* 마우스 호버(또는 키보드 포커스) 시에만 컬러 전환 */
+    .item-card:hover .thumb-frame img,
+    .item-card:focus-visible .thumb-frame img {
+      filter: grayscale(0%) contrast(1.02);
+      transform: scale(1.05);
+    }
+    .item-card:hover .thumb-frame {
+      box-shadow: 0 24px 44px rgba(15, 23, 42, 0.14);
+    }
+
+    /* 하단 우측 원형 + 버튼 (호버 시에만 표시) */
+    .plus-btn {
+      position: absolute;
+      right: 18px;
+      bottom: -24px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 20px rgba(140, 106, 86, 0.32);
+      opacity: 0;
+      transform: translateY(8px) scale(0.88);
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .plus-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+
+    .item-card:hover .plus-btn,
+    .item-card:focus-visible .plus-btn {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.06);
+      background: var(--accent-dark);
+    }
+
+    /* 텍스트 영역 */
+    .card-meta {
+      padding: 4px 4px 0;
+    }
+    .card-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* 푸터 */
+    .site-footer {
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 28px 34px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* 반응형 */
+    @media (max-width: 1024px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 44px 32px;
+      }
+      .item-card:nth-child(even) {
+        margin-top: 36px;
+      }
+    }
+    @media (max-width: 600px) {
+      .site-header { padding: 26px 20px 16px; }
+      .main { padding: 28px 20px 64px; }
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .item-card:nth-child(even) {
+        margin-top: 0;
+      }
+      .plus-btn {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand-group">
+      <h1>명리학 관련</h1>
+      <span>Saju &amp; Myungri Archive · 복덕방사주</span>
+    </div>
+    <a class="back-link" href="index.html">← 대문으로 돌아가기</a>
+  </header>
+
+  <main class="main">
+    <section class="card-grid" aria-label="명리학 관련 항목">
+
+      <!-- 1. 음양오행 -->
+      <a class="item-card" href="5haeng.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85" alt="음양오행" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">음양오행</div>
+          <div class="card-sub">Yin-Yang &amp; Five Elements</div>
+        </div>
+      </a>
+
+      <!-- 2. 천간 vs 천간 -->
+      <a class="item-card" href="cheongan.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85" alt="천간 vs 천간" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">천간 vs 천간</div>
+          <div class="card-sub">Heavenly Stems Interaction</div>
+        </div>
+      </a>
+
+      <!-- 3. 천간 vs 지지 -->
+      <a class="item-card" href="12unsung.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85" alt="천간 vs 지지" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">천간 vs 지지</div>
+          <div class="card-sub">12 Unsung &amp; Stem-Branch</div>
+        </div>
+      </a>
+
+      <!-- 4. 지지 vs 지지 -->
+      <a class="item-card" href="jijivsjiji.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?auto=format&fit=crop&w=900&q=85" alt="지지 vs 지지" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">지지 vs 지지</div>
+          <div class="card-sub">Earthly Branches &amp; Relations</div>
+        </div>
+      </a>
+
+      <!-- 5. 하루한장 명리 -->
+      <a class="item-card" href="oneday.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=85" alt="하루한장 명리" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">하루한장 명리</div>
+          <div class="card-sub">One-Day Myungri Notes</div>
+        </div>
+      </a>
+
+      <!-- 6. 자평진전 -->
+      <a class="item-card" href="ziping.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85" alt="자평진전" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">자평진전</div>
+          <div class="card-sub">Ziping Zhenquan Study</div>
+        </div>
+      </a>
+
+      <!-- 7. 궁통보감 -->
+      <a class="item-card" href="gungtong.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85" alt="궁통보감" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">궁통보감</div>
+          <div class="card-sub">Qiongtong Baojian &amp; Yongsin</div>
+        </div>
+      </a>
+
+      <!-- 8. 육임 -->
+      <a class="item-card" href="yukim_01.12unsung.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1532767153582-b1a0e5145009?auto=format&fit=crop&w=900&q=85" alt="육임" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">육임</div>
+          <div class="card-sub">Da Liu Ren &amp; Reference</div>
+        </div>
+      </a>
+
+      <!-- 9. 기타 -->
+      <a class="item-card" href="기타.html" target="_blank" rel="noopener noreferrer">
+        <div class="thumb-wrap">
+          <div class="thumb-frame">
+            <img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=900&q=85" alt="기타" />
+          </div>
+          <span class="plus-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+        </div>
+        <div class="card-meta">
+          <div class="card-title">기타</div>
+          <div class="card-sub">Etc &amp; Additional Notes</div>
+        </div>
+      </a>
+
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 복덕방사주. All rights reserved.</span>
+    <span>명리학 관련 아카이브</span>
+  </footer>
+
+</body>
+</html>
