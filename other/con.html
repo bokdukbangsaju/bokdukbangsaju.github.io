@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>현재 제작 중입니다 | 복덕방사주</title>
+  <style>
+    :root {
+      --navy: #16263a;
+      --navy-2: #243b55;
+      --gold: #c2963f;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(22, 38, 58, 0.1);
+    }
+
+    .top {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 36px 32px 30px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      background: rgba(194, 150, 63, 0.16);
+      border: 1px solid rgba(194, 150, 63, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .top h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .top p {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.6;
+    }
+
+    .body {
+      padding: 28px 32px 32px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy-2), var(--gold));
+      border-radius: 999px;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .info-box strong {
+      color: var(--ink);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--line);
+    }
+
+    .footer {
+      padding: 0 32px 24px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-label="제작 중 안내">
+    <section class="top">
+      <span class="badge">UNDER CONSTRUCTION</span>
+      <h1>현재 제작 중입니다</h1>
+      <p>복덕방사주 자료실의 페이지와 콘텐츠를 더 깔끔하게 정리하고 있습니다. 잠시만 기다려 주세요.</p>
+    </section>
+
+    <section class="body">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>페이지 구성 진행률</span>
+          <span>정리 중</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <strong>안내:</strong> 명리학·부동산·법령 및 관심 모음 자료를 순차적으로 반영하고 있습니다. 급한 자료는 대문 페이지나 이전 링크를 통해 확인해 주세요.
+      </div>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="index.html">대문으로 이동</a>
+        <a class="btn btn-ghost" href="javascript:history.back()">이전 페이지</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>복덕방사주</span>
+      <span>bokdukbangsaju.github.io</span>
+    </footer>
+  </main>
+</body>
+</html>
