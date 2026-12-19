@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>제이쌤의 하루한장 명리</title>
+    <style>
+        :root {
+            --wood: #2e7d32; --wood-bg: #eef7ef; --wood-bd: #b7dfb9;
+            --fire: #c62828; --fire-bg: #fdf0f0; --fire-bd: #f5b7b1;
+            --earth: #9a6700; --earth-bg: #fbf5e6; --earth-bd: #f3dc9b;
+            --metal: #475569; --metal-bg: #f1f5f9; --metal-bd: #cbd5e1;
+            --water: #1565c0; --water-bg: #eef5fc; --water-bd: #b6d4f7;
+            --pos: #0f766e; --pos-bg: #f0fdfa; --pos-bd: #99f6e4;
+            --neg: #b45309; --neg-bg: #fffbeb; --neg-bd: #fde68a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; display: flex; height: 100vh; overflow: hidden; color: #1e293b; background: #f8fafc; }
+
+        /* 좌측 메뉴 프레임 */
+        #menu-frame { width: 310px; background: #2c3e50; color: #ecf0f1; height: 100%; overflow-y: auto; padding: 20px 15px; border-right: 1px solid #1a252f; flex-shrink: 0; }
+        #menu-frame h2 { font-size: 22px; margin-bottom: 18px; text-align: center; color: #f1c40f; border-bottom: 2px solid #f1c40f; padding-bottom: 10px; }
+        .sub-title { font-size: 15px; font-weight: bold; margin: 14px 0 8px; color: #cbd5e1; border-left: 4px solid #3498db; padding-left: 8px; }
+        .menu-list { list-style: none; margin-bottom: 14px; }
+        .menu-item { padding: 8px 12px; font-size: 13px; cursor: pointer; border-radius: 6px; margin-bottom: 3px; transition: background 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .menu-item:hover { background: #34495e; color: #fff; }
+        .menu-item.active { background: #3498db; color: #fff; font-weight: bold; }
+
+        /* 우측 영역 */
+        #main-area { flex: 1; display: flex; flex-direction: column; height: 100%; min-width: 0; }
+        #header-frame { height: 88px; background: #fff; border-bottom: 2px solid #e2e8f0; display: flex; align-items: center; padding: 10px 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); flex-shrink: 0; }
+        #header-frame img { height: 64px; margin-right: 18px; border-radius: 6px; border: 1px solid #cbd5e1; }
+        #header-frame h1 { font-size: 22px; color: #1e293b; font-weight: 700; }
+        #content-frame { flex: 1; padding: 26px; overflow-y: auto; background: #f8fafc; }
+
+        /* 공통 본문/표 서식 */
+        .content-body h3 { font-size: 21px; margin-bottom: 14px; color: #0f766e; border-bottom: 2px solid #0f766e; padding-bottom: 6px; }
+        .content-body h4 { font-size: 16px; margin: 20px 0 10px; color: #0369a1; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: #fff; font-size: 14px; border-radius: 8px; overflow: hidden; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: center; line-height: 1.5; }
+        th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+        .text-left { text-align: left; }
+
+        /* 필터 툴바 */
+        .filter-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; background: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+        .pill-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+        .pill-btn:hover { border-color: #3498db; color: #0369a1; }
+        .pill-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+        .search-input { min-width: 190px; padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; }
+        .search-input:focus { border-color: #3498db; }
+
+        /* 천간 프로필 카드 (base1) */
+        .stem-hero { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+        .stem-hero-main { display: flex; align-items: center; gap: 14px; }
+        .stem-glyph { width: 58px; height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; border: 2px solid currentColor; }
+        .el-wood { color: var(--wood); background: var(--wood-bg); border-color: var(--wood-bd); }
+        .el-fire { color: var(--fire); background: var(--fire-bg); border-color: var(--fire-bd); }
+        .el-earth { color: var(--earth); background: var(--earth-bg); border-color: var(--earth-bd); }
+        .el-metal { color: var(--metal); background: var(--metal-bg); border-color: var(--metal-bd); }
+        .el-water { color: var(--water); background: var(--water-bg); border-color: var(--water-bd); }
+
+        .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+        .panel-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; box-shadow: 0 1px 4px rgba(15,23,42,0.04); }
+        .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+        .trait-item { padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px; }
+        .trait-item:last-child { margin-bottom: 0; }
+        .trait-key { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; background: #e0f2fe; color: #0369a1; }
+        .warn-item { background: var(--neg-bg); border-color: var(--neg-bd); }
+        .warn-key { background: #fef3c7; color: var(--neg); }
+        .trait-desc { font-size: 13.5px; color: #334155; line-height: 1.55; }
+
+        /* 십신 카드 (p11~p20) */
+        .chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 18px; }
+        .chip-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; }
+        .chip-name { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+        .chip-desc { font-size: 12.5px; color: #475569; line-height: 1.45; }
+        .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .compare-col { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; }
+        .col-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+        .badge-pos { background: var(--pos-bg); color: var(--pos); border: 1px solid var(--pos-bd); }
+        .badge-neg { background: var(--neg-bg); color: var(--neg); border: 1px solid var(--neg-bd); }
+        .compare-row { padding: 9px 11px; border-radius: 8px; border: 1px solid #f1f5f9; background: #f8fafc; margin-bottom: 8px; }
+        .compare-row strong { display: block; font-size: 13px; color: #0f172a; margin-bottom: 2px; }
+        .compare-row span { font-size: 12.5px; color: #475569; line-height: 1.45; }
+
+        /* 모바일 반응형 */
+        .mobile-menu-toggle { display: none; position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: #e67e22; color: #fff; border: none; border-radius: 50px; padding: 12px 20px; font-size: 15px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; }
+        @media screen and (max-width: 768px) {
+            body { flex-direction: column; height: auto; overflow-x: hidden; overflow-y: auto; }
+            #menu-frame { width: 100%; height: auto; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; border-right: none; border-bottom: 2px solid #1a252f; }
+            #menu-frame.mobile-open { max-height: 80vh; overflow-y: auto; }
+            #header-frame { height: auto; padding: 12px 16px; flex-direction: column; gap: 8px; text-align: center; }
+            #content-frame { padding: 14px; overflow-x: auto; }
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+            .mobile-menu-toggle { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰ 메뉴 열기</button>
+
+    <div id="menu-frame">
+        <h2>一日命理</h2>
+        <div class="sub-title">기초 1</div>
+        <ul class="menu-list">
+            <li class="menu-item active" onclick="loadPage('base1', this)">천간속성의 이해 (카드·필터)</li>
+        </ul>
+        <div class="sub-title">기초 2</div>
+        <ul class="menu-list">
+            <li class="menu-item" onclick="loadPage('p1', this)">제1강 오행의 생극과 육신</li>
+            <li class="menu-item" onclick="loadPage('p2', this)">제2강 육신별 생극 관계</li>
+            <li class="menu-item" onclick="loadPage('p3', this)">제3강 천간의 생극과 십신</li>
+            <li class="menu-item" onclick="loadPage('p4', this)">제4강 일간별 십신 찾기</li>
+            <li class="menu-item" onclick="loadPage('p5', this)">제5강 지지와 십신</li>
+            <li class="menu-item" onclick="loadPage('p6', this)">제6강 십신의 의미</li>
+            <li class="menu-item" onclick="loadPage('p7', this)">제7강 천간합 이해</li>
+            <li class="menu-item" onclick="loadPage('p8', this)">제8강 천간합과 육친 이해</li>
+            <li class="menu-item" onclick="loadPage('p9', this)">제9강 십신의 무정한 극</li>
+            <li class="menu-item" onclick="loadPage('p10', this)">제10강 궁성 이해</li>
+            <li class="menu-item" onclick="loadPage('p11', this)">제11강 비견 이해 / 제12강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p12', this)">제13강 겁재 이해 / 제14강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p13', this)">제15강 식신 이해 / 제16강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p14', this)">제17강 상관 이해 / 제18강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p15', this)">제19강 정재 이해 / 제20강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p16', this)">제21강 편재 이해 / 제22강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p17', this)">제23강 정관 이해 / 제24강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p18', this)">제25강 편관 이해 / 제26강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p19', this)">제27강 정인 이해 / 제28강 관계성</li>
+            <li class="menu-item" onclick="loadPage('p20', this)">제29강 편인 이해 / 제30강 관계성</li>
+        </ul>
+    </div>
+
+    <div id="main-area">
+        <div id="header-frame">
+            <img src="https://image.yes24.com/goods/177570594/XL" alt="하루한장명리공부">
+            <h1>제이쌤의 하루한장 명리</h1>
+        </div>
+        <div id="content-frame">
+            <div id="content-display" class="content-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const STEM_DATA = [
+            { id: '甲', name: '갑목', element: '木', cls: 'el-wood',
+              traits: [
+                ['직선적', '꾸밈없고 솔직한 태도'], ['강직함', '원칙과 신념을 굽히지 않는 성향'],
+                ['개척 정신', '낯선 길을 두려워하지 않고 시도하는 힘'], ['진취성', '앞으로 나아가려는 적극적 기질'],
+                ['성장', '자기 안에 깊은 지혜와 배움을 담으려는 속성이 강함'], ['리더십', '솔선수범하여 이끌며 조직에서 방향을 제시하는 힘'],
+                ['대표성', '맏이, 중심인물로서의 책임감'], ['호기심', '새로운 지식과 경험을 향한 갈망'],
+                ['순수함', '본능적이고 꾸밈없는 마음'], ['교육', '지혜를 습득하고 지식을 추구하려는 성향'],
+                ['미래 지향성', '현재에 머무르지 않고 장기적 비전을 향함'], ['자립성', '스스로 뿌리내리고 성장하려는 독립심']
+              ],
+              warns: [
+                ['고집', '직선적 성향은 장점이지만, 때로는 완고함으로 비칠 수 있음 · 상황에 따라 유연하게 방향을 조절하는 지혜가 필요'],
+                ['배려', '리더십과 대표성을 띠고 앞장서다 보면 상대의 마음을 놓칠 수 있음 · 감정을 고려한 소통이 필요'],
+                ['성급함', '진취성과 개척 정신이 강해 성과를 서두르는 경향 · 성장 과정에서 완급 조절이 필요'],
+                ['내면 성찰', '성장을 좇는 데 집중하다 보면 자기 내면의 안정을 놓칠 수 있음 · 외부 성과와 균형 필요'],
+                ['과부담', '맏이, 대표 기질로 늘 책임을 떠안으려는 성향 · 함께 나누는 법을 배워야 함']
+              ]
+            },
+            { id: '乙', name: '을목', element: '木', cls: 'el-wood',
+              traits: [
+                ['유연함', '상황에 맞게 몸을 바꾸며 적응하는 능력'], ['관계 지향성', '유대감을 바탕으로 함께 하는 것을 중시하는 태도'],
+                ['화려함', '꽃처럼 자신을 드러내고 빛나려는 성향'], ['현실성', '실속을 따지고 현실적인 선택을 중시'],
+                ['협력성', '함께할 때 힘을 발휘하고, 네트워크 속에서 성장'], ['성실함', '작은 힘을 지속적으로 쌓아 성과를 꾸준하게 만드는 기질'],
+                ['생명력', '풀과 넝쿨처럼 꺾이지 않고 살아남는 지속력'], ['배려심', '약자나 주변을 살피며 함께하려는 따뜻함'],
+                ['타인 의식', '타인의 시선을 의식하고 규범과 질서를 갈망'], ['의존성', '스스로 성장하면서도 갑목 같은 강한 존재에 기대려는 심리'],
+                ['설득력', '섬세하고 유연하게 관계를 맺으며, 현실적인 실속을 챙기려 함']
+              ],
+              warns: [
+                ['의존성', '타인과 함께 하려함이 지나치다 보면 자기주체성을 잃을 수 있음 · 자기 뿌리를 단단히 세워야 함'],
+                ['우유부단함', '결정의 순간에 주저하거나 선택을 미루는 약점 · 명확한 기준과 결단력이 요구됨'],
+                ['타인 의식', '시선과 규범을 중시하다 보면 겉모습에 치중할 수 있음 · 내면의 목소리를 따르는 것이 중요'],
+                ['관계 얽힘', '인간관계가 지나치게 복잡해질 수 있음 · 관계를 분별할 필요'],
+                ['실속 집착', '지나치면 계산적으로 보일 수 있음 · 장기적 신뢰와 가치의 균형이 필요']
+              ]
+            },
+            { id: '丙', name: '병화', element: '火', cls: 'el-fire',
+              traits: [
+                ['드러남', '태양과 같이 밝게 드러나는 중심적 존재'], ['명료함', '돌려 말하기보다 명료함과 진실 추구'],
+                ['낙관성', '긍정적이고 미래를 밝게 보는 시선'], ['지도력', '소통능력을 통해 사람들을 지도하고 관리함'],
+                ['표현력', '솔직하고 직설적이며 자기감정을 드러냄'], ['개방성', '숨김없이 공개적이고 시원스러움'],
+                ['활동성', '늘 움직이고 외부로 뻗어나가는 에너지'], ['자신감', '스스로를 믿고 당당하게 표현'],
+                ['존재감', '자연스럽게 주목받고 중심에 서는 에너지'], ['영향력', '주변을 따뜻하게 만들거나 조직을 운영할 수 있는 힘'],
+                ['예의 중시', '사회적 체면과 바른 태도를 지키려는 성향']
+              ],
+              warns: [
+                ['자기 과잉', '지나친 자기중심성으로 보일 수 있음 · 주변의 그늘을 살피는 균형이 필요'],
+                ['자기 체계', '질서와 규범을 스스로 세우지 못하면 에너지가 흩어짐'],
+                ['지속력', '순간의 열정은 강하나 장기적으로 이어가는 힘은 약해질 수 있음'],
+                ['타인 배려', '솔직함이 상대에게 상처가 될 수 있음 · 부드럽게 전하는 기술 필요'],
+                ['자기 소모', '과열되어 자신과 타인을 지치게 만들 수 있음']
+              ]
+            },
+            { id: '丁', name: '정화', element: '火', cls: 'el-fire',
+              traits: [
+                ['헌신', '자신을 태워서라도 타인에게 도움과 빛을 주려는 마음'], ['이타심', '세심하게 살피고 따뜻하게 감싸며 베풀려는 성향'],
+                ['열정', '집중된 불꽃처럼 대상에 몰입하고 끝까지 태우는 에너지'], ['영향력', '은은하지만 오래 남아 주변에 변화를 일으키는 힘'],
+                ['기술성', '섬세한 손재주와 전문성을 발휘하는 능력'], ['통찰력', '현상을 꿰뚫고 핵심을 읽어내어 사물의 본질을 파악'],
+                ['실용적', '추상보다 현실에서 쓰임 있는 결과를 중시'], ['고지식', '타인을 관찰하고 옳고 그름을 따지며 조언하려는 태도'],
+                ['자기 확신', '강한 자의식으로 자기 신념과 판단에 대한 믿음'], ['질투심', '비교와 경쟁 속에서 생겨나는 내면적 갈등']
+              ],
+              warns: [
+                ['교훈적 태도', '타인을 교정하려는 태도가 강할 수 있음 · 가르침보다 공감을 우선'],
+                ['자의식', '확신이 지나치면 독단으로 이어짐'],
+                ['질투', '비교와 경쟁심보다 켜 온 불빛의 방향에 집중할 필요'],
+                ['과도한 헌신', '남을 돕다 자신을 소진시킬 수 있음 · 스스로의 온도부터 지켜야 함'],
+                ['융통성', '성실하고 원칙적인 성향이 고지식함으로 비침']
+              ]
+            },
+            { id: '戊', name: '무토', element: '土', cls: 'el-earth',
+              traits: [
+                ['포용력', '다양한 사람과 상황을 품어주는 대지 같은 마음'], ['중재력', '갈등을 조율하고 중심을 잡는 조정자적 성향'],
+                ['리더십', '묵직한 신뢰를 바탕으로 조직을 안정시키는 지도력'], ['신념', '옳다고 믿는 원칙을 끝까지 지켜내는 확고한 의지'],
+                ['고집', '한 번 정한 방향을 쉽게 바꾸지 않는 단단함'], ['우직함', '꾸준하고 성실하게 묵묵히 나아가는 태도'],
+                ['신뢰감', '안정된 태도와 일관성으로 주변의 믿음을 얻음'], ['갈등 조정', '대립 속에서도 균형과 질서를 찾아내는 능력'],
+                ['고독감', '중심에 서 있지만 그 무게만큼 외로움을 감내하는 존재'], ['열정', '넓은 시야와 큰 틀에서 사물을 바라보는 기질']
+              ],
+              warns: [
+                ['완고함', '신념이 강한 만큼 유연함이 부족할 수 있음'],
+                ['고집', '결정한 일에 집착하여 타인의 의견을 배척하기 쉬움'],
+                ['감정 표현 부족', '속은 따뜻하지만 겉으로는 무뚝뚝하고 거리감이 생김'],
+                ['고독감', '중심을 잡는 자리의 무게 · 사람과의 정서적 연결 필요']
+              ]
+            },
+            { id: '己', name: '기토', element: '土', cls: 'el-earth',
+              traits: [
+                ['영역 관리', '자신이 다룰 수 있는 영역을 정하고 책임감 있게 유지'], ['섬세함', '작은 변화에도 민감하게 반응하며 질서를 유지'],
+                ['현실감각', '구체적 상황 속에서 실용과 실속을 중시'], ['포용과 조정', '갈등 속에서도 균형을 잡고 조화를 만들어 냄'],
+                ['인내심', '환경에 묵묵히 적응하며 끝까지 버티는 힘'], ['신용과 믿음', '맡은 일과 관계를 책임 있게 끌어나가는 안정된 성향'],
+                ['배려', '가족, 친족 등 가까운 관계를 세심하게 챙김'], ['희생', '자신을 내세우지 않고 뒤에서 지원하는 모습'],
+                ['보수성', '안정과 지속을 우선시 하고 급격한 변화를 경계'], ['균형감각', '융통성 있게 감정, 이익, 관계를 조율하는 힘']
+              ],
+              warns: [
+                ['과도한 통제', '모든 일을 세밀하게 통제하려는 습관 · 여유로운 틈 필요'],
+                ['좁은 시야', '자신의 영역 안에서만 판단하려다 더 큰 가능성을 놓칠 수 있음'],
+                ['감정 억제', '속마음을 드러내지 않아 스트레스가 쌓이기 쉬움'],
+                ['지나친 희생', '가까운 사람을 위해 자신을 지나치게 소모함'],
+                ['자기중심성', '새로움이나 변화를 경계하는 보수성']
+              ]
+            },
+            { id: '庚', name: '경금', element: '金', cls: 'el-metal',
+              traits: [
+                ['냉정 속의 따뜻함', '겉은 단단하지만 속은 책임과 배려로 움직임'], ['강단', '상황에 흔들리지 않고 스스로 판단해 결단하는 힘'],
+                ['의리와 소신', '약속과 신의를 지키며 관계에 끝까지 책임'], ['의지와 결단성', '목표를 정하면 끝까지 밀어 붙이는 추진력'],
+                ['원칙과 질서', '질서 속에서 안정감을 느끼고 체계를 지키려 함'], ['승부욕', '경쟁 속에서 자신을 단련하고 결과로 증명'],
+                ['타협의 어려움', '자기 기준이 뚜렷해 쉽게 물러서지 않음'], ['냉철함', '감정에 휘둘리지 않고 사실과 논리로 판단'],
+                ['주체성', '타인의 의견보다 자신의 판단과 신념을 우선함'], ['인정 욕구', '노력과 성취가 정당하게 평가 받기를 바라는 욕망']
+              ],
+              warns: [
+                ['융통성 부족', '원칙과 질서를 중시하다 보면 변화 수용이 어려움'],
+                ['타협의 어려움', '흑백이 분명한 사고방식으로 협상이 쉽지 않음'],
+                ['과도한 자기 확신', '타인의 의견을 배척하기 쉬움'],
+                ['감정 표현 부족', '겉으로 냉정해 보여 따뜻한 진심이 덜 전달될 수 있음'],
+                ['승부욕과 인정욕구', '경쟁에 매몰될 수 있음 · 비교보다 성장 중시']
+              ]
+            },
+            { id: '辛', name: '신금', element: '金', cls: 'el-metal',
+              traits: [
+                ['냉정함', '감정보다 판단을 앞세우는 냉철한 태도'], ['섬세함', '미세한 변화와 감정의 결을 놓치지 않는 감각'],
+                ['완벽 추구', '기준이 높고 명확하여 허술함이나 모호함을 싫어함'], ['예리함', '사물의 본질과 결점을 날카롭게 꿰뚫어보는 통찰력'],
+                ['꼼꼼함', '작은 실수도 그냥 넘어가지 않고 정리하고 확인'], ['비판적', '허점을 냉정히 분석하며 객관성을 유지'],
+                ['정리', '복잡한 상황을 정돈하고 질서를 세우는 능력'], ['효율성', '결과 중심으로 일처리를 마무리하는 실용적 태도'],
+                ['냉철함', '문제의 본질을 정확히 판단함'], ['끌어당김', '정제된 말투와 세련된 태도에서 타인을 끌어들이는 힘']
+              ],
+              warns: [
+                ['완벽주의', '스스로를 지나치게 몰아붙여 다음 단계가 지연될 수 있음'],
+                ['냉정함', '인간관계가 차갑게 느껴질 수 있음'],
+                ['비판적 태도', '잦은 지적은 관계를 피로하게 만듦'],
+                ['예민함과 스트레스', '여유와 불완전함을 허락하는 연습 필요'],
+                ['폐쇄적 자존심', '타인에게 마음을 쉽게 열지 않음']
+              ]
+            },
+            { id: '壬', name: '임수', element: '水', cls: 'el-water',
+              traits: [
+                ['포용력', '바다처럼 크고 넓게 사람과 세상을 품는 마음'], ['지혜', '많은 정보를 흡수해 통찰로 바꾸는 깊은 사고력'],
+                ['탐구심', '끝없이 알아가려는 지적 호기심과 진리 추구'], ['통찰력', '사물의 이면과 복잡한 흐름을 파악하는 능력'],
+                ['정적인 성향', '내면의 고요함을 유지하며 사색 속에서 충전'], ['높은 이상', '정신적 가치와 지적 성취를 중시'],
+                ['지속성', '물의 흐름처럼 멈추지 않고 꾸준히 나아감'], ['비밀스러운', '속내를 깊이 감추고 신뢰한 사람에게만 마음을 열음'],
+                ['확산성', '다양한 분야의 정보를 흡수함'], ['고집', '내면의 신념이 단단함']
+              ],
+              warns: [
+                ['방향의 분산', '목적 없는 표류로 이어질 수 있음 · 목적지 설정 필요'],
+                ['감정의 과잉', '타인의 문제까지 떠안을 수 있음 · 경계 세우기'],
+                ['현실감의 부족', '지식과 통찰을 현실적 행동으로 연결할 필요'],
+                ['완고한 신념', '변화를 수용하는 노력이 필요'],
+                ['내면의 고립', '소통과 교류를 통한 환기 필요']
+              ]
+            },
+            { id: '癸', name: '계수', element: '水', cls: 'el-water',
+              traits: [
+                ['통찰력', '현상과 구조를 읽어내는 직관적 사고'], ['지혜', '상황의 흐름을 읽고 본질을 꿰뚫는 통찰력'],
+                ['감수성', '미묘한 정서와 분위기를 빠르게 감지'], ['공감력', '상대의 입장과 감정을 받아들임'],
+                ['교감', '관계 속에서 감정적 연결을 중요하게 여김'], ['유연함', '부드러운 순응으로 흐름을 이어감'],
+                ['융통성', '상황에 맞게 형태를 바꾸는 능력'], ['섬세함', '작은 차이를 놓치지 않고 완성도를 높임'],
+                ['적응력', '변화에 빠르게 대응하며 자신만의 리듬을 찾음'], ['영향력', '깊은 신뢰와 감화를 남김'],
+                ['내면의 강인함', '겉은 유약해 보여도 끝내 버티는 생명력'], ['지속성', '꾸준하게 방향을 만들어가며 점진적 변화 유도']
+              ],
+              warns: [
+                ['경계의 모호함', '내면의 중심선을 분명히 세워야 함'],
+                ['휩쓸림', '명확한 목표가 없으면 주변에 휩쓸리기 쉬움'],
+                ['과잉 감정', '타인의 감정에 깊이 이입해 에너지 소모'],
+                ['은폐된 마음', '표현을 미루면 오해를 낳을 수 있음'],
+                ['불안감', '안정된 마음을 유지하는 연습 필요']
+              ]
+            }
+        ];
+
+        const TEN_GOD_CARDS = {
+            p11: { title: '제11강 비견 이해 / 제12강 비견의 관계성', god: '비견 (比肩)', element: '同陰陽 · 同五行',
+                traits: [['자립심','스스로의 힘으로 삶을 세우며 외부에 의존하지 않음'],['주체성','자기 판단을 믿고 중심을 잃지 않는 내적 기준'],['분별력','사람과 상황을 정확히 가려내어 신중하게 판단'],['신뢰','믿을 만한 사람에게 마음을 열고 끝까지 함께함'],['절제','감정과 행동을 조율하며 선을 넘지 않으려 함'],['경계','자신과 타인의 영역을 명확히 구분'],['친화력','마음이 통하는 사람과 깊게 연결'],['충성심','한번 인연을 맺으면 책임감 있게 지킴'],['자존감','자신에 대한 확신이 강함'],['독립심','스스로 판단으로 행동하려는 의지']],
+                pos: [['자립심','스스로 판단하고 결정하며 환경을 이겨내는 생존력'],['신뢰감','진심과 성실함으로 사람들의 믿음을 얻음'],['리더십','공동체 속에서 중심을 잡고 타인을 이끄는 힘'],['추진력','목표를 세우면 흔들림 없이 끝까지 밀고 나감'],['분별력','관계 속에서 주도권을 지키기 위해 분별력 발휘']],
+                neg: [['고집','자신의 생각이 옳다고 믿어 타인의 조언을 무시하기 쉬움'],['독선','자기 기준을 절대화하여 관계의 조화를 해침'],['경쟁심','타인과의 비교 속에서 불필요한 대립 발생'],['소유의식','내 몫을 지키려는 마음이 지나쳐 협력이 어려움'],['고립감','강한 자존심이 오히려 자신을 외롭게 만듦']]
+            },
+            p12: { title: '제13강 겁재 이해 / 제14강 겁재의 관계성', god: '겁재 (劫財)', element: '異陰陽 · 同五行',
+                traits: [['도전','새로운 환경에도 두려움 없이 길을 여는 용기'],['변화','익숙함보다 새로움을 추구'],['직감','이성보다 감각으로 빠르게 판단'],['불안','긴장 속에서 변화를 준비'],['충동','즉흥적이고 빠르고 강하게 행동'],['독립심','타인의 간섭을 싫어하며 스스로 결정'],['매력','자신감 넘치는 에너지로 사람을 끌어당김'],['긴장감','끊임없는 경쟁의식이 내면에 자리'],['자유','구속을 싫어하고 자신만의 방식 고수'],['양면성','안정과 변화를 동시에 추구']],
+                pos: [['결단력','상황을 오래 고민하지 않고 빠르게 행동'],['추진력','한번 정한 목표는 끝까지 밀고 나감'],['적응력','환경 변화에도 빠르게 대응'],['생존력','위기 속에서도 중심을 잃지 않음'],['자신감','앞으로 나아가려는 강한 에너지']],
+                neg: [['충동','생각보다 행동이 앞서 감정에 이끌릴 수 있음'],['과도한 경쟁','타인을 의식하며 불필요한 대립 유발'],['불안정','변화를 두려워하면서도 멈추지 못해 흔들림'],['소유 집착','잃을까 두려워 오히려 손실을 자초'],['독선과 독단','타인의 의견을 받아들이지 못함']]
+            },
+            p13: { title: '제15강 식신 이해 / 제16강 식신의 관계성', god: '식신 (食神)', element: '同陰陽 · 我生',
+                traits: [['생활력','스스로 길을 찾아내는 강한 생존력'],['규칙성','일정한 리듬과 습관을 유지'],['건강함','신체적 활력을 바탕으로 삶 실천'],['실천력','생각을 행동으로 옮기는 추진력'],['몰입','일에 집중하여 완성도를 높임'],['손재주','직접 대상을 다루며 결과 도출'],['표현력','말과 행동, 외국어를 통해 이해를 드러냄'],['교육','배운 것을 가르치고 나누며 키움'],['대비','미리 준비하고 계획하여 불안을 안정으로'],['양육','꾸준한 손길과 반복적인 정성']],
+                pos: [['실행력','계획한 일을 끝까지 밀고 가는 힘'],['책임감','맡은 일에 충실하며 결과 완수'],['생산성','꾸준한 반복 속에서 구체적 결과 창출'],['신뢰감','성실하고 예측 가능한 태도'],['안정성','위기 속에서도 감정과 판단이 흔들리지 않음']],
+                neg: [['완벽주의','스스로를 몰아붙일 수 있음'],['과도한 대비','미래 불안에 지나치게 대비하며 강박'],['날선 표현','말의 강도가 지나쳐 관계에 긴장'],['고집','자신의 방식만을 고수'],['과로','책임감이 지나쳐 몸과 마음이 지침']]
+            },
+            p14: { title: '제17강 상관 이해 / 제18강 상관의 관계성', god: '상관 (傷官)', element: '異陰陽 · 我生',
+                traits: [['창의성','새로운 해석으로 다른 결과를 만듦'],['자유','구속이나 제한을 벗어나 움직임'],['비판','이면의 구조와 허점을 먼저 봄'],['논리','상황 분석과 의미 재구성'],['도전','변화와 가능성에 더 큰 매력'],['표현력','말과 글로 이해와 감정을 표현'],['직관','복잡한 정보를 빠르게 압축'],['독창성','자신만의 방식과 구조 생성'],['혁신','굳어진 규칙을 의문시'],['재해석','이미 주어진 의미를 새로운 결로 이해']],
+                pos: [['통찰력','표면 너머 본질을 꿰뚫어 봄'],['전략 구성','복잡한 상황을 재배치하고 설계'],['혁신 주도','낡은 방식을 뒤집고 새 질서 창출'],['영향력','명확히 전달하며 설득'],['재해석','기존 자원을 새 관점으로 재조합']],
+                neg: [['언행의 실수','말이나 행동이 지나쳐 갈등 야기'],['책임 회피','정해진 틀을 답답함으로 느껴 절차 소홀'],['충동성','즉흥적 에너지가 강함'],['과도한 반발','자기 의견을 지키려는 힘이 과도'],['완성도 부족','끝까지 완성하는 힘이 약함']]
+            },
+            p15: { title: '제19강 정재 이해 / 제20강 정재의 관계성', god: '정재 (正財)', element: '異陰陽 · 我剋',
+                traits: [['예측가능성','예상 가능한 방식으로 삶 구성'],['안정성','변화보다 지속, 모험보다 확실함'],['계획성','미리 정해진 순서와 방법 준수'],['성실성','끝까지 책임지고 성과를 냄'],['책임감','약속과 의무를 지키는 내적 기준'],['현실감각','이상보다 실제 가능성 우선'],['지속성','시작한 일을 오래 이어감'],['축적관리','재물과 자원을 체계적으로 유지'],['절제','충동을 다스리고 계획 안에서 움직임'],['신뢰','예측 가능한 태도로 믿음 확보']],
+                pos: [['꾸준함','중도에 포기하지 않음'],['관리 능력','시간·공간·관계·재물 축적'],['장기목표 수행','먼 목표를 향해 나아감'],['안정적 관계','일관된 태도로 신뢰 형성'],['현실적 판단','논리와 경험으로 결정']],
+                neg: [['융통성 부족','원칙과 절차를 고수'],['과도한 계산','자발성과 즉흥성을 잃음'],['보수성','새로운 시도를 주저함'],['경직성','창의적 발상이 제한됨'],['변화 회피','성장 기회를 놓칠 수 있음']]
+            },
+            p16: { title: '제21강 편재 이해 / 제22강 편재의 관계성', god: '편재 (偏財)', element: '同陰陽 · 我剋',
+                traits: [['활동성','끊임없이 움직이며 변화 생성'],['확장성','여러 방향으로 영역을 넓힘'],['기회포착','가능성을 빠르게 발견하고 활용'],['융통성','상황에 따라 유연하게 대처'],['외향성','세상과 적극적으로 관계 맺음'],['관계확장','연결망을 넓히며 협력'],['재투자','계속적 성장 추구'],['즉흥성','상황에 따라 즉각 판단·행동'],['적응력','예상치 못한 변화에 대응'],['대담함','큰 규모·변화·시장을 두려워하지 않음']],
+                pos: [['네트워킹','상호 가치를 창출'],['순발력','기회를 놓치지 않는 대응'],['영업력','사람과 자원을 연결해 가치 전환'],['확장성','다방면 진출로 영향력 확대'],['결과창출','실질적 성과를 만드는 실행력']],
+                neg: [['과소비','필요 이상으로 소비 가능'],['과욕','여러 기회를 동시에 잡으려다 분산'],['불안정성','지속성과 일관성 약화'],['충동성','성급한 결정으로 이어질 수 있음'],['집중력 저하','하나를 깊이 완성하기 어려움']]
+            },
+            p17: { title: '제23강 정관 이해 / 제24강 정관의 관계성', god: '정관 (正官)', element: '異陰陽 · 剋我',
+                traits: [['책임감','역할과 의무를 끝까지 완수'],['안정성','정해진 틀 안에서 균형 유지'],['원칙','옳고 그름의 기준에 따라 행동'],['규범','사회적 규칙과 질서 존중'],['신뢰','약속을 지키며 관계 축적'],['절제','감정과 욕구를 조절'],['성실','루틴을 반복하며 완성도 제고'],['조직','흩어진 것을 구조화'],['명예추구','평판과 도덕적 가치 수호'],['일관성','변하지 않는 기준으로 행동']],
+                pos: [['신뢰','일관된 행동과 원칙'],['조직운영','안정적인 시스템 구축'],['역할완수','기대를 충족시키는 능력'],['안정적 관계','신뢰받는 관계 형성'],['판단력','원칙과 경험으로 결정']],
+                neg: [['경직성','유연성을 잃을 수 있음'],['엄격함','타인에게도 강하게 적용해 갈등'],['압박감','스스로를 압박하고 소진'],['변화회피','혁신과 도전을 두려워함'],['형식 집착','절차와 체면을 중시']]
+            },
+            p18: { title: '제25강 편관 이해 / 제26강 편관의 관계성', god: '편관 (偏官)', element: '同陰陽 · 剋我',
+                traits: [['책임','무거운 의무와 완수 상황'],['압박','심리적 부담과 강제성'],['긴장','경계 상태를 유지하며 준비'],['통제','위험을 차단하려는 힘'],['경계','위험 요소를 놓치지 않는 감각'],['강박','완벽하지 못할까 봐 느끼는 불안'],['위기감지','미리 포착하는 예측 능력'],['몰입','모든 에너지를 쏟아붓는 집중력'],['단호함','망설임 없는 결단력'],['의무','하지 않으면 안 된다는 절박감']],
+                pos: [['책임감','어떤 상황에서도 역할 완수'],['위기돌파','급박한 상황에서 국면 전환'],['대비능력','미리 포착하고 대비'],['냉철한 판단','객관적 분석'],['집중력','완수할 때까지 몰입']],
+                neg: [['과도한 책임','심리적·신체적 소진'],['불안','심리적 안정이 어려움'],['경직','지나친 통제로 인한 유연성 부족'],['압박','스스로를 몰아붙임'],['강박','집착과 긴장']]
+            },
+            p19: { title: '제27강 정인 이해 / 제28강 정인의 관계성', god: '정인 (正印)', element: '異陰陽 · 生我',
+                traits: [['보호','타인을 지지하고 안정감 부여'],['배움','학문과 지식을 꾸준히 학습'],['신뢰','약속과 원칙을 소중히 여김'],['인정','조화를 추구하며 급변 기피'],['문서','자료·증명·기록 등 형식 중시'],['자격','공인된 자격과 지위 추구'],['전통','검증된 방식과 가치 존중'],['수용','먼저 받아들이고 천천히 이해'],['권위','인정 욕구가 강함'],['조화','사람과 상황을 맞추며 균형']],
+                pos: [['전문성','한 분야를 깊이 있게 체득'],['신뢰','오래 지속되는 관계 형성'],['자격','사회적 권위 확보'],['논리','구조화 및 논리적 정리'],['성장','장기적 관점에서 발전']],
+                neg: [['수동성','익숙한 환경에 의존'],['게으름','움직이려는 의지가 약해질 수 있음'],['표현억제','자기표현과 창의적 시도 주저'],['변화회피','검증된 방식만 고집'],['자기중심성','타인의 관점 배척']]
+            },
+            p20: { title: '제29강 편인 이해 / 제30강 편인의 관계성', god: '편인 (偏印)', element: '同陰陽 · 生我',
+                traits: [['내면집중','내면의 신호와 감각을 깊게 봄'],['분석','보이지 않는 흐름까지 파악'],['신중','충분한 검토 후 움직임'],['의심','여러 각도에서 다시 확인'],['탐구','이론과 구조적 이해에 관심'],['감정내면화','감정을 조용히 소화'],['감수성','미세한 뉘앙스를 감지'],['독립성','스스로 판단하려는 힘'],['관찰력','마음과 흐름을 민감하게 읽음'],['몰입','깊게 몰두하며 성과 창출']],
+                pos: [['분석능력','핵심을 파악하는 능력'],['체계적 사고','의미 재구성'],['지속성','오래 밀고 나가는 힘'],['공감','속마음을 이해'],['위기감지','위험 신호 예측']],
+                neg: [['지나친 신중함','기회를 놓치기 쉬움'],['과몰입','현실적 균형 붕괴'],['의심','불안과 의심으로 이어짐'],['소통의 어려움','표현 부족으로 오해'],['관계의 단절','새로운 시도나 만남 주저']]
+            }
+        };
+
+        let activeStemId = '甲';
+        let activeElementFilter = 'ALL';
+        let searchQuery = '';
+
+        function renderBase1() {
+            const filteredStems = STEM_DATA.filter(s => {
+                const matchEl = activeElementFilter === 'ALL' || s.element === activeElementFilter;
+                const q = searchQuery.trim().toLowerCase();
+                if (!q) return matchEl;
+                const text = [s.id, s.name, s.element, ...s.traits.flat(), ...s.warns.flat()].join(' ').toLowerCase();
+                return matchEl && text.includes(q);
+            });
+            const current = filteredStems.find(s => s.id === activeStemId) || filteredStems[0];
+
+            const elTabs = ['ALL','木','火','土','金','水'].map(el =>
+                `<button class="pill-btn ${activeElementFilter===el?'active':''}" onclick="setElementFilter('${el}')">${el==='ALL'?'전체 오행':el}</button>`
+            ).join('');
+
+            const stemPills = filteredStems.map(s =>
+                `<button class="pill-btn ${current && s.id===current.id?'active':''}" onclick="setActiveStem('${s.id}')">${s.id} (${s.name})</button>`
+            ).join('');
+
+            const bodyHtml = current ? `
+                <div class="stem-hero">
+                    <div class="stem-hero-main">
+                        <div class="stem-glyph ${current.cls}">${current.id}</div>
+                        <div>
+                            <div style="font-size:20px;font-weight:800;">${current.name} · ${current.element}행</div>
+                            <div style="font-size:13px;color:#64748b;margin-top:3px;">기질 ${current.traits.length}개 · 돌아볼 점 ${current.warns.length}개</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                        ${current.traits.slice(0,5).map(([k])=>`<span class="pill-btn" style="cursor:default;background:#f8fafc;">#${k}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="section-grid">
+                    <div class="panel-card">
+                        <div class="panel-title"><span>기질 카드</span><span style="font-size:12px;color:#0369a1;">${current.traits.length}</span></div>
+                        ${current.traits.map(([k,v])=>`<div class="trait-item"><div class="trait-key">${k}</div><div class="trait-desc">${v}</div></div>`).join('')}
+                    </div>
+                    <div class="panel-card">
+                        <div class="panel-title"><span>돌아볼 점 & 조언</span><span style="font-size:12px;color:#b45309;">${current.warns.length}</span></div>
+                        ${current.warns.map(([k,v])=>`<div class="trait-item warn-item"><div class="trait-key warn-key">${k}</div><div class="trait-desc">${v}</div></div>`).join('')}
+                    </div>
+                </div>
+            ` : `<div class="panel-card"><p>검색 조건에 맞는 천간이 없습니다.</p></div>`;
+
+            return `
+                <h3>기초 1 : 천간속성의 이해 (카드·필터 뷰)</h3>
+                <div class="filter-toolbar">
+                    <div class="filter-pills">${elTabs}</div>
+                    <input class="search-input" type="text" placeholder="키워드·조언 검색..." value="${searchQuery}" oninput="setSearchQuery(this.value)">
+                </div>
+                <div class="filter-toolbar" style="padding:10px 14px;">
+                    <div class="filter-pills">${stemPills || '<span style="font-size:13px;color:#64748b;">표시할 천간 없음</span>'}</div>
+                </div>
+                ${bodyHtml}
+            `;
+        }
+
+        function renderTenGod(key) {
+            const d = TEN_GOD_CARDS[key];
+            const q = searchQuery.trim().toLowerCase();
+            const match = (k, v) => !q || `${k} ${v}`.toLowerCase().includes(q);
+            const traits = d.traits.filter(([k,v]) => match(k,v));
+            const pos = d.pos.filter(([k,v]) => match(k,v));
+            const neg = d.neg.filter(([k,v]) => match(k,v));
+            const jumpPills = Object.keys(TEN_GOD_CARDS).map(k =>
+                `<button class="pill-btn ${k===key?'active':''}" onclick="jumpTenGod('${k}')">${TEN_GOD_CARDS[k].god.split(' ')[0]}</button>`
+            ).join('');
+
+            return `
+                <h3>${d.title}</h3>
+                <div class="filter-toolbar">
+                    <div class="filter-pills">${jumpPills}</div>
+                    <input class="search-input" type="text" placeholder="기질·장단점 검색..." value="${searchQuery}" oninput="setTenGodSearch('${key}', this.value)">
+                </div>
+                <div class="stem-hero" style="padding:16px 20px;">
+                    <div>
+                        <div style="font-size:20px;font-weight:800;color:#0f172a;">${d.god}</div>
+                        <div style="font-size:13px;color:#64748b;margin-top:2px;">관계 기준: ${d.element}</div>
+                    </div>
+                    <div style="font-size:13px;color:#334155;">기질 ${traits.length}개 · 긍정 ${pos.length}개 · 부정 ${neg.length}개</div>
+                </div>
+                <h4>1) 기질 칩</h4>
+                <div class="chip-grid">
+                    ${traits.map(([k,v])=>`<div class="chip-card"><div class="chip-name">${k}</div><div class="chip-desc">${v}</div></div>`).join('') || '<p>일치하는 기질이 없습니다.</p>'}
+                </div>
+                <h4>2) 긍정 / 부정 비교 카드</h4>
+                <div class="compare-grid">
+                    <div class="compare-col">
+                        <span class="col-badge badge-pos">긍정적 측면</span>
+                        ${pos.map(([k,v])=>`<div class="compare-row"><strong>${k}</strong><span>${v}</span></div>`).join('') || '<p>없음</p>'}
+                    </div>
+                    <div class="compare-col">
+                        <span class="col-badge badge-neg">부정적 측면</span>
+                        ${neg.map(([k,v])=>`<div class="compare-row"><strong>${k}</strong><span>${v}</span></div>`).join('') || '<p>없음</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function setElementFilter(el) { activeElementFilter = el; document.getElementById('content-display').innerHTML = renderBase1(); }
+        function setActiveStem(id) { activeStemId = id; document.getElementById('content-display').innerHTML = renderBase1(); }
+        function setSearchQuery(val) { searchQuery = val; document.getElementById('content-display').innerHTML = renderBase1(); }
+        function jumpTenGod(key) {
+            const target = document.querySelector(`.menu-item[onclick*="'${key}'"]`);
+            loadPage(key, target);
+        }
+        function setTenGodSearch(key, val) {
+            searchQuery = val;
+            document.getElementById('content-display').innerHTML = renderTenGod(key);
+            const inp = document.querySelector('.search-input');
+            if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+        }
+
+        const STATIC_PAGES = {
+            p1: `<h3>1장 오행의 생극과 육신</h3><table><thead><tr><th>구분</th><th>육신</th><th>한자/의미</th></tr></thead><tbody><tr><td>일간과 비겁이 생하는 것</td><td>식상</td><td>아생식 (我生食)</td></tr><tr><td>식상이 생하는 것</td><td>재성</td><td>식생재 (食生財)</td></tr><tr><td>재성이 생하는 것</td><td>관성</td><td>재생관 (財生官)</td></tr><tr><td>관성이 생하는 것</td><td>인성</td><td>관생인 (官生印)</td></tr><tr><td>인성이 생하는 것</td><td>일간과 비겁</td><td>인생아 (印生我)</td></tr><tr><td>일간과 비겁이 극하는 것</td><td>재성</td><td>아극재 (我剋財)</td></tr><tr><td>식상이 극하는 것</td><td>관성</td><td>식극관 (食剋官)</td></tr><tr><td>재성이 극하는 것</td><td>인성</td><td>재극인 (財剋印)</td></tr><tr><td>관성이 극하는 것</td><td>일간과 비겁</td><td>관극아 (官剋我)</td></tr><tr><td>인성이 극하는 것</td><td>식상</td><td>인극식 (印剋食)</td></tr></tbody></table><h4>1. 왕상휴수사 (旺相休囚死)</h4><table><thead><tr><th>일간과의 관계</th><th>일간의 상태</th><th>별칭</th></tr></thead><tbody><tr><td>일간과 같은 오행 계절</td><td>왕(旺) : 최강</td><td>득시자 (得時者)</td></tr><tr><td>일간을 생하는 계절</td><td>상(相) : 강</td><td>득래자 (得來者)</td></tr><tr><td>일간이 생하는 계절</td><td>휴(休) : 약</td><td>과거자 (過去者)</td></tr><tr><td>일간이 극하는 계절</td><td>수(囚) : 중약</td><td>극기자 (剋氣者)</td></tr><tr><td>일간을 극하는 계절</td><td>사(死) : 최약</td><td>기극자 (氣剋者)</td></tr></tbody></table>`,
+            p2: `<h3>2장 육신별 생극관계</h3><table><thead><tr><th>생의 의미</th><th>극의 의미</th></tr></thead><tbody><tr><td>기운을 내어주고 이어주며 나아가게 함</td><td>기운을 제어하고 균형을 세우는 힘</td></tr></tbody></table><h4>기준별 생극 관계</h4><table><thead><tr><th>기준</th><th>생극 관계</th></tr></thead><tbody><tr><td>일간, 비겁</td><td class="text-left">생: 식상 / 극: 재성 / 나를 생: 인성 / 나를 극: 관성</td></tr><tr><td>식상</td><td class="text-left">생: 재성 / 극: 관성 / 나를 생: 일간 / 나를 극: 인성</td></tr><tr><td>재성</td><td class="text-left">생: 관성 / 극: 인성 / 나를 생: 식상 / 나를 극: 일간</td></tr><tr><td>관성</td><td class="text-left">생: 인성 / 극: 일간 / 나를 생: 재성 / 나를 극: 식상</td></tr><tr><td>인성</td><td class="text-left">생: 일간 / 극: 식상 / 나를 생: 관성 / 나를 극: 재성</td></tr></tbody></table>`,
+            p3: `<h3>3장 천간의 생극과 십신</h3><table><thead><tr><th>육신</th><th>십신</th><th>음양</th><th>오행 관계</th></tr></thead><tbody><tr><td rowspan="2">비겁</td><td>비견</td><td>같음</td><td rowspan="2">일간과 같은 오행</td></tr><tr><td>겁재</td><td>다름</td></tr><tr><td rowspan="2">식상</td><td>식신</td><td>같음</td><td rowspan="2">일간이 생하는 오행</td></tr><tr><td>상관</td><td>다름</td></tr><tr><td rowspan="2">재성</td><td>편재</td><td>같음</td><td class="text-left">일간이 극하는 오행</td></tr><tr><td>정재</td><td>다름</td></tr><tr><td rowspan="2">관성</td><td>편관</td><td>같음</td><td rowspan="2">일간을 극하는 오행</td></tr><tr><td>정관</td><td>다름</td></tr><tr><td rowspan="2">인성</td><td>편인</td><td>같음</td><td rowspan="2">일간을 생하는 오행</td></tr><tr><td>정인</td><td>다름</td></tr></tbody></table>`,
+            p4: `<h3>4장 일간별 십신 찾기</h3><p>하루한장 쌤 Site 참조 : <a href="https://usabjdxr.gensparkspace.com/" target="_blank">https://usabjdxr.gensparkspace.com/</a></p>`,
+            p5: `<h3>5장 지지와 십신</h3><h4>지장간 및 대표천간</h4><table><tr><th>지지</th><td>子</td><td>丑</td><td>寅</td><td>卯</td><td>辰</td><td>巳</td><td>午</td><td>未</td><td>申</td><td>酉</td><td>戌</td><td>亥</td></tr><tr><th>지장간</th><td>임계</td><td>계신기</td><td>무병갑</td><td>갑을</td><td>을계무</td><td>무경병</td><td>병기정</td><td>정을기</td><td>무임경</td><td>경신</td><td>신정무</td><td>무갑임</td></tr><tr><th>대표천간</th><td>癸</td><td>己</td><td>甲</td><td>乙</td><td>戊</td><td>丙</td><td>丁</td><td>己</td><td>庚</td><td>辛</td><td>戊</td><td>壬</td></tr></table>`,
+            p6: `<h3>6장 십신의 의미</h3><table><thead><tr><th>십신</th><th>일간과의 관계성</th><th>의미</th></tr></thead><tbody><tr><td>비견</td><td>음양오행 같음</td><td class="text-left">형제, 동료, 자립과 주체성</td></tr><tr><td>겁재</td><td>음양 다름·오행 같음</td><td class="text-left">경쟁, 도전, 모험</td></tr><tr><td>식신</td><td>아생·음양 같음</td><td class="text-left">의식주 안정, 창조, 표현</td></tr><tr><td>상관</td><td>아생·음양 다름</td><td class="text-left">창의성, 자유, 비판의식</td></tr><tr><td>편재</td><td>아극·음양 같음</td><td class="text-left">경험과 확장, 인기</td></tr><tr><td>정재</td><td>아극·음양 다름</td><td class="text-left">예측 가능성, 계획과 실천</td></tr><tr><td>편관</td><td>극아·음양 같음</td><td class="text-left">책임감, 단련, 리더십</td></tr><tr><td>정관</td><td>극아·음양 다름</td><td class="text-left">책임, 신뢰, 규범 준수</td></tr><tr><td>편인</td><td>생아·음양 같음</td><td class="text-left">몰입, 직관, 전문성</td></tr><tr><td>정인</td><td>생아·음양 다름</td><td class="text-left">보호, 학문, 신뢰</td></tr></tbody></table>`,
+            p7: `<h3>7장 천간합 이해</h3><table><thead><tr><th>천간합</th><th>갑기합</th><th>을경합</th><th>병신합</th><th>정임합</th><th>무계합</th></tr></thead><tbody><tr><th>양</th><td>갑목</td><td>을목</td><td>병화</td><td>정화</td><td>무토</td></tr><tr><th>음</th><td>기토</td><td>경금</td><td>신금</td><td>임수</td><td>계수</td></tr><tr><th>합화</th><td>토</td><td>금</td><td>수</td><td>목</td><td>화</td></tr></tbody></table>`,
+            p8: `<h3>8장 천간합과 육친 이해</h3><table><thead><tr><th>십신</th><th>해당 육친 및 관계</th></tr></thead><tbody><tr><th>비견</th><td class="text-left">형제, 친구, 동업자</td></tr><tr><th>정재</th><td class="text-left">(男命) 배우자</td></tr><tr><th>정관</th><td class="text-left">(女命) 배우자, (男命) 자식이나 조카</td></tr><tr><th>정인</th><td class="text-left">어머니, 할아버지, (男命) 장인</td></tr></tbody></table>`,
+            p9: `<h3>9장 십신의 무정한 극</h3><table><thead><tr><th>주체</th><th>관계</th><th>대상</th><th>결과/특성</th></tr></thead><tbody><tr><td>편인</td><td>剋</td><td>식신</td><td>편인도식</td></tr><tr><td>식신</td><td>剋</td><td>편관</td><td>식신제살</td></tr><tr><td>겁재</td><td>剋</td><td>정재</td><td>쟁재</td></tr><tr><td>상관</td><td>剋</td><td>편관</td><td>상관견관</td></tr></tbody></table>`,
+            p10: `<h3>10장 궁성 이해</h3><table><thead><tr><th>구분</th><th>시주</th><th>일주</th><th>월주</th><th>연주</th></tr></thead><tbody><tr><th>천간</th><td>⑦시간</td><td>⑤일간</td><td>③월간</td><td>①연간</td></tr><tr><th>지지</th><td>⑧시지</td><td>⑥일지</td><td>④월지</td><td>②연지</td></tr></tbody></table>`
+        };
+
+        function loadPage(pageKey, el) {
+            searchQuery = '';
+            const display = document.getElementById('content-display');
+            if (pageKey === 'base1') {
+                display.innerHTML = renderBase1();
+            } else if (TEN_GOD_CARDS[pageKey]) {
+                display.innerHTML = renderTenGod(pageKey);
+            } else {
+                display.innerHTML = STATIC_PAGES[pageKey] || '<p>내용을 찾을 수 없습니다.</p>';
+            }
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            if (el) el.classList.add('active');
+            if (window.innerWidth <= 768) {
+                const menu = document.getElementById('menu-frame');
+                const btn = document.querySelector('.mobile-menu-toggle');
+                menu.classList.remove('mobile-open');
+                if (btn) { btn.innerHTML = '☰ 메뉴 열기'; btn.style.backgroundColor = '#e67e22'; }
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('menu-frame');
+            const btn = document.querySelector('.mobile-menu-toggle');
+            menu.classList.toggle('mobile-open');
+            const opened = menu.classList.contains('mobile-open');
+            btn.innerHTML = opened ? '✕ 메뉴 닫기' : '☰ 메뉴 열기';
+            btn.style.backgroundColor = opened ? '#c0392b' : '#e67e22';
+        }
+
+        window.onload = () => loadPage('base1', document.querySelector('.menu-item'));
+    </script>
+</body>
+</html>
