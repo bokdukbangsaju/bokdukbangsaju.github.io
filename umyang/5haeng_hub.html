@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>궁통보감 - 통합 학습 뷰어</title>
+    <title>음양오행 - 통합 학습 뷰어</title>
     <style>
         * {
             box-sizing: border-box;
@@ -109,22 +109,20 @@
     <!-- 좌측 메뉴 프레임 -->
     <div id="menu-frame">
         <div class="menu-header">
-            <h1>窮通寶鑑 (궁통보감)</h1>
+            <h1>음양오행</h1>
         </div>
         <div class="menu-section">
             <div class="menu-section-title">목차 선택</div>
             <ul class="menu-list" id="menu-list">
-                <li class="menu-item active" onclick="loadChapter('yongshinpyo.html', this)">00. 用神表</li>
-                <li class="menu-item" onclick="loadChapter('gung01.html', this)">01. 五行總論</li>
-                <li class="menu-item" onclick="loadChapter('gung02.html', this)">02. 十干分論</li>
-                <li class="menu-item" onclick="loadChapter('gung03.html', this)">03. 論木</li>
+                <li class="menu-item active" onclick="loadChapter('5haeng.html', this)">00. 5行</li>
+                <li class="menu-item" onclick="loadChapter('bodyaffect.html', this)">01. 얼굴, 신체, 오장</li>
             </ul>
         </div>
     </div>
 
     <!-- 우측 내용 프레임 (iframe을 통해 각 장의 html 파일을 동적 로드) -->
     <div id="content-frame">
-        <iframe id="content-viewer" name="content-viewer" src="yongshinpyo.html"></iframe>
+        <iframe id="content-viewer" name="content-viewer" src="5haeng.html"></iframe>
     </div>
 
     <script>
