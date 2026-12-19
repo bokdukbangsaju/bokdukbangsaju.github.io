@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>형충회합파해 제외 신살 시각화 - 제이쌤의 하루한장 명리</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            overflow: hidden;
+        }
+
+        /* 좌측 메뉴 */
+        #menu-frame {
+            width: 270px;
+            background-color: #1e293b;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #0f172a;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        .menu-header {
+            padding: 16px;
+            background-color: #0f172a;
+            text-align: center;
+            border-bottom: 2px solid #334155;
+        }
+        .menu-header h1 { font-size: 19px; color: #f59e0b; letter-spacing: 1px; }
+        .menu-header p { font-size: 11.5px; color: #94a3b8; margin-top: 4px; }
+
+        .menu-section-title {
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #cbd5e1;
+            background-color: #334155;
+            border-left: 4px solid #f59e0b;
+        }
+        .menu-list { list-style: none; }
+        .menu-item {
+            padding: 9px 16px 9px 22px;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s ease;
+        }
+        .menu-item:hover { background-color: #334155; color: #38bdf8; }
+        .menu-item.active { background-color: #d97706; color: #fff; font-weight: 700; }
+        .badge-cnt {
+            font-size: 11px;
+            background: rgba(15,23,42,0.45);
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .branch-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            padding: 12px;
+        }
+        .branch-btn {
+            background-color: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 7px 0;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .branch-btn:hover { background-color: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+        .branch-btn.active { background-color: #b45309; color: #fff; border-color: #b45309; }
+
+        /* 우측 영역 */
+        #right-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        #title-frame {
+            height: 68px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+        }
+        .title-left { display: flex; align-items: center; gap: 12px; }
+        .book-img { height: 48px; width: auto; border-radius: 4px; object-fit: cover; }
+        .main-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+        .title-right { font-size: 12px; color: #64748b; }
+
+        #content-frame { flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+
+        .viz-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 16px;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #0284c7;
+        }
+        .card-title { font-size: 15.5px; font-weight: 700; color: #0f172a; }
+        .pill { font-size: 12px; background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+
+        /* 막대 차트 */
+        .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; cursor: pointer; }
+        .bar-label { width: 84px; font-size: 12.5px; font-weight: 700; color: #334155; }
+        .bar-track { flex: 1; height: 22px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 700;
+            transition: width 0.25s ease;
+        }
+        .bar-row:hover .bar-track { outline: 2px solid #0284c7; }
+
+        /* SVG 네트워크 */
+        .svg-wrap { width: 100%; display: flex; justify-content: center; }
+        svg#net-svg { width: 100%; max-width: 420px; height: auto; }
+        .node-g { cursor: pointer; }
+        .node-g:hover circle { stroke: #0f172a; stroke-width: 3; }
+
+        /* 표 */
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.data-table th, table.data-table td { border: 1px solid #cbd5e1; padding: 8px 10px; line-height: 1.45; }
+        table.data-table th { background-color: #1e293b; color: #fff; text-align: center; position: sticky; top: 0; }
+        table.data-table tr:nth-child(even) { background-color: #f8fafc; }
+        .col-center { text-align: center; }
+        .col-left { text-align: left; }
+        .tag {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* 모바일 대응 */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 999;
+            background: #d97706;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 11px 18px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            cursor: pointer;
+        }
+        @media screen and (max-width: 900px) {
+            .viz-grid { grid-template-columns: 1fr; }
+        }
+        @media screen and (max-width: 768px) {
+            body { flex-direction: column; height: auto; overflow: auto; }
+            #menu-frame { width: 100%; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+            #menu-frame.mobile-open { max-height: 75vh; overflow-y: auto; }
+            #title-frame { height: auto; padding: 10px 14px; flex-direction: column; gap: 6px; }
+            #content-frame { padding: 10px; }
+            .mobile-menu-toggle { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰ 메뉴 열기</button>
+
+    <div id="menu-frame">
+        <div class="menu-header">
+            <h1>一日命理</h1>
+            <p>형충회합파해 제외 신살 시각화</p>
+        </div>
+        <div class="menu-section-title">신살·관계 분류 (9종)</div>
+        <ul class="menu-list" id="category-menu"></ul>
+        <div class="menu-section-title">지지별 조회</div>
+        <div class="branch-grid" id="branch-menu"></div>
+    </div>
+
+    <div id="right-container">
+        <div id="title-frame">
+            <div class="title-left">
+                <img src="https://image.yes24.com/goods/177570594/XL" alt="책 이미지" class="book-img">
+                <div class="main-title">제이쌤의 하루한장 명리 · 기타 신살 시각화</div>
+            </div>
+            <div class="title-right">icemnpe@naver.com (made by Gemini)</div>
+        </div>
+
+        <div id="content-frame">
+            <div class="viz-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">항목별 데이터 분포 (형충회합파해 제외)</div>
+                        <span class="pill" id="total-pill">총 0건</span>
+                    </div>
+                    <div id="bar-chart"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">12지지 신살 연결 맵</div>
+                        <span class="pill" id="focus-pill">전체 보기</span>
+                    </div>
+                    <div class="svg-wrap">
+                        <svg id="net-svg" viewBox="-210 -210 420 420"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" id="table-title">전체 목록</div>
+                    <span class="pill" id="table-count">0개 항목</span>
+                </div>
+                <div class="table-responsive" id="table-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const EXCLUDED_TYPES = new Set(["方合", "三合", "六合", "冲", "刑", "害", "破"]);
+
+        const COLOR_MAP = {
+            "怨嗔": "#e11d48",
+            "天醫": "#0d9488",
+            "喪門": "#475569",
+            "弔客": "#64748b",
+            "孤辰寡宿": "#7c3aed",
+            "庫葬": "#b45309",
+            "天羅地網": "#4338ca",
+            "懸針": "#0284c7",
+            "湯火": "#ea580c"
+        };
+
+        const rawData = [
+            ["구분", "지지1", "지지2", "지지3", "종류", "결과", "세부", "내용"],
+            ["方合", "寅", "卯", "辰", "東方", "木", "春", "계절의 합. 형제의 합. 방합이 형성되면 해당 오행의 세력이 매우 강해짐."],
+            ["方合", "巳", "午", "未", "南方", "火", "夏", "계절의 합. 형제의 합. 방합이 형성되면 해당 오행의 세력이 매우 강해짐."],
+            ["方合", "申", "酉", "戌", "西方", "金", "秋", "계절의 합. 형제의 합. 방합이 형성되면 해당 오행의 세력이 매우 강해짐."],
+            ["方合", "亥", "子", "丑", "北方", "水", "冬", "계절의 합. 형제의 합. 방합이 형성되면 해당 오행의 세력이 매우 강해짐."],
+            ["三合", "亥", "卯", "未", "木局", "木", "生旺墓", "사회적 합. 목적의 합. 생지-왕지-묘지가 만나 하나의 오행 국을 형성."],
+            ["三合", "寅", "午", "戌", "火局", "火", "生旺墓", "사회적 합. 목적의 합. 생지-왕지-묘지가 만나 하나의 오행 국을 형성."],
+            ["三合", "巳", "酉", "丑", "金局", "金", "生旺墓", "사회적 합. 목적의 합. 생지-왕지-묘지가 만나 하나의 오행 국을 형성."],
+            ["三合", "申", "子", "辰", "水局", "水", "生旺墓", "사회적 합. 목적의 합. 생지-왕지-묘지가 만나 하나의 오행 국을 형성."],
+            ["六合", "子", "丑", "", "土", "육합", "음양합", "지구 자전축 경사에 따른 합. 개인적, 다정한 합."],
+            ["六合", "寅", "亥", "", "木", "육합", "음양합", "지구 자전축 경사에 따른 합. 개인적, 다정한 합. 파와 겸함."],
+            ["六合", "卯", "戌", "", "火", "육합", "음양합", "지구 자전축 경사에 따른 합. 개인적, 다정한 합."],
+            ["六合", "辰", "酉", "", "金", "육합", "음양합", "지구 자전축 경사에 따른 합. 개인적, 다정한 합."],
+            ["六合", "巳", "申", "", "水", "육합", "음양합", "지구 자전축 경사에 따른 합. 개인적, 다정한 합. 형과 파를 겸함."],
+            ["六合", "午", "未", "", "日月", "육합", "음양합", "지구 자전축 경사에 따른 합. 개인적, 다정한 합."],
+            ["冲", "子", "午", "", "子午冲", "수화충", "정충", "마주보는 정반대 기운의 충돌. 변화, 이동, 수리, 수술, 이별, 갈등 발생."],
+            ["冲", "丑", "未", "", "丑未冲", "토충", "붕충", "마주보는 정반대 기운의 충돌. 붕충이라 하여 밭을 개간하는 변화."],
+            ["冲", "寅", "申", "", "寅申冲", "금목충", "생지충", "마주보는 정반대 기운의 충돌. 역마의 충, 역동적인 변화."],
+            ["冲", "卯", "酉", "", "卯酉冲", "금목충", "왕지충", "마주보는 정반대 기운의 충돌. 도화의 충, 정서적, 감정적 충돌."],
+            ["冲", "辰", "戌", "", "辰戌冲", "토충", "붕충", "마주보는 정반대 기운의 충돌. 고장의 충, 창고가 열리고 닫힘."],
+            ["冲", "巳", "亥", "", "巳亥冲", "수화충", "생지충", "마주보는 정반대 기운의 충돌. 역마의 충, 이동과 분주함."],
+            ["刑", "寅", "巳", "", "인사형", "삼형", "무은지형", "지세지형 또는 무은지형. 배신, 수술, 법쟁, 교통사고 주의."],
+            ["刑", "巳", "申", "", "사신형", "삼형", "무은지형", "지세지형 또는 무은지형. 배신, 수술, 법쟁, 교통사고 주의."],
+            ["刑", "申", "寅", "", "신인형", "삼형", "무은지형", "지세지형 또는 무은지형. 배신, 수술, 법쟁, 교통사고 주의."],
+            ["刑", "丑", "戌", "", "축술형", "삼형", "지세지형", "지세지형. 자신의 힘을 믿고 다투다가 해를 입음."],
+            ["刑", "戌", "未", "", "술미형", "삼형", "지세지형", "지세지형. 자신의 힘을 믿고 다투다가 해를 입음."],
+            ["刑", "未", "丑", "", "미축형", "삼형", "지세지형", "지세지형. 자신의 힘을 믿고 다투다가 해를 입음."],
+            ["刑", "子", "卯", "", "자묘형", "무례지형", "무례지형", "무례지형. 예의가 없고 성욕, 비도덕적 문제 주의."],
+            ["刑", "辰", "辰", "", "자형", "자형", "자형", "스스로를 볶아치고 괴롭히는 자형살."],
+            ["刑", "午", "午", "", "자형", "자형", "자형", "스스로를 볶아치고 괴롭히는 자형살."],
+            ["刑", "酉", "酉", "", "자형", "자형", "자형", "스스로를 볶아치고 괴롭히는 자형살."],
+            ["刑", "亥", "亥", "", "자형", "자형", "자형", "스스로를 볶아치고 괴롭히는 자형살."],
+            ["刑", "丑", "未", "", "축미형", "축미형", "붕충형", "토의 형. 창고 개간 및 내부 조정."],
+            ["刑", "辰", "戌", "", "진술형", "진술형", "붕충형", "토의 형. 창고 개간 및 내부 조정."],
+            ["害", "子", "未", "", "자미해", "육해", "해함", "합을 방해함. 원망, 질투, 은근한 방해, 잔병치레."],
+            ["害", "丑", "午", "", "축오해", "육해", "해함", "합을 방해함. 원망, 질투, 은근한 방해, 잔병치레."],
+            ["害", "寅", "巳", "", "인사해", "육해", "해함", "합을 방해함. 원망, 질투, 은근한 방해, 잔병치레."],
+            ["害", "卯", "辰", "", "묘진해", "육해", "해함", "합을 방해함. 원망, 질투, 은근한 방해, 잔병치레."],
+            ["害", "申", "亥", "", "신해해", "육해", "해함", "합을 방해함. 원망, 질투, 은근한 방해, 잔병치레."],
+            ["害", "酉", "戌", "", "유술해", "육해", "해함", "합을 방해함. 원망, 질투, 은근한 방해, 잔병치레."],
+            ["破", "子", "酉", "", "자유파", "육파", "깨어짐", "깨어짐, 파괴, 부서짐, 계약 해지, 불화."],
+            ["破", "丑", "辰", "", "축진파", "육파", "깨어짐", "깨어짐, 파괴, 부서짐, 계약 해지, 불화."],
+            ["破", "寅", "亥", "", "인해파", "육파", "깨어짐", "깨어짐, 파괴, 부서짐, 계약 해지, 불화."],
+            ["破", "卯", "午", "", "묘오파", "육파", "깨어짐", "깨어짐, 파괴, 부서짐, 계약 해지, 불화."],
+            ["破", "巳", "申", "", "사신파", "육파", "깨어짐", "깨어짐, 파괴, 부서짐, 계약 해지, 불화."],
+            ["破", "未", "戌", "", "미술파", "육파", "깨어짐", "깨어짐, 파괴, 부서짐, 계약 해지, 불화."],
+            ["怨嗔", "子", "未", "", "원진", "원진살", "증오", "까닭 없이 서로 미워하고 원망하는 기운."],
+            ["怨嗔", "丑", "午", "", "원진", "원진살", "증오", "까닭 없이 서로 미워하고 원망하는 기운."],
+            ["怨嗔", "寅", "酉", "", "원진", "원진살", "증오", "까닭 없이 서로 미워하고 원망하는 기운."],
+            ["怨嗔", "卯", "申", "", "원진", "원진살", "증오", "까닭 없이 서로 미워하고 원망하는 기운."],
+            ["怨嗔", "辰", "亥", "", "원진", "원진살", "증오", "까닭 없이 서로 미워하고 원망하는 기운."],
+            ["怨嗔", "巳", "戌", "", "원진", "원진살", "증오", "까닭 없이 서로 미워하고 원망하는 기운."],
+            ["天醫", "子", "亥", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "丑", "子", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "寅", "丑", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "卯", "寅", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "辰", "卯", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "巳", "辰", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "午", "巳", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "未", "午", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "申", "未", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "酉", "申", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "戌", "酉", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["天醫", "亥", "戌", "", "천의성", "의료", "활인", "병을 고치는 기운, 의료, 활인업, 상담가 적성."],
+            ["喪門", "子", "寅", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "丑", "卯", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "寅", "辰", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "卯", "巳", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "辰", "午", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "巳", "未", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "午", "申", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "未", "酉", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "申", "戌", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "酉", "亥", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "戌", "子", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["喪門", "亥", "丑", "", "상문살", "흉살", "상가", "상가집 방문 주의, 상복 입을 일 생김."],
+            ["弔客", "子", "戌", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "丑", "亥", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "寅", "子", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "卯", "丑", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "辰", "寅", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "巳", "卯", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "午", "辰", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "未", "巳", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "申", "午", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "酉", "未", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "戌", "申", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["弔客", "亥", "酉", "", "조객살", "흉살", "문상", "문상 가기 전 주의, 불길한 일 예방."],
+            ["孤辰寡宿", "亥子丑", "寅(고)", "戌(과)", "고신과숙", "고독", "외로움", "남자는 고신(외로움), 여자는 과숙(과부). 고독함."],
+            ["孤辰寡宿", "寅卯辰", "巳(고)", "丑(과)", "고신과숙", "고독", "외로움", "남자는 고신(외로움), 여자는 과숙(과부). 고독함."],
+            ["孤辰寡宿", "巳午未", "申(고)", "辰(과)", "고신과숙", "고독", "외로움", "남자는 고신(외로움), 여자는 과숙(과부). 고독함."],
+            ["孤辰寡宿", "申酉戌", "亥(고)", "未(과)", "고신과숙", "고독", "외로움", "남자는 고신(외로움), 여자는 과숙(과부). 고독함."],
+            ["庫葬", "辰", "水庫", "", "묘고", "창고", "입고", "수 기운의 창고 및 입고."],
+            ["庫葬", "戌", "火庫", "", "묘고", "창고", "입고", "화 기운의 창고 및 입고."],
+            ["庫葬", "丑", "金庫", "", "묘고", "창고", "입고", "금 기운의 창고 및 입고."],
+            ["庫葬", "未", "木庫", "", "묘고", "창고", "입고", "목 기운의 창고 및 입고."],
+            ["天羅地網", "戌", "亥", "천라", "천라지망", "구속", "막힘", "하늘의 그물. 갇힘, 답답함, 정신적 고뇌."],
+            ["天羅地網", "辰", "巳", "지망", "천라지망", "구속", "막힘", "땅의 그물. 현실적 얽매임, 활동 제약."],
+            ["懸針", "甲", "", "", "현침", "현침살", "뾰족함", "바늘처럼 뾰족한 기운. 의료, 침술, 기술, 비판적 언사."],
+            ["懸針", "辛", "", "", "현침", "현침살", "뾰족함", "바늘처럼 뾰족한 기운. 의료, 침술, 기술, 비판적 언사."],
+            ["懸針", "卯", "", "", "현침", "현침살", "뾰족함", "바늘처럼 뾰족한 기운. 의료, 침술, 기술, 비판적 언사."],
+            ["懸針", "午", "", "", "현침", "현침살", "뾰족함", "바늘처럼 뾰족한 기운. 의료, 침술, 기술, 비판적 언사."],
+            ["懸針", "申", "", "", "현침", "현침살", "뾰족함", "바늘처럼 뾰족한 기운. 의료, 침술, 기술, 비판적 언사."],
+            ["湯火", "寅", "巳", "申", "탕화살", "화상", "폭발", "불, 물, 약물 중독, 화상, 수술 주의."],
+            ["湯火", "午", "辰", "丑", "탕화살", "화상", "폭발", "불, 물, 약물 중독, 화상, 수술 주의."],
+            ["湯火", "丑", "午", "戌", "탕화살", "화상", "폭발", "불, 물, 약물 중독, 화상, 수술 주의."]
+        ];
+
+        const headers = rawData[0];
+        const filteredBase = rawData.slice(1).filter(row => !EXCLUDED_TYPES.has(row[0]));
+        const categories = [...new Set(filteredBase.map(r => r[0]))];
+        const branches = ["寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥", "子", "丑"];
+
+        let activeCategory = "전체";
+        let activeBranch = null;
+
+        function buildMenus() {
+            const menuEl = document.getElementById("category-menu");
+            const allLi = document.createElement("li");
+            allLi.className = "menu-item active";
+            allLi.dataset.cat = "전체";
+            allLi.innerHTML = `<span>전체 보기</span><span class="badge-cnt">${filteredBase.length}</span>`;
+            allLi.onclick = () => selectCategory("전체");
+            menuEl.appendChild(allLi);
+
+            categories.forEach(cat => {
+                const cnt = filteredBase.filter(r => r[0] === cat).length;
+                const li = document.createElement("li");
+                li.className = "menu-item";
+                li.dataset.cat = cat;
+                li.innerHTML = `<span>${cat}</span><span class="badge-cnt">${cnt}</span>`;
+                li.onclick = () => selectCategory(cat);
+                menuEl.appendChild(li);
+            });
+
+            const branchEl = document.getElementById("branch-menu");
+            branches.forEach(b => {
+                const btn = document.createElement("div");
+                btn.className = "branch-btn";
+                btn.dataset.branch = b;
+                btn.textContent = b;
+                btn.onclick = () => selectBranch(b);
+                branchEl.appendChild(btn);
+            });
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            activeBranch = null;
+            syncActiveStyles();
+            renderAll();
+        }
+
+        function selectBranch(b) {
+            activeBranch = activeBranch === b ? null : b;
+            activeCategory = "전체";
+            syncActiveStyles();
+            renderAll();
+        }
+
+        function syncActiveStyles() {
+            document.querySelectorAll(".menu-item").forEach(el => {
+                el.classList.toggle("active", !activeBranch && el.dataset.cat === activeCategory);
+            });
+            document.querySelectorAll(".branch-btn").forEach(el => {
+                el.classList.toggle("active", activeBranch === el.dataset.branch);
+            });
+        }
+
+        function getCurrentRows() {
+            if (activeBranch) {
+                return filteredBase.filter(row =>
+                    row[1].includes(activeBranch) || row[2].includes(activeBranch) || row[3].includes(activeBranch)
+                );
+            }
+            if (activeCategory === "전체") return filteredBase;
+            return filteredBase.filter(row => row[0] === activeCategory);
+        }
+
+        function renderBarChart(rows) {
+            const chart = document.getElementById("bar-chart");
+            const counts = {};
+            categories.forEach(c => counts[c] = 0);
+            rows.forEach(r => counts[r[0]]++);
+            const maxVal = Math.max(...Object.values(counts), 1);
+
+            chart.innerHTML = categories.map(cat => {
+                const val = counts[cat];
+                const pct = val === 0 ? 0 : Math.max(8, Math.round((val / maxVal) * 100));
+                const color = COLOR_MAP[cat] || "#0284c7";
+                const dimmed = val === 0 ? "opacity:0.35;" : "";
+                return `
+                    <div class="bar-row" style="${dimmed}" onclick="selectCategory('${cat}')">
+                        <div class="bar-label">${cat}</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:${pct}%; background:${color};">${val > 0 ? val + '건' : ''}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderSvgMap(rows) {
+            const svg = document.getElementById("net-svg");
+            const R = 155;
+            const pos = {};
+            branches.forEach((b, i) => {
+                const angle = ((i * 30 - 90) * Math.PI) / 180;
+                pos[b] = { x: Math.cos(angle) * R, y: Math.sin(angle) * R };
+            });
+
+            let linesHtml = "";
+            rows.forEach(r => {
+                const color = COLOR_MAP[r[0]] || "#0284c7";
+                const targets = [r[1], r[2], r[3]]
+                    .map(v => branches.find(b => v.includes(b)))
+                    .filter(Boolean);
+                for (let i = 0; i < targets.length; i++) {
+                    for (let j = i + 1; j < targets.length; j++) {
+                        const a = pos[targets[i]];
+                        const b = pos[targets[j]];
+                        linesHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${color}" stroke-width="2" stroke-opacity="0.55" />`;
+                    }
+                }
+            });
+
+            const nodesHtml = branches.map(b => {
+                const p = pos[b];
+                const isFocus = activeBranch === b;
+                const related = rows.some(r => r[1].includes(b) || r[2].includes(b) || r[3].includes(b));
+                const fill = isFocus ? "#d97706" : (related ? "#1e293b" : "#cbd5e1");
+                return `
+                    <g class="node-g" onclick="selectBranch('${b}')">
+                        <circle cx="${p.x}" cy="${p.y}" r="${isFocus ? 23 : 19}" fill="${fill}" stroke="#fff" stroke-width="2" />
+                        <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${b}</text>
+                    </g>
+                `;
+            }).join("");
+
+            svg.innerHTML = `
+                <circle cx="0" cy="0" r="${R}" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4" />
+                ${linesHtml}
+                ${nodesHtml}
+            `;
+        }
+
+        function renderTable(rows) {
+            const title = activeBranch
+                ? `지지 [${activeBranch}] 관련 신살·관계 (형충회합파해 제외)`
+                : (activeCategory === "전체" ? "전체 목록 (형충회합파해 제외)" : `${activeCategory} 상세 목록`);
+
+            document.getElementById("table-title").textContent = title;
+            document.getElementById("table-count").textContent = `${rows.length}개 항목`;
+            document.getElementById("total-pill").textContent = activeBranch || activeCategory !== "전체"
+                ? `선택 ${rows.length}건 / 전체 ${filteredBase.length}건`
+                : `총 ${filteredBase.length}건`;
+            document.getElementById("focus-pill").textContent = activeBranch ? `기준: ${activeBranch}` : `필터: ${activeCategory}`;
+
+            const container = document.getElementById("table-container");
+            if (!rows.length) {
+                container.innerHTML = `<p style="padding:20px; text-align:center; color:#64748b;">표시할 항목이 없습니다.</p>`;
+                return;
+            }
+
+            const thead = `<thead><tr>${headers.map((h, i) => `<th class="${i === 7 ? 'col-left' : 'col-center'}">${h}</th>`).join("")}</tr></thead>`;
+            const tbody = `<tbody>${rows.map(row => `
+                <tr>
+                    <td class="col-center"><span class="tag" style="background:${COLOR_MAP[row[0]] || '#334155'}">${row[0]}</span></td>
+                    <td class="col-center">${row[1] || "-"}</td>
+                    <td class="col-center">${row[2] || "-"}</td>
+                    <td class="col-center">${row[3] || "-"}</td>
+                    <td class="col-center">${row[4] || "-"}</td>
+                    <td class="col-center">${row[5] || "-"}</td>
+                    <td class="col-center">${row[6] || "-"}</td>
+                    <td class="col-left">${row[7] || ""}</td>
+                </tr>
+            `).join("")}</tbody>`;
+
+            container.innerHTML = `<table class="data-table">${thead}${tbody}</table>`;
+        }
+
+        function renderAll() {
+            const rows = getCurrentRows();
+            renderBarChart(rows);
+            renderSvgMap(rows);
+            renderTable(rows);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById("menu-frame");
+            const btn = document.querySelector(".mobile-menu-toggle");
+            menu.classList.toggle("mobile-open");
+            btn.textContent = menu.classList.contains("mobile-open") ? "✕ 메뉴 닫기" : "☰ 메뉴 열기";
+        }
+
+        buildMenus();
+        renderAll();
+    </script>
+</body>
+</html>
