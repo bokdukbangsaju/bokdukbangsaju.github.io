@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오행 인체 시각화 & 과부하·극 평가</title>
+  <style>
+    :root {
+      --wood: #16a34a; --wood-bg: #dcfce7;
+      --fire: #dc2626; --fire-bg: #fee2e2;
+      --earth: #d97706; --earth-bg: #fef3c7;
+      --metal: #475569; --metal-bg: #e2e8f0;
+      --water: #0284c7; --water-bg: #e0f2fe;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Pretendard', 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+    .app { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { font-size: 1.45rem; }
+    header p { font-size: 0.9rem; color: var(--muted); }
+
+    .elem-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .elem-btn { border: 2px solid var(--border); background: #fff; color: var(--text); padding: 9px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .elem-btn.active { color: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.12); }
+    .elem-btn[data-elem="木"].active { background: var(--wood); border-color: var(--wood); }
+    .elem-btn[data-elem="火"].active { background: var(--fire); border-color: var(--fire); }
+    .elem-btn[data-elem="土"].active { background: var(--earth); border-color: var(--earth); }
+    .elem-btn[data-elem="金"].active { background: var(--metal); border-color: var(--metal); }
+    .elem-btn[data-elem="水"].active { background: var(--water); border-color: var(--water); }
+
+    .grid-main { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* 인체 SVG */
+    .body-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    svg.human { width: 100%; max-width: 310px; height: auto; }
+    .body-zone { cursor: pointer; transition: opacity 0.2s, filter 0.2s, stroke-width 0.2s; }
+    .body-zone:hover { filter: brightness(0.95); }
+    .zone-label { font-size: 12px; font-weight: 800; pointer-events: none; text-anchor: middle; dominant-baseline: middle; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 12px; color: var(--muted); }
+
+    /* 선택 오행 요약 */
+    .hero-box { border-radius: 12px; padding: 16px; border: 1px solid var(--border); margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); }
+
+    .tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .tri-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #f8fafc; }
+    .tri-box .k { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .tri-box .v { font-size: 1.15rem; font-weight: 800; }
+
+    /* 과부하/극 평가 */
+    .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .eval-card { border-radius: 12px; padding: 15px; border: 1px solid; }
+    .eval-excess { background: #fff7ed; border-color: #fdba74; }
+    .eval-deficit { background: #fef2f2; border-color: #fca5a5; }
+    .eval-card h3 { font-size: 0.98rem; margin-bottom: 8px; }
+    .eval-card p { font-size: 0.9rem; line-height: 1.55; margin-bottom: 6px; }
+
+    /* 시뮬레이터 */
+    .sim-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .sliders { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+    .slider-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .slider-item label { display: block; font-weight: 800; margin-bottom: 4px; }
+    .slider-item input { width: 100%; }
+    .diag-list { margin-top: 12px; display: grid; gap: 8px; }
+    .diag-row { padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--border); font-size: 0.9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .status-pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .st-ok { background: #dcfce7; color: #166534; }
+    .st-over { background: #ffedd5; color: #9a3412; }
+    .st-low { background: #fee2e2; color: #991b1b; }
+
+    @media (max-width: 960px) {
+      .grid-main { grid-template-columns: 1fr; }
+      .tri-grid, .eval-grid, .sliders { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>오행 인체 시각화 &amp; 과부하·극 평가</h1>
+        <p>인체 부위 또는 상단 버튼을 눌러 木·火·土·金·水의 얼굴·신체·오장과 편고(過旺·過衰) 평가를 확인하세요.</p>
+      </div>
+      <div class="elem-bar" id="elemBar"></div>
+    </header>
+
+    <div class="grid-main">
+      <section class="card body-wrap">
+        <h2><span>인체 매핑 (클릭 선택)</span><span id="activeBadge" style="font-size:0.85rem;color:var(--muted);">木 선택됨</span></h2>
+        <svg class="human" viewBox="0 0 260 470" aria-label="오행 인체 다이어그램">
+          <!-- 외곽 실루엣 -->
+          <circle cx="130" cy="64" r="42" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+          <path d="M62 150 Q130 112 198 150 L214 272 L176 272 L170 448 L138 448 L135 316 L125 316 L122 448 L90 448 L84 272 L46 272 Z"
+                fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+
+          <!-- 얼굴 부위 (金 코, 木 눈, 火 혀/입술, 土 입 주변, 水 귀) -->
+          <g class="body-zone" data-elem="水" onclick="selectElem('水')">
+            <ellipse cx="83" cy="66" rx="8" ry="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <ellipse cx="177" cy="66" rx="8" ry="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <text class="zone-label" x="83" y="66" fill="#0369a1">水</text>
+            <text class="zone-label" x="177" y="66" fill="#0369a1">水</text>
+          </g>
+          <g class="body-zone" data-elem="木" onclick="selectElem('木')">
+            <ellipse cx="112" cy="56" rx="11" ry="6.5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <ellipse cx="148" cy="56" rx="11" ry="6.5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <text class="zone-label" x="130" y="42" fill="#15803d">木 눈</text>
+          </g>
+          <g class="body-zone" data-elem="金" onclick="selectElem('金')">
+            <polygon points="130,58 122,78 138,78" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+            <text class="zone-label" x="130" y="88" fill="#334155">金 코</text>
+          </g>
+          <g class="body-zone" data-elem="土" onclick="selectElem('土')">
+            <rect x="108" y="90" width="44" height="14" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text class="zone-label" x="130" y="97" fill="#b45309">土 입</text>
+          </g>
+          <g class="body-zone" data-elem="火" onclick="selectElem('火')">
+            <ellipse cx="130" cy="97" rx="9" ry="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+          </g>
+
+          <!-- 오장 & 신체 부위 -->
+          <g class="body-zone" data-elem="金" onclick="selectElem('金')">
+            <rect x="92" y="138" width="32" height="44" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+            <rect x="136" y="138" width="32" height="44" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+            <text class="zone-label" x="108" y="160" fill="#334155">폐</text>
+            <text class="zone-label" x="152" y="160" fill="#334155">폐</text>
+          </g>
+          <g class="body-zone" data-elem="火" onclick="selectElem('火')">
+            <path d="M130 156 C142 146, 156 156, 146 174 L130 190 L114 174 C104 156, 118 146, 130 156 Z"
+                  fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+            <text class="zone-label" x="130" y="170" fill="#b91c1c">심</text>
+          </g>
+          <g class="body-zone" data-elem="木" onclick="selectElem('木')">
+            <path d="M90 194 L144 190 L132 222 L90 214 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+            <text class="zone-label" x="114" y="205" fill="#15803d">木 간·신경</text>
+          </g>
+          <g class="body-zone" data-elem="土" onclick="selectElem('土')">
+            <rect x="136" y="198" width="38" height="30" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+            <rect x="86" y="226" width="88" height="36" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="4 2"/>
+            <text class="zone-label" x="155" y="213" fill="#b45309">비</text>
+            <text class="zone-label" x="130" y="244" fill="#b45309">土 피부·근육</text>
+          </g>
+          <g class="body-zone" data-elem="水" onclick="selectElem('水')">
+            <ellipse cx="104" cy="278" rx="14" ry="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+            <ellipse cx="156" cy="278" rx="14" ry="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+            <text class="zone-label" x="104" y="278" fill="#0369a1">신</text>
+            <text class="zone-label" x="156" y="278" fill="#0369a1">신</text>
+          </g>
+          <g class="body-zone" data-elem="金" onclick="selectElem('金')">
+            <rect x="93" y="330" width="26" height="106" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2" stroke-dasharray="5 3"/>
+            <rect x="141" y="330" width="26" height="106" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2" stroke-dasharray="5 3"/>
+            <text class="zone-label" x="106" y="385" fill="#334155">金 뼈</text>
+            <text class="zone-label" x="154" y="385" fill="#334155">金 뼈</text>
+          </g>
+        </svg>
+        <div class="legend">
+          <span>● 木 간/눈/신경</span>
+          <span>● 火 심/혀/순환</span>
+          <span>● 土 비/입/피부·근육</span>
+          <span>● 金 폐/코/뼈</span>
+          <span>● 水 신/귀/혈액</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div id="detailArea"></div>
+
+        <div class="sim-box">
+          <h2><span>사주 원국 오행 분포 시뮬레이터 (과부하·극 판정)</span><span style="font-size:0.8rem;color:var(--muted);">개수 슬라이더 조절</span></h2>
+          <div class="sliders" id="sliders"></div>
+          <div class="diag-list" id="diagList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const FIVE_ELEMENTS = {
+      '木': {
+        name: '나무', color: '#16a34a', bg: '#dcfce7',
+        stems: '甲, 乙', branches: '寅, 卯', season: '봄 · 동쪽', taste: '신맛',
+        face: '눈', body: '신경계', organ: '간(肝)',
+        controlsMe: '金', controlledByMe: '土', feedsMe: '水', iFeed: '火',
+        excess: '과부하(過旺): 간·신경계 긴장, 분노·조급함, 두통·근육 경직이 오기 쉽습니다. 火(설기)로 기운을 빼거나 金으로 통제하되 원국 균형을 봐야 합니다.',
+        deficit: '부족·피극(過衰): 간·시력·신경 회복력이 약해지고 결단·유연성이 떨어집니다. 金이 과하면 木극목(木被金剋)으로 더 위축되므로 水(생조)로 살려야 합니다.'
+      },
+      '火': {
+        name: '불', color: '#dc2626', bg: '#fee2e2',
+        stems: '丙, 丁', branches: '巳, 午', season: '여름 · 남쪽', taste: '쓴맛',
+        face: '혀', body: '심장, 순환계', organ: '심(心)',
+        controlsMe: '水', controlledByMe: '金', feedsMe: '木', iFeed: '土',
+        excess: '과부하(過旺): 심장·순환계 과열, 혈압·불면·산만함이 커지기 쉽습니다. 土(설기)로 열기를 식히거나 水로 조율해야 합니다.',
+        deficit: '부족·피극(過衰): 순환·활력·표현력이 저하되고 냉증이 생기기 쉽습니다. 水가 과하면 수극화(水剋火)로 꺼지기 쉬우니 木(생조)으로 불씨를 지켜야 합니다.'
+      },
+      '土': {
+        name: '흙', color: '#d97706', bg: '#fef3c7',
+        stems: '戊, 己', branches: '辰戌, 丑未', season: '환절기 · 중앙', taste: '단맛',
+        face: '입', body: '피부, 근육계', organ: '비(脾)',
+        controlsMe: '木', controlledByMe: '水', feedsMe: '火', iFeed: '金',
+        excess: '과부하(過旺): 비위·소화기 정체, 담적·무기력·고집이 심해지기 쉽습니다. 金(설기)으로 유통시키고 木으로 소통을 틔워야 합니다.',
+        deficit: '부족·피극(過衰): 소화·흡수·중심축이 흔들리고 피부·근육 탄력이 떨어집니다. 木이 과하면 목극토(木剋土)로 무너지니 火(생조)가 필요합니다.'
+      },
+      '金': {
+        name: '쇠', color: '#475569', bg: '#e2e8f0',
+        stems: '庚, 辛', branches: '申, 酉', season: '가을 · 서쪽', taste: '매운맛',
+        face: '코', body: '뼈, 근골계', organ: '폐(肺)',
+        controlsMe: '火', controlledByMe: '木', feedsMe: '土', iFeed: '水',
+        excess: '과부하(過旺): 폐·호흡기 건조, 근골 긴장·냉정함이 과해지기 쉽습니다. 水(설기)로 기운을 흘려보내고 火로 제련해야 합니다.',
+        deficit: '부족·피극(過衰): 호흡기·면역·결단력이 약해지고 뼈·관절 피로가 누적됩니다. 火가 과하면 화극금(火剋金)으로 녹으니 土(생조)가 필요합니다.'
+      },
+      '水': {
+        name: '물', color: '#0284c7', bg: '#e0f2fe',
+        stems: '壬, 癸', branches: '亥, 子', season: '겨울 · 북쪽', taste: '짠맛',
+        face: '귀', body: '혈액계', organ: '신(腎)',
+        controlsMe: '土', controlledByMe: '火', feedsMe: '金', iFeed: '木',
+        excess: '과부하(過旺): 신장·수분·혈액 정체, 부종·불안·우유부단이 커지기 쉽습니다. 木(설기)으로 배출하고 土로 제방 역할을 해야 합니다.',
+        deficit: '부족·피극(過衰): 신장·호르몬·회복력이 떨어지고 이명·한기가 나타나기 쉽습니다. 土가 과하면 토극수(土剋水)로 막히니 金(생조)이 필요합니다.'
+      }
+    };
+
+    const counts = { '木': 2, '火': 2, '土': 2, '金': 1, '水': 1 };
+    let selectedElem = '木';
+
+    function initButtons() {
+      const bar = document.getElementById('elemBar');
+      bar.innerHTML = Object.keys(FIVE_ELEMENTS).map(k =>
+        `<button class="elem-btn ${k===selectedElem?'active':''}" data-elem="${k}" onclick="selectElem('${k}')">${k} (${FIVE_ELEMENTS[k].name})</button>`
+      ).join('');
+    }
+
+    function highlightSvg() {
+      document.querySelectorAll('.body-zone').forEach(g => {
+        const isTarget = g.dataset.elem === selectedElem;
+        g.style.opacity = isTarget ? '1' : '0.35';
+        g.style.filter = isTarget ? 'drop-shadow(0 0 6px rgba(15,23,42,0.28))' : 'none';
+      });
+      document.getElementById('activeBadge').textContent = `${selectedElem} 선택됨`;
+    }
+
+    function renderDetail() {
+      const d = FIVE_ELEMENTS[selectedElem];
+      const c = counts[selectedElem];
+      const statusText = c >= 3 ? '과다(과부하 주의)' : c === 0 ? '결핍(극·허약 주의)' : '적정/관찰';
+      document.getElementById('detailArea').innerHTML = `
+        <div class="hero-box" style="background:${d.bg};border-color:${d.color};">
+          <div>
+            <div style="font-size:1.5rem;font-weight:900;color:${d.color};">${selectedElem} (${d.name}) · 현재 ${c}개 (${statusText})</div>
+            <div class="meta-tags">
+              <span class="tag">천간 ${d.stems}</span>
+              <span class="tag">지지 ${d.branches}</span>
+              <span class="tag">${d.season}</span>
+              <span class="tag">맛 ${d.taste}</span>
+              <span class="tag">나를 극: ${d.controlsMe}</span>
+              <span class="tag">내가 생: ${d.iFeed}</span>
+            </div>
+          </div>
+        </div>
+        <div class="tri-grid">
+          <div class="tri-box"><div class="k">얼굴 (관규)</div><div class="v">${d.face}</div></div>
+          <div class="tri-box"><div class="k">신체 계통</div><div class="v">${d.body}</div></div>
+          <div class="tri-box"><div class="k">오장 (장부)</div><div class="v">${d.organ}</div></div>
+        </div>
+        <div class="eval-grid">
+          <div class="eval-card eval-excess">
+            <h3>⚠️ 과할 때 (과부하·과왕 평가)</h3>
+            <p>${d.excess}</p>
+          </div>
+          <div class="eval-card eval-deficit">
+            <h3>🛡️ 부족할 때 (극·허약 평가)</h3>
+            <p>${d.deficit}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function initSliders() {
+      const wrap = document.getElementById('sliders');
+      wrap.innerHTML = Object.keys(FIVE_ELEMENTS).map(k => `
+        <div class="slider-item">
+          <label style="color:${FIVE_ELEMENTS[k].color}">${k} (${FIVE_ELEMENTS[k].name})</label>
+          <input type="range" min="0" max="5" value="${counts[k]}" oninput="updateCount('${k}', this.value)">
+          <div id="cnt-${k}" style="font-size:0.85rem;font-weight:700;margin-top:4px;">${counts[k]}개</div>
+        </div>
+      `).join('');
+    }
+
+    function updateCount(elem, val) {
+      counts[elem] = Number(val);
+      document.getElementById(`cnt-${elem}`).textContent = `${val}개`;
+      renderDiagnostics();
+      if (elem === selectedElem) renderDetail();
+    }
+
+    function renderDiagnostics() {
+      const list = document.getElementById('diagList');
+      list.innerHTML = Object.keys(FIVE_ELEMENTS).map(k => {
+        const d = FIVE_ELEMENTS[k];
+        const v = counts[k];
+        const breakerCount = counts[d.controlsMe];
+        let pill = '<span class="status-pill st-ok">균형</span>';
+        let note = `${d.organ}(${d.face}·${d.body}) 양호`;
+
+        if (v >= 3) {
+          pill = '<span class="status-pill st-over">과부하</span>';
+          note = `${d.organ} 과로 위험 · ${d.iFeed}(설기) 또는 ${d.controlsMe}(제어) 균형 필요`;
+        } else if (v === 0 && breakerCount >= 2) {
+          pill = '<span class="status-pill st-low">극·결핍 위험</span>';
+          note = `무근·결핍 상태에서 ${d.controlsMe}(${breakerCount}개)의 극을 강하게 받는 구조`;
+        } else if (v === 0 || v === 1) {
+          pill = '<span class="status-pill st-low">부족·주의</span>';
+          note = breakerCount >= 2 ? `${d.controlsMe} 극 압박 주의 · ${d.feedsMe}(인성) 보완 검토` : `${d.organ} 약세 · ${d.feedsMe}(생조) 확인`;
+        }
+        return `<div class="diag-row"><div><strong>${k} (${d.organ})</strong> · ${note}</div>${pill}</div>`;
+      }).join('');
+    }
+
+    function selectElem(elem) {
+      selectedElem = elem;
+      initButtons();
+      highlightSvg();
+      renderDetail();
+    }
+
+    initButtons();
+    initSliders();
+    selectElem('木');
+    renderDiagnostics();
+  </script>
+</body>
+</html>
