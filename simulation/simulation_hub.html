@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명리 상담 시뮬레이션 허브</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --tag-bg: #eef2f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 28px 18px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .hub-header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .hub-header h1 { font-size: 1.35rem; font-weight: 800; }
+    .hub-header p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+
+    /* 7개 카드 그리드 */
+    .consult-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .consult-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .consult-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #e6e2dc;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-tag {
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--tag-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .card-title { font-size: 1.08rem; font-weight: 800; }
+    .card-sub { font-size: 0.86rem; color: var(--muted); }
+    .card-link {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .hub-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .consult-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .consult-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hub-header">
+      <div>
+        <h1>명리 상담 시뮬레이션 허브</h1>
+        <p>원국·대운·세운 기반 상담 도구 7종 (상담 순서: 기초 → 관계 → 커리어·시험 → 자산)</p>
+      </div>
+      <div style="font-size:0.84rem; color:var(--muted);">icemnpe@naver.com</div>
+    </header>
+
+    <main class="consult-grid" aria-label="명리 상담 도구 목록">
+      <a class="consult-card" href="yongshin.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80" alt="용신·격국 찾기 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">기초</span>
+          <div class="card-title">용신·격국 찾기</div>
+          <div class="card-sub">원국 강약·조후·격국으로 희신·기신 판독</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+
+      <a class="consult-card" href="compatibility.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80" alt="궁합 시뮬레이션 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">관계</span>
+          <div class="card-title">궁합 시뮬레이션</div>
+          <div class="card-sub">나(51%)·상대(49%) 합충·원진·배우자궁 점수</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+
+      <a class="consult-card" href="promote.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80" alt="승진운 시뮬레이션 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">커리어</span>
+          <div class="card-title">승진운 시뮬레이션</div>
+          <div class="card-sub">신강약 자동계산·관인/재관·월지 울타리</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+
+      <a class="consult-card" href="pass.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80" alt="합격운 진단 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">학업·시험</span>
+          <div class="card-title">합격운 진단</div>
+          <div class="card-sub">실력 기반 위 시험·문서 흐름 체크</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+
+      <a class="consult-card" href="electe.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=800&q=80" alt="당선운 시뮬레이션 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">선거·공직</span>
+          <div class="card-title">당선운 시뮬레이션</div>
+          <div class="card-sub">선출직 적합도·식상/재성·시기별 경쟁력</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+
+      <a class="consult-card" href="trade.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80	" alt="부동산 매매운 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">자산</span>
+          <div class="card-title">부동산 매매운</div>
+          <div class="card-sub">명의자 기준 문서·개고입고·거래 타이밍</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+
+      <a class="consult-card" href="wind.html" target="_blank" rel="noopener">
+        <div class="thumb-wrap">
+          <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80" alt="바람둥이·성향 사주 썸네일" onerror="this.style.display='none';" />
+        </div>
+        <div class="card-body">
+          <span class="card-tag">관계·성향</span>
+          <div class="card-title">바람둥이·성향 사주</div>
+          <div class="card-sub">도화·합충·작동 시점 및 관계 방어 포인트</div>
+          <div class="card-link">도구 열기 ↗</div>
+        </div>
+      </a>
+    </main>
+
+    <footer class="hub-footer">
+      문의: icemnpe@naver.com
+    </footer>
+  </div>
+</body>
+</html>
