@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>승진운 가능성(%) 자동 시뮬레이션</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 14px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 800; }
+    header p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin-bottom: 12px; }
+    table.input-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 7px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 8px;
+    }
+    table.input-table td.row-label {
+      width: 74px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    table.input-table .gap-col {
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 0;
+      user-select: none;
+    }
+    table.input-table select,
+    .meta-box select {
+      width: 100%;
+      min-width: 82px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0 6px;
+      text-align: center;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .meta-box {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .meta-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: center; }
+    .pct-big { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.03em; }
+    .bar-wrap { height: 18px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .split-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .sub-card { background: #faf9f7; border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+    .sub-card h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 6px; }
+    .sub-card p { font-size: 0.84rem; color: #334155; }
+
+    .factor-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .factor-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .pts { font-weight: 800; white-space: nowrap; }
+    .pts.pos { color: var(--good); }
+    .pts.neg { color: var(--bad); }
+    .pts.neu { color: var(--muted); }
+
+    .strength-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .meta-grid, .hero-grid, .split-3, .split-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>승진운 가능성(%) 자동 시뮬레이션</h1>
+        <p>원국 기반 신강·신약 자동 계산 · 대분류(일주/행운/월지) · 소분류(관인/재관·12운성·일지/관귀학관)</p>
+      </div>
+      <div class="toolbar">
+        <button onclick="applyPreset('examGood')">시험·관인 승진 예시</button>
+        <button onclick="applyPreset('reviewGood')">심사·재관 승진 예시</button>
+        <button onclick="applyPreset('thornyRisk')">가시방석·충형 주의 예시</button>
+        <button class="primary" onclick="evaluatePromotion()">승진운 계산</button>
+      </div>
+    </header>
+
+    <!-- 1. 원국 · 대운 · 세운 입력 -->
+    <section class="card">
+      <h2>
+        <span>1. 사주원국 · 대운 · 세운 입력</span>
+        <span id="strengthBadge" class="badge b-warn">신강·신약 자동 계산 대기</span>
+      </h2>
+      <div class="table-wrap">
+        <table class="input-table" aria-label="승진운 사주 입력표">
+          <thead>
+            <tr>
+              <th>구분</th><th>시주</th><th>일주</th><th>월주</th><th>년주</th>
+              <th class="gap-col">     </th><th>대운</th><th class="gap-col">  </th><th>세운</th>
+            </tr>
+          </thead>
+          <tbody id="pillarsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <label for="promoType">승진 유형 선택</label>
+          <select id="promoType" onchange="evaluatePromotion()">
+            <option value="exam">시험·서류 기반 승진 (인성 + 관성)</option>
+            <option value="review">심사·간택 기반 승진 (재성 + 관성)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="fieldType">직군 특성 (상관 예외 판정)</label>
+          <select id="fieldType" onchange="evaluatePromotion()">
+            <option value="org">일반 조직·행정직 (화합·규범 중시)</option>
+            <option value="star">기술·예술·스포츠·마케팅 (네임밸류 예외)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label>신강·신약 자동 계산 지수 (월령·통근·생조)</label>
+          <div class="strength-meter">
+            <strong id="strengthScoreText" style="color:var(--ink); font-size:0.95rem;">-</strong>
+            <span id="strengthDetail">-</span>
+          </div>
+          <div class="bar-wrap" style="height:10px; margin:6px 0 0;">
+            <div id="strengthBar" class="bar-fill" style="width:50%; background:var(--accent);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 승진 가능성(%) 시각화 -->
+    <section class="card">
+      <h2>
+        <span>2. 승진 가능성(%) 종합 판정</span>
+        <span id="promoBadge" class="badge b-warn">판정 대기</span>
+      </h2>
+      <div class="hero-grid">
+        <div>
+          <div class="pct-big" id="pctText">0%</div>
+          <div class="bar-wrap"><div id="pctBar" class="bar-fill" style="width:0%;"></div></div>
+          <p id="pctSummary" style="font-size:0.88rem; color:var(--muted);"></p>
+        </div>
+        <div class="meta-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--muted);">핵심 전략 및 처세 가이드</div>
+          <div id="strategyTitle" style="font-size:0.98rem; font-weight:800; margin-top:4px;">-</div>
+          <div id="strategyMemo" style="font-size:0.83rem; color:#334155; margin-top:6px;">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 대분류 3가지 & 소분류 분석 -->
+    <section class="card">
+      <h2><span>3. 대분류 3대 골자 &amp; 소분류 핵심 판독</span></h2>
+      <div class="split-3">
+        <div class="sub-card">
+          <h3>월지(울타리): 꽃방석 vs 가시방석</h3>
+          <p id="monthFenceText">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>행운 십성 &amp; 12운성(대운·세운)</h3>
+          <p id="luckGodText">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>일지 변화 · 반안살 · 관귀학관</h3>
+          <p id="dayBranchText">-</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 가·감점 세부 내역 -->
+    <section class="card">
+      <h2><span>4. 세부 점수 산출 내역</span></h2>
+      <div class="split-2">
+        <div>
+          <ul class="factor-list" id="factorList"></ul>
+        </div>
+        <div class="sub-card">
+          <h3>실전 참고 메시지</h3>
+          <p>
+            충·형이나 관다·비겁 같은 장애물 운일수록 포기하지 말고 더 치밀한 계획·인사·어필·차별화 전략을 쓰세요.
+            제왕·건록이나 자오묘유 자형 시기에는 <em>"덕분입니다, 고맙습니다"</em>를 입에 달아 마찰을 줄이는 것이 유리합니다.
+            무엇보다 승진 결과 하나로 일희일비하지 않고 자신의 속도와 방향을 지키는 태도가 가장 중요합니다.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+
+    const STEM_META = {
+      '甲':{el:'木',yy:'+'},'乙':{el:'木',yy:'-'},'丙':{el:'火',yy:'+'},'丁':{el:'火',yy:'-'},
+      '戊':{el:'土',yy:'+'},'己':{el:'土',yy:'-'},'庚':{el:'金',yy:'+'},'辛':{el:'金',yy:'-'},
+      '壬':{el:'水',yy:'+'},'癸':{el:'水',yy:'-'}
+    };
+    const BRANCH_MAIN = {
+      '子':'癸','丑':'己','寅':'甲','卯':'乙','辰':'戊','巳':'丙',
+      '午':'丁','未':'己','申':'庚','酉':'辛','戌':'戊','亥':'壬'
+    };
+    const BRANCH_EL = {
+      '寅':'木','卯':'木','巳':'火','午':'火','申':'金','酉':'金','亥':'水','子':'水',
+      '辰':'土','戌':'土','丑':'土','未':'土'
+    };
+    const GEN = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+    const CTL = {'木':'土','土':'水','水':'火','火':'金','金':'木'};
+
+    const CHUNG = new Set(['子-午','午-子','丑-未','未-丑','寅-申','申-寅','卯-酉','酉-卯','辰-戌','戌-辰','巳-亥','亥-巳']);
+    const HYUNG = new Set(['寅-巳','巳-寅','巳-申','申-巳','寅-申','申-寅','丑-戌','戌-丑','戌-未','未-戌','丑-未','未-丑','子-卯','卯-子']);
+    const HAP = new Set(['子-丑','丑-子','寅-亥','亥-寅','卯-戌','戌-卯','辰-酉','酉-辰','巳-申','申-巳','午-未','未-午']);
+
+    // 일지 삼합별 반안살
+    const BANAN = {
+      '寅':'未','午':'未','戌':'未',
+      '申':'丑','子':'丑','辰':'丑',
+      '巳':'戌','酉':'戌','丑':'戌',
+      '亥':'辰','卯':'辰','未':'辰'
+    };
+
+    // 일간 기준 관귀학관
+    const GWANGWI = {
+      '甲':['巳'],'乙':['巳'],
+      '丙':['申'],'丁':['申'],'壬':['申'],'癸':['申'],
+      '戊':['申'],'己':['亥'],
+      '庚':['寅','卯'],'辛':['寅','卯']
+    };
+
+    // 일간 기준 12운성 (장생~양)
+    const UNSEONG_NAMES = ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+    const UNSEONG_START = {
+      '甲':{b:'亥',dir:1}, '乙':{b:'午',dir:-1},
+      '丙':{b:'寅',dir:1}, '丁':{b:'酉',dir:-1},
+      '戊':{b:'寅',dir:1}, '己':{b:'酉',dir:-1},
+      '庚':{b:'巳',dir:1}, '辛':{b:'子',dir:-1},
+      '壬':{b:'申',dir:1}, '癸':{b:'卯',dir:-1}
+    };
+
+    function getUnseong(dayStem, branch) {
+      const cfg = UNSEONG_START[dayStem];
+      const startIdx = BRANCHES.indexOf(cfg.b);
+      const bIdx = BRANCHES.indexOf(branch);
+      const diff = cfg.dir === 1 ? (bIdx - startIdx + 12) % 12 : (startIdx - bIdx + 12) % 12;
+      return UNSEONG_NAMES[diff];
+    }
+
+    function getTenGod(dayStem, targetStem) {
+      const d = STEM_META[dayStem], t = STEM_META[targetStem];
+      const same = d.yy === t.yy;
+      if (d.el === t.el) return same ? '비견' : '겁재';
+      if (GEN[d.el] === t.el) return same ? '식신' : '상관';
+      if (GEN[t.el] === d.el) return same ? '편인' : '정인';
+      if (CTL[d.el] === t.el) return same ? '편재' : '정재';
+      if (CTL[t.el] === d.el) return same ? '편관' : '정관';
+      return '-';
+    }
+
+    function getGroup(god) {
+      if (god === '비견' || god === '겁재') return '비겁';
+      if (god === '식신' || god === '상관') return '식상';
+      if (god === '정재' || god === '편재') return '재성';
+      if (god === '정관' || god === '편관') return '관성';
+      if (god === '정인' || god === '편인') return '인성';
+      return '-';
+    }
+
+    // 원국 신강·신약 자동 계산 (월령·통근·천간 생조/극설 반영, 0~100)
+    function calcStrength(yS,yB,mS,mB,dS,dB,hS,hB) {
+      const dEl = STEM_META[dS].el;
+      let pts = 0;
+
+      const checkSupport = (el, w) => {
+        if (el === dEl || GEN[el] === dEl) pts += w;      // 비겁·인성: 내 편
+        else pts -= w * 0.72;                             // 식상·재성·관성: 설기·극
+      };
+
+      // 월지(가장 큰 비중), 일지, 시지, 년지
+      checkSupport(BRANCH_EL[mB], 28);
+      checkSupport(BRANCH_EL[dB], 14);
+      checkSupport(BRANCH_EL[hB], 10);
+      checkSupport(BRANCH_EL[yB], 8);
+
+      // 천간(월간, 시간, 연간)
+      checkSupport(STEM_META[mS].el, 12);
+      checkSupport(STEM_META[hS].el, 10);
+      checkSupport(STEM_META[yS].el, 8);
+
+      // 0~100 정규화 (기준선 50)
+      const normalized = Math.max(5, Math.min(95, Math.round(50 + pts * 0.7)));
+      let label = '중화';
+      let cls = 'b-warn';
+      if (normalized >= 68) { label = '신강'; cls = 'b-good'; }
+      else if (normalized >= 56) { label = '중화신강'; cls = 'b-good'; }
+      else if (normalized <= 32) { label = '극신약'; cls = 'b-bad'; }
+      else if (normalized <= 44) { label = '신약'; cls = 'b-warn'; }
+
+      return { score: normalized, label, cls, monthSupport: (BRANCH_EL[mB] === dEl || GEN[BRANCH_EL[mB]] === dEl) };
+    }
+
+    function buildTable() {
+      const tbody = document.getElementById('pillarsBody');
+      const makeRow = (label, kind) => {
+        const list = kind === 'S' ? STEMS : BRANCHES;
+        const sel = (k) => `<select id="${k}${kind}" onchange="evaluatePromotion()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `<tr>
+          <td class="row-label">${label}</td>
+          <td>${sel('h')}</td><td>${sel('d')}</td><td>${sel('m')}</td><td>${sel('y')}</td>
+          <td class="gap-col">     </td><td>${sel('dae')}</td><td class="gap-col">  </td><td>${sel('se')}</td>
+        </tr>`;
+      };
+      tbody.innerHTML = makeRow('천간', 'S') + makeRow('지지', 'B');
+    }
+
+    function setForm(v) {
+      ['y','m','d','h','dae','se'].forEach(k => {
+        document.getElementById(k+'S').value = v[k][0];
+        document.getElementById(k+'B').value = v[k][1];
+      });
+      document.getElementById('promoType').value = v.promoType;
+      document.getElementById('fieldType').value = v.fieldType;
+      evaluatePromotion();
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'examGood') {
+        setForm({y:'甲子',m:'丙寅',d:'戊申',h:'庚申',dae:'丁卯',se:'乙巳',promoType:'exam',fieldType:'org'});
+      } else if (mode === 'reviewGood') {
+        setForm({y:'庚寅',m:'戊寅',d:'甲辰',h:'丙寅',dae:'己卯',se:'辛未',promoType:'review',fieldType:'org'});
+      } else {
+        setForm({y:'庚申',m:'壬子',d:'丙午',h:'庚寅',dae:'癸丑',se:'戊子',promoType:'exam',fieldType:'org'});
+      }
+    }
+
+    function evaluatePromotion() {
+      const g = (k) => [document.getElementById(k+'S').value, document.getElementById(k+'B').value];
+      const [yS,yB]=g('y'), [mS,mB]=g('m'), [dS,dB]=g('d'), [hS,hB]=g('h'), [daeS,daeB]=g('dae'), [seS,seB]=g('se');
+      const promoType = document.getElementById('promoType').value;
+      const fieldType = document.getElementById('fieldType').value;
+
+      // 1) 신강·신약 자동 계산
+      const st = calcStrength(yS,yB,mS,mB,dS,dB,hS,hB);
+      const sBadge = document.getElementById('strengthBadge');
+      sBadge.className = `badge ${st.cls}`;
+      sBadge.textContent = `자동 판정: ${st.label} (${st.score}점)`;
+      document.getElementById('strengthScoreText').textContent = `${st.label} · ${st.score}/100`;
+      document.getElementById('strengthDetail').textContent = st.monthSupport ? '월지 내 편(꽃방석 기조)' : '월지 부담(환경 변수 주의)';
+      document.getElementById('strengthBar').style.width = `${st.score}%`;
+
+      let score = 46;
+      const items = [];
+
+      // 버티는 힘 반영
+      if (st.score >= 56) { score += 8; items.push({ label: `일주 버티는 힘(${st.label})`, pts: '+8', cls: 'pos' }); }
+      else if (st.score <= 32) { score -= 10; items.push({ label: `극신약(${st.label}) · 조직 버팀 부담`, pts: '-10', cls: 'neg' }); }
+      else { score += 2; items.push({ label: `일주 강약(${st.label}) · 무난`, pts: '+2', cls: 'neu' }); }
+
+      // 대운·세운 일지 관계 (대분류 2)
+      const pairDae = `${dB}-${daeB}`, pairSe = `${dB}-${seB}`;
+      if (HAP.has(pairDae)) { score += 10; items.push({ label: `일지-대운 육합(${pairDae})`, pts: '+10', cls: 'pos' }); }
+      if (CHUNG.has(pairDae) || HYUNG.has(pairDae)) { score -= 14; items.push({ label: `일지-대운 충·형(${pairDae}) · 기대 하향`, pts: '-14', cls: 'neg' }); }
+      if (HAP.has(pairSe)) { score += 8; items.push({ label: `일지-세운 육합(${pairSe})`, pts: '+8', cls: 'pos' }); }
+      if (CHUNG.has(pairSe)) { score -= 9; items.push({ label: `일지-세운 충(${pairSe}) · 이동/배신감 주의`, pts: '-9', cls: 'neg' }); }
+      if (HYUNG.has(pairSe)) { score -= 8; items.push({ label: `일지-세운 형(${pairSe})`, pts: '-8', cls: 'neg' }); }
+      if (dB === seB && ['寅','申','巳','亥','子','午','卯','酉'].includes(dB)) {
+        score -= 7; items.push({ label: `일지-세운 동일지지(${dB}${seB}) · 자형/플랜B`, pts: '-7', cls: 'neg' });
+      }
+
+      // 월지 울타리(대분류 3)
+      const daeSupportsMonth = (BRANCH_EL[daeB] === BRANCH_EL[mB] || GEN[BRANCH_EL[daeB]] === BRANCH_EL[mB]);
+      const seSupportsMonth = (BRANCH_EL[seB] === BRANCH_EL[mB] || GEN[BRANCH_EL[seB]] === BRANCH_EL[mB]);
+      let fenceText = st.monthSupport ? '꽃방석(월지가 나를 돕는 환경)' : '가시방석(월지가 나에게 부담되는 환경)';
+      if (st.monthSupport && (daeSupportsMonth || seSupportsMonth)) {
+        score += 10; fenceText += ' + 행운 보탬 → 승진 탄력';
+        items.push({ label: '월지 꽃방석 + 행운 보탬', pts: '+10', cls: 'pos' });
+      } else if (!st.monthSupport && (daeSupportsMonth || seSupportsMonth)) {
+        score -= 10; fenceText += ' + 행운이 가시 보탬 → 퇴사·이직 욕구 주의';
+        items.push({ label: '월지 가시방석 + 행운 압박', pts: '-10', cls: 'neg' });
+      }
+
+      // 소분류 1: 행운 십성 흐름 (대운/세운 천간·지지 대표간)
+      const daeGod = getTenGod(dS, daeS);
+      const seGod = getTenGod(dS, seS);
+      const seBGod = getTenGod(dS, BRANCH_MAIN[seB]);
+      const groups = [getGroup(daeGod), getGroup(seGod), getGroup(seBGod)];
+      const gwanCount = [mS,yS,hS,BRANCH_MAIN[mB],BRANCH_MAIN[yB],BRANCH_MAIN[hB]].filter(x => getGroup(getTenGod(dS, x)) === '관성').length;
+
+      if (promoType === 'exam' && groups.includes('인성') && groups.includes('관성')) {
+        score += 12; items.push({ label: '관인 흐름(시험·서류 승진 최적)', pts: '+12', cls: 'pos' });
+      } else if (promoType === 'review' && groups.includes('재성') && groups.includes('관성')) {
+        score += 12; items.push({ label: '재관 흐름(심사·간택 승진 최적)', pts: '+12', cls: 'pos' });
+      }
+
+      if (seGod === '상관' && fieldType === 'org') {
+        score -= 9; items.push({ label: '상관 운(일반 조직 화합 불리)', pts: '-9', cls: 'neg' });
+      } else if (seGod === '상관' && fieldType === 'star') {
+        score += 4; items.push({ label: '상관 운(전문·네임밸류 직군 예외)', pts: '+4', cls: 'pos' });
+      }
+
+      if (gwanCount >= 3 && !groups.includes('인성')) {
+        score -= 10; items.push({ label: `관다(${gwanCount}개) · 인성 통관 부재`, pts: '-10', cls: 'neg' });
+      }
+
+      if (groups.includes('비겁') && groups.includes('관성')) {
+        score -= 4; items.push({ label: '비겁+관성 · 치열한 경쟁/차별화 필수', pts: '-4', cls: 'neg' });
+      }
+
+      // 소분류 2: 12운성 (대운·세운)
+      const daeUn = getUnseong(dS, daeB);
+      const seUn = getUnseong(dS, seB);
+      const unBonus = (u) => {
+        if (u === '장생') return 9;
+        if (u === '관대') return 7;
+        if (u === '태') return 5;
+        if (u === '제왕' || u === '건록') return 2;
+        return 0;
+      };
+      const uPts = unBonus(seUn);
+      if (uPts > 0) {
+        score += uPts;
+        items.push({ label: `세운 12운성(${seUn}) · 후원/처세`, pts: `+${uPts}`, cls: uPts >= 5 ? 'pos' : 'neu' });
+      }
+
+      // 반안살 & 관귀학관
+      const dayNotes = [];
+      if (BANAN[dB] === seB || BANAN[dB] === daeB) {
+        score += 7; dayNotes.push(`반안살(${BANAN[dB]}) 진입(+7)`);
+        items.push({ label: `반안살(${BANAN[dB]}) · 직급 상승 유리`, pts: '+7', cls: 'pos' });
+      }
+      if ((GWANGWI[dS] || []).includes(seB) || (GWANGWI[dS] || []).includes(daeB)) {
+        score += 6; dayNotes.push(`관귀학관 성립(+6)`);
+        items.push({ label: `관귀학관(${(GWANGWI[dS]||[]).join('/')}) · 승진 유리`, pts: '+6', cls: 'pos' });
+      }
+
+      score = Math.max(5, Math.min(97, score));
+
+      const badge = document.getElementById('promoBadge');
+      const bar = document.getElementById('pctBar');
+      document.getElementById('pctText').textContent = `${score}%`;
+      bar.style.width = `${score}%`;
+
+      if (score >= 68) {
+        badge.className = 'badge b-good'; badge.textContent = '승진 유력'; bar.style.background = '#15803d';
+        document.getElementById('pctSummary').textContent = '대분류(일주·월지·행운)와 소분류 흐름이 잘 맞아 승진·발탁 가능성이 높습니다.';
+        document.getElementById('strategyTitle').textContent = promoType === 'exam' ? '시험·서류 강공 추진' : '심사·평판·관계 관리 집중';
+        document.getElementById('strategyMemo').textContent = '기회가 왔을 때 감사 인사와 겸손한 처세로 마무리를 다지세요.';
+      } else if (score >= 45) {
+        badge.className = 'badge b-warn'; badge.textContent = '경쟁·조건부'; bar.style.background = '#d97706';
+        document.getElementById('pctSummary').textContent = '강점과 변수가 공존하는 구간입니다. 전략적 보완이 결과를 가릅니다.';
+        document.getElementById('strategyTitle').textContent = '차별화 + 인사·어필 강화';
+        document.getElementById('strategyMemo').textContent = '경쟁자 대비 나만의 성과를 문서화하고 윗사람과의 소통 빈도를 높이세요.';
+      } else {
+        badge.className = 'badge b-bad'; badge.textContent = '보수적·대비 권장'; bar.style.background = '#b91c1c';
+        document.getElementById('pctSummary').textContent = '월지 압박이나 일지 충·형, 관다 등 장애물이 큰 구간입니다.';
+        document.getElementById('strategyTitle').textContent = '플랜B·방어 전략 우선';
+        document.getElementById('strategyMemo').textContent = '무리한 충돌·돌발 행동을 피하고 내실을 다지며 다음 타이밍을 함께 준비하세요.';
+      }
+
+      document.getElementById('monthFenceText').textContent = fenceText;
+      document.getElementById('luckGodText').textContent = `대운 ${daeS}${daeB}(${daeGod}/${daeUn}) · 세운 ${seS}${seB}(${seGod}/${seUn})`;
+      document.getElementById('dayBranchText').textContent = dayNotes.length ? dayNotes.join(' · ') : '반안살·관귀학관 직접 진입 없음';
+
+      document.getElementById('factorList').innerHTML = items.map(i =>
+        `<li class="factor-item"><span>${i.label}</span><span class="pts ${i.cls}">${i.pts}</span></li>`
+      ).join('');
+    }
+
+    buildTable();
+    applyPreset('examGood');
+  </script>
+</body>
+</html>

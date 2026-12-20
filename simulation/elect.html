@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>당선운 가능성(%) 자동 시뮬레이션</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 14px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 800; }
+    header p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin-bottom: 12px; }
+    table.input-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 7px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 8px;
+    }
+    table.input-table td.row-label {
+      width: 74px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    table.input-table .gap-col {
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 0;
+      user-select: none;
+    }
+    table.input-table select,
+    .meta-box select {
+      width: 100%;
+      min-width: 82px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0 6px;
+      text-align: center;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .meta-box {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .meta-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: center; }
+    .pct-big { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.03em; }
+    .bar-wrap { height: 18px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .split-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .sub-card { background: #faf9f7; border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+    .sub-card h3 { font-size: 0.9rem; font-weight: 800; margin-bottom: 6px; }
+    .sub-card p { font-size: 0.83rem; color: #334155; }
+
+    .check-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .check-pill {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      text-align: center;
+      font-weight: 700;
+    }
+    .check-pill.ok { background: var(--good-bg); color: var(--good); border-color: #bbf7d0; }
+    .check-pill.risk { background: var(--bad-bg); color: var(--bad); border-color: #fecaca; }
+
+    .factor-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .factor-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .pts { font-weight: 800; white-space: nowrap; }
+    .pts.pos { color: var(--good); }
+    .pts.neg { color: var(--bad); }
+    .pts.neu { color: var(--muted); }
+
+    .strength-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1040px) {
+      .meta-grid, .hero-grid, .split-4, .split-2, .check-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>당선운 가능성(%) 자동 시뮬레이션</h1>
+        <p>선출직 특수성(개인 운 30~40% 참고) · 신강/신약 자동 계산 · 정치인 부적합 5종 필터 · 4대 핵심 조건 &amp; 번외 신살</p>
+      </div>
+      <div class="toolbar">
+        <button onclick="applyPreset('strongWin')">신왕·식상·시주관성 예시</button>
+        <button onclick="applyPreset('shortTerm')">단기전·재살 예시</button>
+        <button onclick="applyPreset('weakRisk')">신약·무관·인성다자 예시</button>
+        <button class="primary" onclick="evaluateElection()">당선운 계산</button>
+      </div>
+    </header>
+
+    <!-- 1. 원국 · 대운 · 세운 입력 -->
+    <section class="card">
+      <h2>
+        <span>1. 사주원국 · 대운 · 세운 입력</span>
+        <span id="strengthBadge" class="badge b-warn">신강·신약 자동 계산 대기</span>
+      </h2>
+      <div class="table-wrap">
+        <table class="input-table" aria-label="당선운 사주 입력표">
+          <thead>
+            <tr>
+              <th>구분</th><th>시주</th><th>일주</th><th>월주</th><th>년주</th>
+              <th class="gap-col">     </th><th>대운</th><th class="gap-col">  </th><th>세운</th>
+            </tr>
+          </thead>
+          <tbody id="pillarsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <label for="electionType">선거 유형</label>
+          <select id="electionType" onchange="evaluateElection()">
+            <option value="direct">지역구·전면 선출직 (비겁 신왕 필수)</option>
+            <option value="pr">비례대표·후방 지원형 (인성 신강 허용)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="bonusSal">번외 신살 (충 없는 필요 오행 가정)</label>
+          <select id="bonusSal" onchange="evaluateElection()">
+            <option value="none">해당 없음</option>
+            <option value="mangsin">망신살 (주의·경계 시 상승)</option>
+            <option value="jaesalShort">재살 · 단기전 (치고 빠지는 선거 유리)</option>
+            <option value="jaesalLong">재살 · 장기전 (길어질수록 불리)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label>신강·신약 자동 계산 (비겁/인성 구분)</label>
+          <div class="strength-meter">
+            <strong id="strengthScoreText" style="color:var(--ink); font-size:0.95rem;">-</strong>
+            <span id="strengthDetail">-</span>
+          </div>
+          <div class="bar-wrap" style="height:10px; margin:6px 0 0;">
+            <div id="strengthBar" class="bar-fill" style="width:50%; background:var(--accent);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 당선 가능성(%) 시각화 -->
+    <section class="card">
+      <h2>
+        <span>2. 개인 사주 기준 당선 가능성(%)</span>
+        <span id="elecBadge" class="badge b-warn">판정 대기</span>
+      </h2>
+      <div class="hero-grid">
+        <div>
+          <div class="pct-big" id="pctText">0%</div>
+          <div class="bar-wrap"><div id="pctBar" class="bar-fill" style="width:0%;"></div></div>
+          <p id="pctSummary" style="font-size:0.88rem; color:var(--muted);"></p>
+        </div>
+        <div class="meta-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--muted);">핵심 주의 (상대적 참고치)</div>
+          <div id="strategyTitle" style="font-size:0.98rem; font-weight:800; margin-top:4px;">-</div>
+          <div id="strategyMemo" style="font-size:0.83rem; color:#334155; margin-top:6px;">
+            선거는 정당·지역·정권·여론 등 외부 변수가 크므로 개인 사주는 30~40% 수준의 참고 지표로 활용하며, 경쟁자 대비 시기를 비교해야 합니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 정치인 부적합 5대 체크 -->
+    <section class="card">
+      <h2><span>3. 정치인이 되기 어려운 사주 5가지 필터</span></h2>
+      <div class="check-grid" id="filterGrid"></div>
+    </section>
+
+    <!-- 4. 핵심 4대 조건 분석 -->
+    <section class="card">
+      <h2><span>4. 당선 사주 4대 핵심 조건 판독</span></h2>
+      <div class="split-4">
+        <div class="sub-card">
+          <h3>① 신왕·비겁 베이스</h3>
+          <p id="cond1">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>② 시주(時柱) 관성</h3>
+          <p id="cond2">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>③ 식상 시기·매력</h3>
+          <p id="cond3">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>④ 재성의 온전함</h3>
+          <p id="cond4">-</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 가·감점 세부 내역 -->
+    <section class="card">
+      <h2><span>5. 세부 점수 산출 내역</span></h2>
+      <div class="split-2">
+        <ul class="factor-list" id="factorList"></ul>
+        <div class="sub-card">
+          <h3>출마 태도·실전 메모</h3>
+          <p>
+            당선운은 관인(공무원형)보다 연예인처럼 운기의 포인트가 선거 시기와 정확히 맞아떨어지는지가 중요합니다.
+            또한 정치에 입문할 때는 단순한 돈·의전 목적이 아니라 분명한 사명감과 철학이 바탕이 되어야 합니다.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+
+    const STEM_META = {
+      '甲':{el:'木',yy:'+'},'乙':{el:'木',yy:'-'},'丙':{el:'火',yy:'+'},'丁':{el:'火',yy:'-'},
+      '戊':{el:'土',yy:'+'},'己':{el:'土',yy:'-'},'庚':{el:'金',yy:'+'},'辛':{el:'金',yy:'-'},
+      '壬':{el:'水',yy:'+'},'癸':{el:'水',yy:'-'}
+    };
+    const BRANCH_MAIN = {
+      '子':'癸','丑':'己','寅':'甲','卯':'乙','辰':'戊','巳':'丙',
+      '午':'丁','未':'己','申':'庚','酉':'辛','戌':'戊','亥':'壬'
+    };
+    const BRANCH_EL = {
+      '寅':'木','卯':'木','巳':'火','午':'火','申':'金','酉':'金','亥':'水','子':'水',
+      '辰':'土','戌':'土','丑':'土','未':'土'
+    };
+    const GEN = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+    const CTL = {'木':'土','土':'水','水':'火','火':'金','金':'木'};
+
+    const CHUNG = new Set(['子-午','午-子','丑-未','未-丑','寅-申','申-寅','卯-酉','酉-卯','辰-戌','戌-辰','巳-亥','亥-巳']);
+    const HYUNG = new Set(['寅-巳','巳-寅','巳-申','申-巳','寅-申','申-寅','丑-戌','戌-丑','戌-未','未-戌','丑-未','未-丑','子-卯','卯-子']);
+    const HAP = new Set(['子-丑','丑-子','寅-亥','亥-寅','卯-戌','戌-卯','辰-酉','酉-辰','巳-申','申-巳','午-未','未-午']);
+
+    const UNSEONG_NAMES = ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+    const UNSEONG_START = {
+      '甲':{b:'亥',dir:1}, '乙':{b:'午',dir:-1},
+      '丙':{b:'寅',dir:1}, '丁':{b:'酉',dir:-1},
+      '戊':{b:'寅',dir:1}, '己':{b:'酉',dir:-1},
+      '庚':{b:'巳',dir:1}, '辛':{b:'子',dir:-1},
+      '壬':{b:'申',dir:1}, '癸':{b:'卯',dir:-1}
+    };
+
+    function getUnseong(dayStem, branch) {
+      const cfg = UNSEONG_START[dayStem];
+      const startIdx = BRANCHES.indexOf(cfg.b);
+      const bIdx = BRANCHES.indexOf(branch);
+      const diff = cfg.dir === 1 ? (bIdx - startIdx + 12) % 12 : (startIdx - bIdx + 12) % 12;
+      return UNSEONG_NAMES[diff];
+    }
+
+    function getTenGod(dayStem, targetStem) {
+      const d = STEM_META[dayStem], t = STEM_META[targetStem];
+      const same = d.yy === t.yy;
+      if (d.el === t.el) return same ? '비견' : '겁재';
+      if (GEN[d.el] === t.el) return same ? '식신' : '상관';
+      if (GEN[t.el] === d.el) return same ? '편인' : '정인';
+      if (CTL[d.el] === t.el) return same ? '편재' : '정재';
+      if (CTL[t.el] === d.el) return same ? '편관' : '정관';
+      return '-';
+    }
+
+    function getGroup(god) {
+      if (god === '비견' || god === '겁재') return '비겁';
+      if (god === '식신' || god === '상관') return '식상';
+      if (god === '정재' || god === '편재') return '재성';
+      if (god === '정관' || god === '편관') return '관성';
+      if (god === '정인' || god === '편인') return '인성';
+      return '-';
+    }
+
+    function calcStrength(yS,yB,mS,mB,dS,dB,hS,hB) {
+      const dEl = STEM_META[dS].el;
+      let pts = 0;
+      const check = (el, w) => {
+        if (el === dEl || GEN[el] === dEl) pts += w;
+        else pts -= w * 0.72;
+      };
+      check(BRANCH_EL[mB], 28);
+      check(BRANCH_EL[dB], 14);
+      check(BRANCH_EL[hB], 10);
+      check(BRANCH_EL[yB], 8);
+      check(STEM_META[mS].el, 12);
+      check(STEM_META[hS].el, 10);
+      check(STEM_META[yS].el, 8);
+
+      const score = Math.max(5, Math.min(95, Math.round(50 + pts * 0.7)));
+      let label = '중화', cls = 'b-warn';
+      if (score >= 66) { label = '신왕(강)'; cls = 'b-good'; }
+      else if (score >= 55) { label = '중화신강'; cls = 'b-good'; }
+      else if (score <= 35) { label = '극신약'; cls = 'b-bad'; }
+      else if (score <= 45) { label = '신약'; cls = 'b-bad'; }
+      return { score, label, cls };
+    }
+
+    function buildTable() {
+      const tbody = document.getElementById('pillarsBody');
+      const makeRow = (label, kind) => {
+        const list = kind === 'S' ? STEMS : BRANCHES;
+        const sel = (k) => `<select id="${k}${kind}" onchange="evaluateElection()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `<tr>
+          <td class="row-label">${label}</td>
+          <td>${sel('h')}</td><td>${sel('d')}</td><td>${sel('m')}</td><td>${sel('y')}</td>
+          <td class="gap-col">     </td><td>${sel('dae')}</td><td class="gap-col">  </td><td>${sel('se')}</td>
+        </tr>`;
+      };
+      tbody.innerHTML = makeRow('천간', 'S') + makeRow('지지', 'B');
+    }
+
+    function setForm(v) {
+      ['y','m','d','h','dae','se'].forEach(k => {
+        document.getElementById(k+'S').value = v[k][0];
+        document.getElementById(k+'B').value = v[k][1];
+      });
+      document.getElementById('electionType').value = v.electionType;
+      document.getElementById('bonusSal').value = v.bonusSal;
+      evaluateElection();
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'strongWin') {
+        setForm({y:'甲寅',m:'甲寅',d:'甲午',h:'庚申',dae:'丙午',se:'戊戌',electionType:'direct',bonusSal:'none'});
+      } else if (mode === 'shortTerm') {
+        setForm({y:'丙午',m:'戊戌',d:'丙寅',h:'壬辰',dae:'戊午',se:'庚申',electionType:'direct',bonusSal:'jaesalShort'});
+      } else {
+        setForm({y:'甲子',m:'乙亥',d:'丙寅',h:'甲午',dae:'癸亥',se:'壬子',electionType:'direct',bonusSal:'none'});
+      }
+    }
+
+    function evaluateElection() {
+      const g = (k) => [document.getElementById(k+'S').value, document.getElementById(k+'B').value];
+      const [yS,yB]=g('y'), [mS,mB]=g('m'), [dS,dB]=g('d'), [hS,hB]=g('h'), [daeS,daeB]=g('dae'), [seS,seB]=g('se');
+      const elecType = document.getElementById('electionType').value;
+      const bonusSal = document.getElementById('bonusSal').value;
+
+      const st = calcStrength(yS,yB,mS,mB,dS,dB,hS,hB);
+      const natalStems = [yS,mS,hS,BRANCH_MAIN[yB],BRANCH_MAIN[mB],BRANCH_MAIN[dB],BRANCH_MAIN[hB]];
+      const godList = natalStems.map(s => getTenGod(dS, s));
+      const grpList = godList.map(getGroup);
+
+      const cnt = (grp) => grpList.filter(x => x === grp).length;
+      const bigeopCnt = cnt('비겁'), siksangCnt = cnt('식상'), jaeseongCnt = cnt('재성'), gwanCnt = cnt('관성'), inseongCnt = cnt('인성');
+      const jeongOnlyCount = godList.filter(x => x === '정관' || x === '정재' || x === '정인').length;
+      const isJeongJeong = (jeongOnlyCount >= 4 && bigeopCnt <= 1);
+      const isWeak = st.score <= 45;
+      const isNoGwan = gwanCnt === 0;
+      const isInseongMany = inseongCnt >= 3;
+      const isNoSiksang = siksangCnt === 0;
+
+      const sBadge = document.getElementById('strengthBadge');
+      sBadge.className = `badge ${st.cls}`;
+      sBadge.textContent = `자동 판정: ${st.label} (${st.score}점)`;
+      document.getElementById('strengthScoreText').textContent = `${st.label} · ${st.score}/100`;
+      document.getElementById('strengthDetail').textContent = `비겁 ${bigeopCnt} · 인성 ${inseongCnt}`;
+      document.getElementById('strengthBar').style.width = `${st.score}%`;
+
+      // 부적합 5대 필터 UI
+      const filters = [
+        ['① 정·정·정 성향', isJeongJeong, isJeongJeong ? '주의(안정·틀 선호)' : '통과'],
+        ['② 신약 사주', isWeak, isWeak ? '주의(뒷심·주도성 약)' : '통과'],
+        ['③ 무관(無官)', isNoGwan, isNoGwan ? '주의(공명심/지속성)' : `관성 ${gwanCnt}개`],
+        ['④ 인성 다자', isInseongMany, isInseongMany ? '주의(비판 감당 약)' : `인성 ${inseongCnt}개`],
+        ['⑤ 무식상', isNoSiksang, isNoSiksang ? '주의(운에서 보완 필요)' : `식상 ${siksangCnt}개`]
+      ];
+      document.getElementById('filterGrid').innerHTML = filters.map(([name, risk, desc]) =>
+        `<div class="check-pill ${risk ? 'risk' : 'ok'}">${name}<div style="font-size:0.74rem; margin-top:2px;">${desc}</div></div>`
+      ).join('');
+
+      let score = 45;
+      const items = [];
+
+      // ① 신왕·비겁 베이스
+      if (elecType === 'direct') {
+        if (st.score >= 55 && bigeopCnt >= 1) {
+          score += 12; items.push({ label: `비겁 신왕(${st.label}, 비겁 ${bigeopCnt})`, pts: '+12', cls: 'pos' });
+        } else if (isWeak) {
+          score -= 14; items.push({ label: `신약(${st.label}) · 전면 선거 불리`, pts: '-14', cls: 'neg' });
+        }
+      } else {
+        score += 4; items.push({ label: '비례대표·후방형(인성 신강 허용)', pts: '+4', cls: 'pos' });
+      }
+
+      if (isJeongJeong) { score -= 10; items.push({ label: '정·정·정 구조 · 모험/비위 감당 부담', pts: '-10', cls: 'neg' }); }
+      if (isNoGwan) { score -= 10; items.push({ label: '무관(無官) · 중도 하차/편법 유혹 주의', pts: '-10', cls: 'neg' }); }
+      if (isInseongMany) { score -= 9; items.push({ label: `인성다자(${inseongCnt}개) · 컴플레인 감당 약`, pts: '-9', cls: 'neg' }); }
+
+      // ② 시주 관성
+      const hSGod = getGroup(getTenGod(dS, hS));
+      const hBGod = getGroup(getTenGod(dS, BRANCH_MAIN[hB]));
+      const hasHourGwan = (hSGod === '관성' || hBGod === '관성');
+      if (hasHourGwan) {
+        score += 10; items.push({ label: '시주(時柱) 관성 · 중직·장기 정치 생명', pts: '+10', cls: 'pos' });
+      }
+
+      // ③ 선거 시기 식상 + 도화/목욕
+      const daeGrp = getGroup(getTenGod(dS, daeS));
+      const seGrp = getGroup(getTenGod(dS, seS));
+      const seBGrp = getGroup(getTenGod(dS, BRANCH_MAIN[seB]));
+      const hasSiksangLuck = (daeGrp === '식상' || seGrp === '식상' || seBGrp === '식상');
+      const seUn = getUnseong(dS, seB);
+      const isDohwa = ['子','午','卯','酉'].includes(seB);
+      const isBroken = CHUNG.has(`${dB}-${seB}`) || HYUNG.has(`${dB}-${seB}`);
+
+      if (hasSiksangLuck && !isBroken) {
+        score += 12; items.push({ label: '식상 운(인기·매력 발산, 미파손)', pts: '+12', cls: 'pos' });
+        if (isDohwa || seUn === '목욕') {
+          score += 6; items.push({ label: `도화/목욕 결합(${seB}/${seUn}) · 표심 흡입`, pts: '+6', cls: 'pos' });
+        }
+      } else if (isNoSiksang && !hasSiksangLuck) {
+        score -= 9; items.push({ label: '원국 무식상 + 운 식상 부재', pts: '-9', cls: 'neg' });
+      }
+
+      if (isBroken) {
+        score -= 9; items.push({ label: `일지-세운 충·형(${dB}-${seB})`, pts: '-9', cls: 'neg' });
+      } else if (HAP.has(`${dB}-${seB}`)) {
+        score += 7; items.push({ label: `일지-세운 육합(${dB}-${seB}) · 전략적 연대`, pts: '+7', cls: 'pos' });
+      }
+
+      // ④ 재성 온전함 & 식신생재/재생관
+      if (jaeseongCnt >= 1 || seGrp === '재성' || daeGrp === '재성') {
+        score += 8; items.push({ label: '재성 확보(선거 자금·결과물)', pts: '+8', cls: 'pos' });
+      } else if (hasSiksangLuck && jaeseongCnt === 0) {
+        score -= 6; items.push({ label: '식상 대비 재성 약(실속 부족 주의)', pts: '-6', cls: 'neg' });
+      }
+
+      // 번외 신살
+      if (bonusSal === 'mangsin') { score += 5; items.push({ label: '망신살(경계 시 당선 상승)', pts: '+5', cls: 'pos' }); }
+      else if (bonusSal === 'jaesalShort') { score += 6; items.push({ label: '재살 · 단기전 유리', pts: '+6', cls: 'pos' }); }
+      else if (bonusSal === 'jaesalLong') { score -= 6; items.push({ label: '재살 · 장기전 불리', pts: '-6', cls: 'neg' }); }
+
+      score = Math.max(5, Math.min(97, score));
+
+      const badge = document.getElementById('elecBadge');
+      const bar = document.getElementById('pctBar');
+      document.getElementById('pctText').textContent = `${score}%`;
+      bar.style.width = `${score}%`;
+
+      if (score >= 68) {
+        badge.className = 'badge b-good'; badge.textContent = '당선 유력(상위권)'; bar.style.background = '#15803d';
+        document.getElementById('pctSummary').textContent = '신왕 베이스와 식상·재성·시주 관성 흐름이 맞아 선거 시기 경쟁력이 높습니다.';
+        document.getElementById('strategyTitle').textContent = '적극 노출·표심 결집 전략';
+      } else if (score >= 45) {
+        badge.className = 'badge b-warn'; badge.textContent = '경합·변수 구간'; bar.style.background = '#d97706';
+        document.getElementById('pctSummary').textContent = '강점과 결격 요소가 혼재해 외부 정세·연대 전략이 당락을 가릅니다.';
+        document.getElementById('strategyTitle').textContent = '전략적 연대·자금/구설 관리';
+      } else {
+        badge.className = 'badge b-bad'; badge.textContent = '신중·불리 구간'; bar.style.background = '#b91c1c';
+        document.getElementById('pctSummary').textContent = '부적합 필터 또는 식상·재성·충돌 변수가 커 출마 리스크가 높습니다.';
+        document.getElementById('strategyTitle').textContent = '기반 구축·차기 시기 도모';
+      }
+
+      document.getElementById('cond1').textContent = `${st.label}(${st.score}점) · 비겁 ${bigeopCnt} / 인성 ${inseongCnt}`;
+      document.getElementById('cond2').textContent = hasHourGwan ? `시주(${hS}${hB}) 관성 보유 → 중직·장기전 유리` : `시주(${hS}${hB}) 관성 미보유`;
+      document.getElementById('cond3').textContent = `대운 ${daeS}${daeB}(${daeGrp}) · 세운 ${seS}${seB}(${seGrp}/${seUn})`;
+      document.getElementById('cond4').textContent = jaeseongCnt >= 1 ? `원국 재성 ${jaeseongCnt}개 (자금·결과 기반)` : '원국 재성 약함 (자금·실속 점검)';
+
+      document.getElementById('factorList').innerHTML = items.map(i =>
+        `<li class="factor-item"><span>${i.label}</span><span class="pts ${i.cls}">${i.pts}</span></li>`
+      ).join('');
+    }
+
+    buildTable();
+    applyPreset('strongWin');
+  </script>
+</body>
+</html>

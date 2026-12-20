@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명리 바람기·발각 가능성 시뮬레이터 (초안)</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #66707a;
+      --line: #e2ddd7;
+      --accent: #8c5a3c;
+      --accent-soft: #f6efe9;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px 18px 60px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { font-size: 0.88rem; color: var(--muted); }
+    .disclaimer {
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(30, 36, 43, 0.04);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .top-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .controls-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    select, button.run-btn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0 12px;
+    }
+    .run-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      padding: 0 18px;
+    }
+    .run-btn:hover { filter: brightness(0.95); }
+
+    /* 단일 표 입력 영역: 위·아래·중간 선 제거 + 스페이스 바 간격 */
+    .table-wrap { width: 100%; overflow-x: auto; margin-bottom: 12px; }
+    table.input-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 8px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th {
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 10px;
+    }
+    table.input-table thead th.luck-col {
+      color: #334155;
+    }
+    table.input-table td.row-label {
+      width: 78px;
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    table.input-table .gap-col {
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 0;
+      user-select: none;
+    }
+    table.input-table select {
+      width: 100%;
+      min-width: 92px;
+      height: 40px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #faf9f7;
+    }
+
+    /* 2. 종합 가능성 및 망신살 판정: 좌측 원그래프 / 우측 막대그래프 (동일 높이) */
+    .eval-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .eval-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .pie-layout {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 18px;
+      align-items: center;
+      flex: 1;
+    }
+    .pie-box {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pie-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .pie-pct { font-size: 2rem; font-weight: 900; line-height: 1.05; }
+    .pie-sub { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .b-low { background: var(--ok-bg); color: var(--ok); }
+    .b-mid { background: var(--warn-bg); color: var(--warn); }
+    .b-high { background: var(--danger-bg); color: var(--danger); }
+
+    .legend-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 0.82rem; }
+    .legend-row { display: flex; justify-content: space-between; align-items: center; }
+    .legend-left { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #7f1d1d;
+      margin-top: 14px;
+    }
+    .alert-box.safe {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #14532d;
+    }
+
+    /* 항목별 막대그래프 */
+    .factor-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      flex: 1;
+    }
+    .factor-item { font-size: 0.85rem; }
+    .factor-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
+    .bar-bg { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.35s ease; }
+    .factor-note { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .memo-list { list-style: disc; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
+
+    @media (max-width: 980px) {
+      .eval-split, .bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .pie-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>명리 바람기·발각 가능성 시뮬레이터 (초안)</h1>
+        <p>사주원국·대운·세운 기반 7대 조건 + 망신살(12신살) 발각 체크 시각화</p>
+      </div>
+      <div class="disclaimer">학습·참고용 초안 · 단정적 사실 판정 불가</div>
+    </header>
+
+    <!-- 1. 사주원국 · 대운 · 세운 단일 표 입력 -->
+    <section class="card">
+      <h2>
+        <span>1. 사주원국 · 대운 · 세운 입력</span>
+        <span id="autoStrengthBadge" class="chip">신강·신약 자동 판정: -</span>
+      </h2>
+
+      <div class="top-toolbar">
+        <div class="preset-bar">
+          <button type="button" class="preset-btn" onclick="applyPreset('wangji')">예시A: 자오묘유·음욕살</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('jaeda')">예시B: 재다신약·남연살</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('mangsin')">예시C: 세운 망신살 발각</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('calm')">예시D: 절제·안정형</button>
+        </div>
+
+        <div class="controls-inline">
+          <div class="field">
+            <label for="gender">성별</label>
+            <select id="gender" onchange="evaluateAll()">
+              <option value="M">남명 (乾命)</option>
+              <option value="F">여명 (坤命)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="runBtn">판별 실행</label>
+            <button id="runBtn" type="button" class="run-btn" onclick="evaluateAll()">가능성 재계산</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="input-table" aria-label="사주원국 대운 세운 입력표">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>시주</th>
+              <th>일주</th>
+              <th>월주</th>
+              <th>년주</th>
+              <th class="gap-col">     </th>
+              <th class="luck-col">대운</th>
+              <th class="gap-col">  </th>
+              <th class="luck-col">세운</th>
+            </tr>
+          </thead>
+          <tbody id="pillarsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="chip-row" id="summaryChips"></div>
+    </section>
+
+    <!-- 2. 종합 가능성(%) 및 망신살 판정: 좌측 원그래프 / 우측 막대그래프 -->
+    <section class="eval-split">
+      <div class="card eval-panel">
+        <div>
+          <h2><span>2-A. 종합 가능성(%) 원그래프</span><span class="badge b-low" id="riskBadge">관찰 단계</span></h2>
+          <div class="pie-layout">
+            <div class="pie-box">
+              <svg viewBox="0 0 160 160" width="200" height="200" id="pieSvg">
+                <circle cx="80" cy="80" r="56" fill="none" stroke="#e5e7eb" stroke-width="24" />
+              </svg>
+              <div class="pie-center">
+                <span class="pie-pct" id="scorePct">0%</span>
+                <span class="pie-sub">전체 100% 기준</span>
+              </div>
+            </div>
+            <div>
+              <div id="headlineText" style="font-weight:800;font-size:1.05rem;margin-bottom:4px;"></div>
+              <div id="subText" style="font-size:0.85rem;color:var(--muted);"></div>
+              <div class="legend-list" id="pieLegend"></div>
+            </div>
+          </div>
+        </div>
+        <div id="mangsinAlert" class="alert-box safe"></div>
+      </div>
+
+      <div class="card eval-panel">
+        <div>
+          <h2><span>2-B. 항목별 막대그래프 &amp; 망신살 판정</span><span id="mangsinTag" class="chip">망신살 -</span></h2>
+          <div class="factor-list" id="factorList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bottom-grid">
+      <section class="card">
+        <h2><span>3. 핵심 해석 포인트 (영상 7대 조건)</span></h2>
+        <ul class="memo-list" id="memoList"></ul>
+      </section>
+      <section class="card">
+        <h2><span>4. 상담·관계 태도 조언 (좌표·절제)</span></h2>
+        <ul class="memo-list">
+          <li><strong>일지·시지 좌표 구분:</strong> 원국 재성/관성의 위치와 행운(대운·세운)의 합·충 여부를 함께 확인하세요.</li>
+          <li><strong>발각 시점 체크:</strong> 합·형·충·원진이 있더라도 세운·월운에서 <strong>망신살</strong>이 걸릴 때 표면화되기 쉽습니다.</li>
+          <li><strong>분리와 절제:</strong> 재산·일·가족 영역을 구분하고, 감정적 의존보다 이성적 경계와 투명한 소통을 우선하세요.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+    const STEM_ELEM = {
+      '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水'
+    };
+    const BRANCH_ELEM = {
+      '子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水'
+    };
+    const HIDDEN_STEMS = {
+      '子':['癸'], '丑':['己','癸','辛'], '寅':['甲','丙','戊'], '卯':['乙'],
+      '辰':['戊','乙','癸'], '巳':['丙','庚','戊'], '午':['丁','己'], '未':['己','丁','乙'],
+      '申':['庚','壬','戊'], '酉':['辛'], '戌':['戊','辛','丁'], '亥':['壬','甲']
+    };
+    const YIN_YOK_SIX = new Set(['乙卯','丁未','戊戌','己未','辛酉','癸丑']);
+    const DO_HWA = { '寅午戌':'卯', '申子辰':'酉', '巳酉丑':'午', '亥卯未':'子' };
+    const MANG_SHIN = { '寅午戌':'巳', '申子辰':'亥', '巳酉丑':'申', '亥卯未':'寅' };
+
+    const PILLAR_ORDER = [
+      { key:'hour',  label:'시주', isLuck:false },
+      { key:'day',   label:'일주', isLuck:false },
+      { key:'month', label:'월주', isLuck:false },
+      { key:'year',  label:'년주', isLuck:false },
+      { key:'dae',   label:'대운', isLuck:true },
+      { key:'se',    label:'세운', isLuck:true }
+    ];
+
+    const PRESETS = {
+      wangji: { gender:'M', hour:['戊','子'], day:['癸','亥'], month:['丁','酉'], year:['丙','午'], dae:['己','卯'], se:['庚','申'] },
+      jaeda:  { gender:'M', hour:['丙','寅'], day:['甲','申'], month:['戊','寅'], year:['庚','申'], dae:['丁','丑'], se:['戊','午'] },
+      mangsin:{ gender:'F', hour:['辛','卯'], day:['丙','寅'], month:['壬','申'], year:['甲','子'], dae:['癸','巳'], se:['乙','巳'] },
+      calm:   { gender:'F', hour:['庚','戌'], day:['丁','卯'], month:['己','未'], year:['戊','辰'], dae:['壬','子'], se:['癸','丑'] }
+    };
+
+    const FACTOR_COLORS = ['#8c5a3c', '#b45309', '#b91c1c', '#0284c7', '#16a34a', '#475569'];
+
+    function getSamhapGroup(branch) {
+      if (['寅','午','戌'].includes(branch)) return '寅午戌';
+      if (['申','子','辰'].includes(branch)) return '申子辰';
+      if (['巳','酉','丑'].includes(branch)) return '巳酉丑';
+      return '亥卯未';
+    }
+
+    function getTenGod(dayStem, targetElem) {
+      const me = STEM_ELEM[dayStem];
+      const order = ['木','火','土','金','水'];
+      const diff = (order.indexOf(targetElem) - order.indexOf(me) + 5) % 5;
+      if (diff === 0) return '비겁';
+      if (diff === 1) return '식상';
+      if (diff === 2) return '재성';
+      if (diff === 3) return '관성';
+      return '인성';
+    }
+
+    // 10점 만점 기준 원국 신강·신약 자동 계산(월지 3, 일지 2, 나머지 5개 각 1)
+    function calcNatalStrength(dayStem, p) {
+      const me = STEM_ELEM[dayStem];
+      const order = ['木','火','土','金','水'];
+      const parentElem = order[(order.indexOf(me) + 4) % 5];
+      const myTeam = new Set([me, parentElem]);
+
+      const slots = [
+        { elem: BRANCH_ELEM[p.month.b], pts: 3, isMonth: true },
+        { elem: BRANCH_ELEM[p.day.b],   pts: 2, isMonth: false },
+        { elem: STEM_ELEM[p.year.s],    pts: 1, isMonth: false },
+        { elem: BRANCH_ELEM[p.year.b],  pts: 1, isMonth: false },
+        { elem: STEM_ELEM[p.month.s],   pts: 1, isMonth: false },
+        { elem: STEM_ELEM[p.hour.s],    pts: 1, isMonth: false },
+        { elem: BRANCH_ELEM[p.hour.b],  pts: 1, isMonth: false }
+      ];
+
+      let score = 0;
+      let deukRyung = false;
+      slots.forEach((slot) => {
+        if (myTeam.has(slot.elem)) {
+          score += slot.pts;
+          if (slot.isMonth) deukRyung = true;
+        }
+      });
+
+      let code = 'balanced';
+      let label = '중화';
+      if (score >= 9) { code = 'strong'; label = '극신강'; }
+      else if (score >= 6) { code = 'strong'; label = '신강'; }
+      else if (score === 5) { code = 'balanced'; label = '중화'; }
+      else if (score >= 2) { code = 'weak'; label = '신약'; }
+      else { code = 'very_weak'; label = '극신약'; }
+
+      return { code, label, score, maxScore: 10, deukRyung };
+    }
+
+    function buildTableInputs() {
+      const tbody = document.getElementById('pillarsTableBody');
+      const makeRow = (rowLabel, type) => {
+        const list = type === 'S' ? STEMS : BRANCHES;
+        const selectHtml = (key) =>
+          `<select id="${key}${type}" onchange="evaluateAll()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `
+          <tr>
+            <td class="row-label">${rowLabel}</td>
+            <td>${selectHtml('hour')}</td>
+            <td>${selectHtml('day')}</td>
+            <td>${selectHtml('month')}</td>
+            <td>${selectHtml('year')}</td>
+            <td class="gap-col">     </td>
+            <td>${selectHtml('dae')}</td>
+            <td class="gap-col">  </td>
+            <td>${selectHtml('se')}</td>
+          </tr>
+        `;
+      };
+      tbody.innerHTML = makeRow('천간', 'S') + makeRow('지지', 'B');
+    }
+
+    function applyPreset(name) {
+      const pr = PRESETS[name];
+      document.getElementById('gender').value = pr.gender;
+      for (const def of PILLAR_ORDER) {
+        const [s, b] = pr[def.key];
+        document.getElementById(`${def.key}S`).value = s;
+        document.getElementById(`${def.key}B`).value = b;
+      }
+      evaluateAll();
+    }
+
+    function readPillars() {
+      const out = {};
+      for (const def of PILLAR_ORDER) {
+        out[def.key] = {
+          s: document.getElementById(`${def.key}S`).value,
+          b: document.getElementById(`${def.key}B`).value
+        };
+      }
+      return out;
+    }
+
+    // 전체 100% 원그래프 안에서 발동 지수(total%) 비율대로 항목별 조각을 표시
+    function renderPieChart(factors, total) {
+      const svg = document.getElementById('pieSvg');
+      const r = 56;
+      const cx = 80, cy = 80;
+      const circ = 2 * Math.PI * r;
+      const rawSum = factors.reduce((acc, f) => acc + f.val, 0);
+
+      let offset = 0;
+      let arcs = '';
+      if (rawSum > 0 && total > 0) {
+        arcs = factors.map((f, i) => {
+          const shareOfTotal = (f.val / rawSum) * total; // 전체 100% 중 차지하는 %
+          const len = (shareOfTotal / 100) * circ;
+          const color = FACTOR_COLORS[i % FACTOR_COLORS.length];
+          const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="24"
+            stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+          offset += len;
+          return seg;
+        }).join('');
+      }
+
+      svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="24" />${arcs}`;
+      document.getElementById('scorePct').textContent = `${total}%`;
+
+      document.getElementById('pieLegend').innerHTML = factors.map((f, i) => {
+        const pctIn100 = rawSum > 0 ? ((f.val / rawSum) * total).toFixed(1) : '0.0';
+        return `
+          <div class="legend-row">
+            <span class="legend-left"><span class="dot" style="background:${FACTOR_COLORS[i % FACTOR_COLORS.length]}"></span>${f.name}</span>
+            <strong>${pctIn100}%</strong>
+          </div>
+        `;
+      }).join('') + `
+        <div class="legend-row" style="color:var(--muted);border-top:1px dashed var(--line);padding-top:4px;">
+          <span class="legend-left"><span class="dot" style="background:#e5e7eb"></span>미발동 여백</span>
+          <strong>${(100 - total).toFixed(1)}%</strong>
+        </div>
+      `;
+    }
+
+    function evaluateAll() {
+      const gender = document.getElementById('gender').value;
+      const p = readPillars();
+      const dayStem = p.day.s;
+      const dayGanji = dayStem + p.day.b;
+      const natalBranches = [p.hour.b, p.day.b, p.month.b, p.year.b];
+      const allBranches = [...natalBranches, p.dae.b, p.se.b];
+      const allStems = [p.hour.s, p.day.s, p.month.s, p.year.s, p.dae.s, p.se.s];
+
+      const strength = calcNatalStrength(dayStem, p);
+      document.getElementById('autoStrengthBadge').textContent =
+        `신강·신약 자동 판정: ${strength.label} (${strength.score}/${strength.maxScore}점 · ${strength.deukRyung ? '득령' : '실령'})`;
+
+      // 1. 자오묘유
+      const wangList = natalBranches.filter(b => ['子','午','卯','酉'].includes(b));
+      const hasMonthWang = ['子','午','卯','酉'].includes(p.month.b);
+      let s1 = Math.min(20, wangList.length * 6 + (hasMonthWang ? 4 : 0));
+      let note1 = `원국 자오묘유 ${wangList.length}개(${wangList.join(',') || '없음'})`;
+      if (['卯','酉'].includes(p.day.b) && (strength.code === 'weak' || strength.code === 'very_weak')) {
+        s1 = Math.max(2, s1 - 5);
+        note1 += ' · 묘/유 일지 신약 보정 감점';
+      }
+
+      // 2. 신강·신약 / 음욕살 / 재다·관다·무관무재
+      const tenCounts = { 비겁:0, 식상:0, 재성:0, 관성:0, 인성:0 };
+      [p.hour, p.day, p.month, p.year].forEach(col => {
+        tenCounts[getTenGod(dayStem, STEM_ELEM[col.s])]++;
+        tenCounts[getTenGod(dayStem, BRANCH_ELEM[col.b])]++;
+      });
+      const isGanYeo = STEM_ELEM[dayStem] === BRANCH_ELEM[p.day.b];
+      const isYinYok = YIN_YOK_SIX.has(dayGanji);
+      let s2 = 0;
+      const notes2 = [`${strength.label}(${strength.score}점)`];
+      if (isGanYeo || isYinYok) { s2 += 8; notes2.push(isYinYok ? '음욕살 6일주' : '간여지동'); }
+      if (tenCounts.재성 >= 3 && (strength.code === 'weak' || strength.code === 'very_weak')) { s2 += 7; notes2.push('재다신약'); }
+      if (gender === 'F' && tenCounts.관성 >= 3 && (strength.code === 'weak' || strength.code === 'very_weak')) { s2 += 7; notes2.push('여명 관다신약'); }
+      if (tenCounts.관성 === 0 && tenCounts.재성 === 0) { s2 += 5; notes2.push('무관·무재 반동'); }
+      s2 = Math.min(20, s2);
+
+      // 3. 재성합·관성합(남연살·여연살) + 행운 유입
+      const hiddenDay = HIDDEN_STEMS[p.day.b] || [];
+      const hasNamYeon = hiddenDay.some(hs => getTenGod(dayStem, STEM_ELEM[hs]) === '재성' && STEM_ELEM[hs] !== STEM_ELEM[dayStem]);
+      const hasYeoYeon = hiddenDay.some(hs => getTenGod(dayStem, STEM_ELEM[hs]) === '관성' && STEM_ELEM[hs] !== STEM_ELEM[dayStem]);
+      const luckHit = [p.dae.s, p.se.s].some(s => ['재성','관성'].includes(getTenGod(dayStem, STEM_ELEM[s])));
+      let s3 = (gender === 'M' && hasNamYeon ? 9 : 0) + (gender === 'F' && hasYeoYeon ? 9 : 0) + ((hasNamYeon || hasYeoYeon) ? 4 : 0) + (luckHit ? 5 : 0);
+      s3 = Math.min(18, s3);
+
+      // 4. 기폭제 식상 & 도화/홍염
+      const sikLuck = [p.dae.s, p.se.s, p.dae.b, p.se.b].some(x => {
+        const el = STEM_ELEM[x] || BRANCH_ELEM[x];
+        return el && getTenGod(dayStem, el) === '식상';
+      });
+      const samhap = getSamhapGroup(p.day.b);
+      const dohwaChar = DO_HWA[samhap];
+      const hasDohwa = allBranches.includes(dohwaChar);
+      const s4 = Math.min(16, (tenCounts.식상 >= 2 ? 7 : tenCounts.식상 * 3) + (sikLuck ? 5 : 0) + (hasDohwa ? 4 : 0));
+
+      // 5. 물불 가리기
+      const elemCount = { 木:0, 火:0, 土:0, 金:0, 水:0 };
+      allStems.forEach(s => elemCount[STEM_ELEM[s]]++);
+      allBranches.forEach(b => elemCount[BRANCH_ELEM[b]]++);
+      const fireEarth = elemCount.火 + elemCount.土;
+      const water = elemCount.水;
+      let s5 = 0;
+      let note5 = `화토 ${fireEarth} · 수 ${water}`;
+      if (fireEarth >= 5) { s5 += 6; note5 += ' (조열 과다)'; }
+      if (water >= 4) { s5 += 6; note5 += gender === 'M' ? ' (남명 수다 변칙 주의)' : ' (여명 과정·분위기 중시)'; }
+      s5 = Math.min(12, s5);
+
+      // 6. 물상 참고
+      const capped6 = Math.min(10, (['子','午','亥','戌'].includes(p.day.b) ? 6 : 3) + (['申','巳'].some(b => natalBranches.includes(b)) ? 3 : 0));
+
+      // 7. 망신살 발각 여부
+      const mangBranch = MANG_SHIN[samhap];
+      const mangHitDae = p.dae.b === mangBranch;
+      const mangHitSe = p.se.b === mangBranch;
+      const mangHitNatal = natalBranches.includes(mangBranch);
+      const s7 = (mangHitSe ? 4 : 0) + (mangHitDae ? 3 : 0);
+
+      const total = Math.min(96, Math.max(5, s1 + s2 + s3 + s4 + s5 + capped6 + s7));
+
+      const factors = [
+        { name:'자오묘유', val:s1, max:20, note:note1 },
+        { name:'신강·신약·음욕살', val:s2, max:20, note:notes2.join(', ') },
+        { name:'재성·관성합', val:s3, max:18, note:`남연살:${hasNamYeon?'Y':'N'} · 여연살:${hasYeoYeon?'Y':'N'} · 행운유입:${luckHit?'Y':'N'}` },
+        { name:'식상·도화', val:s4, max:16, note:`원국 식상 ${tenCounts.식상}개 · 행운식상:${sikLuck?'Y':'N'} · 도화(${dohwaChar}):${hasDohwa?'Y':'N'}` },
+        { name:'물불 가리기', val:s5, max:12, note:note5 },
+        { name:'물상 참고', val:capped6, max:10, note:`일지 ${p.day.b} 동물 물상 반영` }
+      ];
+
+      renderPieChart(factors, total);
+
+      const badge = document.getElementById('riskBadge');
+      const headline = document.getElementById('headlineText');
+      const sub = document.getElementById('subText');
+      if (total >= 68) {
+        badge.className = 'badge b-high'; badge.textContent = '고발동 주의';
+        headline.textContent = '외부 유혹·관계 흔들림 신호가 강함';
+        sub.textContent = '대운·세운의 기폭제와 원국 조건이 겹친 구간입니다.';
+      } else if (total >= 42) {
+        badge.className = 'badge b-mid'; badge.textContent = '중간·조건부';
+        headline.textContent = '환경과 타이밍에 따라 발동 가능';
+        sub.textContent = '식상·재관 합 유입 및 경계 설정 여부가 핵심입니다.';
+      } else {
+        badge.className = 'badge b-low'; badge.textContent = '상대적 절제';
+        headline.textContent = '바람기 지수가 비교적 낮거나 잠재적';
+        sub.textContent = '원국·행운 기준 절제력이나 방어 기제가 작동합니다.';
+      }
+
+      const alertEl = document.getElementById('mangsinAlert');
+      const mangTag = document.getElementById('mangsinTag');
+      if (mangHitSe || mangHitDae) {
+        const where = [mangHitDae ? '대운' : '', mangHitSe ? '세운' : ''].filter(Boolean).join('·');
+        mangTag.textContent = `망신살 ${mangBranch} (${where} 발동)`;
+        alertEl.className = 'alert-box';
+        alertEl.innerHTML = `<strong>⚠️ 망신살(${mangBranch}) 발각 경보:</strong> 일지(${p.day.b}) 기준 망신살이 <strong>${where}</strong>에 걸려 비밀 노출·구설 단초가 생기기 쉬운 시기입니다.`;
+      } else {
+        mangTag.textContent = `망신살 ${mangBranch} (미발동)`;
+        alertEl.className = 'alert-box safe';
+        alertEl.innerHTML = `<strong>망신살(${mangBranch}) 체크:</strong> 현재 대운·세운에는 직접 걸리지 않았습니다${mangHitNatal ? ' (원국 내 존재)' : ''}.`;
+      }
+
+      document.getElementById('factorList').innerHTML = factors.map(f => `
+        <div class="factor-item">
+          <div class="factor-head"><span>${f.name}</span><span>${f.val} / ${f.max}</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${(f.val/f.max)*100}%"></div></div>
+          <div class="factor-note">${f.note}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('summaryChips').innerHTML = `
+        <span class="chip">일간 ${dayStem}(${STEM_ELEM[dayStem]})</span>
+        <span class="chip">일주 ${dayGanji}</span>
+        <span class="chip">삼합 ${samhap}</span>
+        <span class="chip">도화 ${dohwaChar}</span>
+        <span class="chip">망신살 ${mangBranch}</span>
+      `;
+
+      document.getElementById('memoList').innerHTML = factors.map(f => `<li><strong>${f.name}:</strong> ${f.note}</li>`).join('');
+    }
+
+    buildTableInputs();
+    applyPreset('wangji');
+  </script>
+</body>
+</html>

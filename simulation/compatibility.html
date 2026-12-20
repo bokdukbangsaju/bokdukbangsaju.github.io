@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>남녀 궁합 점수화 시뮬레이션 (원국·대운·세운)</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #1d4ed8;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 14px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1420px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 800; }
+    header p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rule-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .persons-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .person-block {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fcfbfa;
+      min-width: 0;
+    }
+    .person-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.input-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: none;
+      table-layout: fixed;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 5px 2px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 6px;
+    }
+    table.input-table td.row-label {
+      width: 44px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    table.input-table th.gap-col,
+    table.input-table td.gap-col {
+      width: 10px;
+      padding: 0;
+    }
+    table.input-table select,
+    .meta-box select {
+      width: 100%;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 0 2px;
+      text-align: center;
+    }
+    .pillar-sub {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .meta-box {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .meta-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .score-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .score-num { font-size: 2.2rem; font-weight: 900; }
+    .meter-wrap { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+    .meter-bar { flex: 1; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #faf9f7; }
+    .kpi .k-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 1.15rem; font-weight: 900; margin-top: 4px; }
+    .kpi .k-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .steps-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .factors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .step-card { border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: #faf9f7; }
+    .step-card h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 4px; }
+    .step-criteria { font-size: 0.76rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    .step-card p { font-size: 0.84rem; color: #334155; }
+
+    .factor-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .factor-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .pts { font-weight: 800; white-space: nowrap; }
+    .pts.pos { color: var(--good); }
+    .pts.neg { color: var(--bad); }
+    .pts.neu { color: var(--muted); }
+
+    table.detail-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 12px; }
+    table.detail-table th,
+    table.detail-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: center; }
+    table.detail-table th { background: #f1f5f9; font-weight: 800; }
+    table.detail-table td.left { text-align: left; }
+
+    @media (max-width: 1120px) {
+      .persons-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .meta-grid, .score-hero, .kpi-grid, .steps-3, .factors-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>남녀 궁합 점수화 시뮬레이션</h1>
+        <p>나(51%) · 상대방(49%) 원국(시·일·월·년) + 대운 + 세운 동시 입력 및 점수화</p>
+      </div>
+      <div class="toolbar">
+        <button onclick="applyPreset('harmony')">천생·현실합 예시</button>
+        <button onclick="applyPreset('romanceOnly')">연애합·현실불합 예시</button>
+        <button onclick="applyPreset('wonjin')">원진·충돌 주의 예시</button>
+        <button class="primary" onclick="evaluateCompatibility()">궁합 점수 계산</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>
+        <span>1. 사주원국 · 대운 · 세운 입력 (본인 51% · 상대 49%)</span>
+        <span class="badge b-warn">시·일·월·년 + 대운 + 세운 모두 입력 가능</span>
+      </h2>
+
+      <div class="persons-row">
+        <div class="person-block">
+          <div class="person-head">
+            <span>나 (기준 사주 · 51% 우선)</span>
+            <select id="myGender" onchange="evaluateCompatibility()" style="width:118px; height:32px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700;">
+              <option value="F">여명 (여성)</option>
+              <option value="M">남명 (남성)</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="input-table" aria-label="본인 사주 입력표">
+              <thead>
+                <tr>
+                  <th>구분</th><th>시주</th><th>일주</th><th>월주</th><th>년주</th>
+                  <th class="gap-col"></th><th>대운</th><th class="gap-col"></th><th>세운</th>
+                </tr>
+              </thead>
+              <tbody id="myTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pillar-sub" id="mySummaryLine">-</div>
+        </div>
+
+        <div class="person-block">
+          <div class="person-head">
+            <span>상대방 (비교 사주 · 49%)</span>
+            <span style="font-size:0.78rem; color:var(--muted);">원국·대운·세운 직접 선택</span>
+          </div>
+          <div class="table-wrap">
+            <table class="input-table" aria-label="상대 사주 입력표">
+              <thead>
+                <tr>
+                  <th>구분</th><th>시주</th><th>일주</th><th>월주</th><th>년주</th>
+                  <th class="gap-col"></th><th>대운</th><th class="gap-col"></th><th>세운</th>
+                </tr>
+              </thead>
+              <tbody id="partnerTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pillar-sub" id="ptSummaryLine">-</div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <label for="myYongshin">내 사주 용신 오행 (자평진전 보정)</label>
+          <select id="myYongshin" onchange="evaluateCompatibility()">
+            <option value="木">木 (목)</option><option value="火">火 (화)</option>
+            <option value="土">土 (토)</option><option value="金">金 (금)</option><option value="水">水 (수)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="cheongtak">원국·행운 청탁(淸濁) 상태</label>
+          <select id="cheongtak" onchange="evaluateCompatibility()">
+            <option value="clear">청(淸) · 용신 유력</option>
+            <option value="mid" selected>중간 · 혼재</option>
+            <option value="turbid">탁(濁) · 병약/파격</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="myGongmang">내 일지 공망 여부</label>
+          <select id="myGongmang" onchange="evaluateCompatibility()">
+            <option value="none">해당 없음</option>
+            <option value="gmA">공망 그룹 A (子丑 등)</option>
+            <option value="gmB">공망 그룹 B (寅卯 등)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="partnerGongmang">상대 일지 공망 여부</label>
+          <select id="partnerGongmang" onchange="evaluateCompatibility()">
+            <option value="none">해당 없음</option>
+            <option value="gmA">공망 그룹 A (상대와 동일)</option>
+            <option value="gmB">공망 그룹 B (다른 공망)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>2. 종합 궁합 점수화 판정</span>
+        <span id="gradeBadge" class="badge b-warn">판정 대기</span>
+      </h2>
+      <div class="rule-note">
+        <strong>판정 기준:</strong> 일간 교감(0~30점) + 일지 현실(0~70점) + 월지·자평진전·행운 보정 - 내 배우자궁 충돌 감점(0.4배 반영, 5~99점).
+        <strong>75점 이상 조화 우수</strong>, <strong>55~74점 조건부 양호</strong>, <strong>55점 미만 신중·거리조절 필요</strong>.
+      </div>
+      <div class="score-hero">
+        <div>
+          <div class="score-num" id="totalScoreText">0점 / 100</div>
+          <div class="meter-wrap">
+            <div class="meter-bar"><div id="totalBar" class="meter-fill" style="width:0%;"></div></div>
+          </div>
+          <p id="scoreSummary" style="font-size:0.88rem; color:var(--muted);"></p>
+        </div>
+        <div class="meta-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--muted);">실전 관계·개운 조언</div>
+          <div id="adviceHeadline" style="font-size:0.96rem; font-weight:800; margin-top:4px;">-</div>
+          <div id="adviceDetail" style="font-size:0.83rem; color:#334155; margin-top:6px;">-</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k-label">1단계 일간 교감 (30%)</div><div class="k-val" id="kpiStem">-</div><div class="k-sub">기준 15 · 천간합 +10 · 충 -9</div></div>
+        <div class="kpi"><div class="k-label">2단계 일지 현실 (70%)</div><div class="k-val" id="kpiBranch">-</div><div class="k-sub">기준 35 · 육합+20 · 삼합+15 · 충-18</div></div>
+        <div class="kpi"><div class="k-label">3단계 월지·자평·행운</div><div class="k-val" id="kpiEnv">-</div><div class="k-sub">월지·청탁 + 세운 합충 반영</div></div>
+        <div class="kpi"><div class="k-label">내 배우자궁 건전도</div><div class="k-val" id="kpiSeat">-</div><div class="k-sub">100 - (충돌·운성·공망 감점×2)</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>3. 실전 궁합 3단계 분석</span></h2>
+      <div class="steps-3">
+        <div class="step-card">
+          <h3>① 일간 vs 일간 (정서·십성)</h3>
+          <div class="step-criteria">기준: 비중 30% · 천간합/충·동일일주·십성 생극</div>
+          <p id="stepStemText">-</p>
+        </div>
+        <div class="step-card">
+          <h3>② 일지 vs 일지 (현실·합충)</h3>
+          <div class="step-criteria">기준: 비중 70% · 육합&gt;삼합&gt;방합 · 원진/충/공망</div>
+          <p id="stepBranchText">-</p>
+        </div>
+        <div class="step-card">
+          <h3>③ 월지 환경 · 배우자궁 · 행운</h3>
+          <div class="step-criteria">기준: 월지 형충 · 일지-월지/시지 충돌 · 대/세운</div>
+          <p id="stepSeatText">-</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>4. 세부 점수 내역 및 원국·행운 대조표</span></h2>
+      <div class="rule-note">
+        <strong>점검 기준:</strong> 좌측은 가·감점 항목(용신 +8, 천을귀인 +6, 동일 공망 +4, 세운 동조 등), 우측은 배우자궁·충돌 리스크입니다.
+      </div>
+      <div class="factors-grid">
+        <div>
+          <div style="font-size:0.86rem; font-weight:800; margin-bottom:6px;">가·감점 항목</div>
+          <ul class="factor-list" id="listPositive"></ul>
+        </div>
+        <div>
+          <div style="font-size:0.86rem; font-weight:800; margin-bottom:6px;">배우자궁·충돌·공망 점검</div>
+          <ul class="factor-list" id="listWarning"></ul>
+        </div>
+      </div>
+
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>비교 축</th><th>내 사주</th><th>상대 사주</th><th>관계·십성</th><th class="left">해석 포인트</th>
+          </tr>
+        </thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+
+    const STEM_META = {
+      '甲':{el:'木',yy:'+'},'乙':{el:'木',yy:'-'},'丙':{el:'火',yy:'+'},'丁':{el:'火',yy:'-'},
+      '戊':{el:'土',yy:'+'},'己':{el:'土',yy:'-'},'庚':{el:'金',yy:'+'},'辛':{el:'金',yy:'-'},
+      '壬':{el:'水',yy:'+'},'癸':{el:'水',yy:'-'}
+    };
+    const BRANCH_EL = {
+      '寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土',
+      '申':'金','酉':'金','戌':'土','亥':'水','子':'水','丑':'土'
+    };
+    const GEN = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+    const CTL = {'木':'土','土':'水','水':'火','火':'金','金':'木'};
+    const STEM_COMB = new Set(['甲-己','己-甲','乙-庚','庚-乙','丙-辛','辛-丙','丁-壬','壬-丁','戊-癸','癸-戊']);
+    const STEM_CHUNG = new Set(['甲-庚','庚-甲','乙-辛','辛-乙','丙-壬','壬-丙','丁-癸','癸-丁']);
+
+    const LIU_HE = new Set(['子-丑','丑-子','寅-亥','亥-寅','卯-戌','戌-卯','辰-酉','酉-辰','巳-申','申-巳','午-未','未-午']);
+    const SAN_HE_GROUPS = [new Set(['寅','午','戌']), new Set(['巳','酉','丑']), new Set(['申','子','辰']), new Set(['亥','卯','未'])];
+    const FANG_HE_GROUPS = [new Set(['寅','卯','辰']), new Set(['巳','午','未']), new Set(['申','酉','戌']), new Set(['亥','子','丑'])];
+    const CHUNG_B = new Set(['子-午','午-子','丑-未','未-丑','寅-申','申-寅','卯-酉','酉-卯','辰-戌','戌-辰','巳-亥','亥-巳']);
+    const WONJIN_B = new Set(['子-未','未-子','丑-午','午-丑','寅-酉','酉-寅','卯-申','申-卯','辰-亥','亥-辰','巳-戌','戌-巳']);
+    const GUIMUN_B = new Set(['子-酉','酉-子','丑-午','午-丑','寅-未','未-寅','卯-申','申-卯','辰-亥','亥-辰','巳-戌','戌-巳']);
+    const PA_B = new Set(['子-酉','酉-子','丑-辰','辰-丑','寅-亥','亥-寅','卯-午','午-卯','巳-申','申-巳','未-戌','戌-未']);
+    const HAE_B = new Set(['子-未','未-子','丑-午','午-丑','寅-巳','巳-寅','卯-辰','辰-卯','申-亥','亥-申','酉-戌','戌-酉']);
+    const HYUNG_B = new Set(['寅-巳','巳-寅','巳-申','申-巳','寅-申','申-寅','丑-戌','戌-丑','戌-未','未-戌','丑-未','未-丑','子-卯','卯-子']);
+
+    const NOBLE_MAP = {
+      '甲':['丑','未'],'戊':['丑','未'],'庚':['丑','未'],
+      '乙':['子','申'],'己':['子','申'],
+      '丙':['亥','酉'],'丁':['亥','酉'],
+      '壬':['卯','巳'],'癸':['卯','巳'],
+      '辛':['寅','午']
+    };
+
+    const UNSEONG_TABLE = {
+      '甲':['건록','제왕','쇠','병','사','묘','절','태','양','장생','목욕','관대'],
+      '乙':['제왕','건록','관대','목욕','장생','양','태','절','묘','사','병','쇠'],
+      '丙':['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'],
+      '丁':['묘','절','태','양','장생','목욕','관대','건록','제왕','쇠','병','사'],
+      '戊':['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'],
+      '己':['묘','절','태','양','장생','목욕','관대','건록','제왕','쇠','병','사'],
+      '庚':['절','태','양','장생','목욕','관대','건록','제왕','쇠','병','사','묘'],
+      '辛':['사','병','쇠','제왕','건록','관대','목욕','장생','양','태','절','묘'],
+      '壬':['병','사','묘','절','태','양','장생','목욕','관대','건록','제왕','쇠'],
+      '癸':['태','절','묘','사','병','쇠','제왕','건록','관대','목욕','장생','양']
+    };
+
+    function getTenGod(dayStem, targetStem) {
+      const d = STEM_META[dayStem], t = STEM_META[targetStem];
+      const sameYY = d.yy === t.yy;
+      if (d.el === t.el) return sameYY ? '비견' : '겁재';
+      if (GEN[d.el] === t.el) return sameYY ? '식신' : '상관';
+      if (GEN[t.el] === d.el) return sameYY ? '편인' : '정인';
+      if (CTL[d.el] === t.el) return sameYY ? '편재' : '정재';
+      if (CTL[t.el] === d.el) return sameYY ? '편관' : '정관';
+      return '-';
+    }
+
+    function getUnseong(dayStem, branch) {
+      return UNSEONG_TABLE[dayStem][BRANCHES.indexOf(branch)];
+    }
+
+    function buildPersonTable(prefix, tbodyId) {
+      const tbody = document.getElementById(tbodyId);
+      const rowHtml = (label, kind) => {
+        const list = kind === 'S' ? STEMS : BRANCHES;
+        const sel = (col) => `<select id="${prefix}_${col}${kind}" onchange="evaluateCompatibility()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `<tr>
+          <td class="row-label">${label}</td>
+          <td>${sel('h')}</td><td>${sel('d')}</td><td>${sel('m')}</td><td>${sel('y')}</td>
+          <td class="gap-col"></td><td>${sel('dae')}</td><td class="gap-col"></td><td>${sel('se')}</td>
+        </tr>`;
+      };
+      tbody.innerHTML = rowHtml('천간', 'S') + rowHtml('지지', 'B');
+    }
+
+    function readPerson(prefix) {
+      const g = (col, kind) => document.getElementById(`${prefix}_${col}${kind}`).value;
+      return {
+        yS:g('y','S'),yB:g('y','B'), mS:g('m','S'),mB:g('m','B'),
+        dS:g('d','S'),dB:g('d','B'), hS:g('h','S'),hB:g('h','B'),
+        daeS:g('dae','S'),daeB:g('dae','B'), seS:g('se','S'),seB:g('se','B')
+      };
+    }
+
+    function writePerson(prefix, p) {
+      const s = (col, kind, val) => { document.getElementById(`${prefix}_${col}${kind}`).value = val; };
+      s('y','S',p.yS); s('y','B',p.yB); s('m','S',p.mS); s('m','B',p.mB);
+      s('d','S',p.dS); s('d','B',p.dB); s('h','S',p.hS); s('h','B',p.hB);
+      s('dae','S',p.daeS); s('dae','B',p.daeB); s('se','S',p.seS); s('se','B',p.seB);
+    }
+
+    function applyPreset(type) {
+      if (type === 'harmony') {
+        writePerson('my', {yS:'甲',yB:'寅',mS:'丙',mB:'午',dS:'甲',dB:'子',hS:'戊',hB:'辰',daeS:'丁',daeB:'未',seS:'丙',seB:'午'});
+        writePerson('pt', {yS:'壬',yB:'戌',mS:'己',mB:'酉',dS:'己',dB:'丑',hS:'甲',hB:'子',daeS:'戊',daeB:'申',seS:'丁',seB:'未'});
+        document.getElementById('myYongshin').value = '水';
+        document.getElementById('cheongtak').value = 'clear';
+        document.getElementById('myGongmang').value = 'none';
+        document.getElementById('partnerGongmang').value = 'none';
+      } else if (type === 'romanceOnly') {
+        writePerson('my', {yS:'乙',yB:'卯',mS:'戊',mB:'寅',dS:'丙',dB:'午',hS:'庚',hB:'寅',daeS:'己',daeB:'卯',seS:'戊',seB:'寅'});
+        writePerson('pt', {yS:'癸',yB:'亥',mS:'壬',mB:'戌',dS:'辛',dB:'子',hS:'丙',hB:'申',daeS:'辛',daeB:'酉',seS:'庚',seB:'申'});
+        document.getElementById('myYongshin').value = '木';
+        document.getElementById('cheongtak').value = 'mid';
+        document.getElementById('myGongmang').value = 'none';
+        document.getElementById('partnerGongmang').value = 'none';
+      } else {
+        writePerson('my', {yS:'丙',yB:'午',mS:'己',mB:'亥',dS:'甲',dB:'申',hS:'壬',hB:'子',daeS:'庚',daeB:'寅',seS:'辛',seB:'卯'});
+        writePerson('pt', {yS:'戊',yB:'辰',mS:'丁',mB:'巳',dS:'庚',dB:'卯',hS:'乙',hB:'酉',daeS:'壬',daeB:'辰',seS:'癸',seB:'巳'});
+        document.getElementById('myYongshin').value = '水';
+        document.getElementById('cheongtak').value = 'turbid';
+        document.getElementById('myGongmang').value = 'gmA';
+        document.getElementById('partnerGongmang').value = 'gmA';
+      }
+      evaluateCompatibility();
+    }
+
+    function evaluateCompatibility() {
+      const my = readPerson('my');
+      const pt = readPerson('pt');
+      const yongEl = document.getElementById('myYongshin').value;
+      const cheongtak = document.getElementById('cheongtak').value;
+      const myGm = document.getElementById('myGongmang').value;
+      const ptGm = document.getElementById('partnerGongmang').value;
+
+      document.getElementById('mySummaryLine').innerHTML =
+        `<span>원국: ${my.hS}${my.hB} · ${my.dS}${my.dB} · ${my.mS}${my.mB} · ${my.yS}${my.yB}</span><span>대운 ${my.daeS}${my.daeB} / 세운 ${my.seS}${my.seB}</span>`;
+      document.getElementById('ptSummaryLine').innerHTML =
+        `<span>원국: ${pt.hS}${pt.hB} · ${pt.dS}${pt.dB} · ${pt.mS}${pt.mB} · ${pt.yS}${pt.yB}</span><span>대운 ${pt.daeS}${pt.daeB} / 세운 ${pt.seS}${pt.seB}</span>`;
+
+      const posList = [];
+      const warnList = [];
+
+      let stemRaw = 15;
+      const stemGod = getTenGod(my.dS, pt.dS);
+      const stemPair = `${my.dS}-${pt.dS}`;
+      if (STEM_COMB.has(stemPair)) { stemRaw += 10; posList.push({ label: `일간 합(${stemPair}) 정서적 끌림`, pts: '+10', cls: 'pos' }); }
+      else if (STEM_CHUNG.has(stemPair)) { stemRaw -= 9; warnList.push({ label: `일간 충(${stemPair}) 가치관 충돌`, pts: '-9', cls: 'neg' }); }
+
+      if (my.dS === pt.dS && my.dB === pt.dB) {
+        stemRaw -= 10; warnList.push({ label: `동일 일주(${my.dS}${my.dB}) 성향 보완·긴장 약화`, pts: '-10', cls: 'neg' });
+      } else if (STEM_META[my.dS].el === STEM_META[pt.dS].el) {
+        stemRaw += 2; posList.push({ label: `비겁 동질감 (${stemGod})`, pts: '+2', cls: 'pos' });
+      } else if (stemGod === '정인' || stemGod === '편인') {
+        stemRaw += 4; posList.push({ label: `상대가 나를 생함 (${stemGod})`, pts: '+4', cls: 'pos' });
+      } else if (stemGod === '정재' || stemGod === '편재') {
+        stemRaw += 3; posList.push({ label: `재성 끌림 (${stemGod})`, pts: '+3', cls: 'pos' });
+      } else if (stemGod === '정관' || stemGod === '편관') {
+        stemRaw -= 2; warnList.push({ label: `관성 통제·잔소리 (${stemGod})`, pts: '-2', cls: 'neg' });
+      }
+      stemRaw = Math.max(0, Math.min(30, stemRaw));
+
+      let branchRaw = 35;
+      const bPair = `${my.dB}-${pt.dB}`;
+      let branchRelText = '보통 관계';
+      if (LIU_HE.has(bPair)) { branchRaw += 20; branchRelText = '육합'; posList.push({ label: `일지 육합(${bPair})`, pts: '+20', cls: 'pos' }); }
+      else if (SAN_HE_GROUPS.some(g => g.has(my.dB) && g.has(pt.dB))) { branchRaw += 15; branchRelText = '삼합'; posList.push({ label: `일지 삼합(${bPair})`, pts: '+15', cls: 'pos' }); }
+      else if (FANG_HE_GROUPS.some(g => g.has(my.dB) && g.has(pt.dB))) { branchRaw += 11; branchRelText = '방합'; posList.push({ label: `일지 방합(${bPair})`, pts: '+11', cls: 'pos' }); }
+
+      if (BRANCH_EL[pt.dB] === yongEl) { branchRaw += 8; posList.push({ label: `상대 일지가 내 용신(${yongEl})`, pts: '+8', cls: 'pos' }); }
+      if ((NOBLE_MAP[my.dS] || []).includes(pt.dB)) { branchRaw += 6; posList.push({ label: '상대 일지가 내 천을귀인', pts: '+6', cls: 'pos' }); }
+
+      if (CHUNG_B.has(bPair)) { branchRaw -= 18; branchRelText = '일지 충'; warnList.push({ label: `일지 충(${bPair})`, pts: '-18', cls: 'neg' }); }
+      if (WONJIN_B.has(bPair)) { branchRaw -= 15; branchRelText += '·원진'; warnList.push({ label: `일지 원진(${bPair})`, pts: '-15', cls: 'neg' }); }
+      if (GUIMUN_B.has(bPair)) { branchRaw -= 9; warnList.push({ label: `일지 귀문(${bPair})`, pts: '-9', cls: 'neg' }); }
+      if (HYUNG_B.has(bPair)) { branchRaw -= 8; warnList.push({ label: `일지 형(${bPair})`, pts: '-8', cls: 'neg' }); }
+      if (PA_B.has(bPair)) { branchRaw -= 6; warnList.push({ label: `일지 파(${bPair})`, pts: '-6', cls: 'neg' }); }
+      if (HAE_B.has(bPair)) { branchRaw -= 6; warnList.push({ label: `일지 해(${bPair})`, pts: '-6', cls: 'neg' }); }
+
+      if (myGm !== 'none' && ptGm !== 'none') {
+        if (myGm === ptGm) { branchRaw += 4; posList.push({ label: '동일 공망 공유 보완', pts: '+4', cls: 'pos' }); }
+        else { branchRaw -= 6; warnList.push({ label: '상이한 공망 주의', pts: '-6', cls: 'neg' }); }
+      }
+      branchRaw = Math.max(0, Math.min(70, branchRaw));
+
+      let envAdj = 0;
+      const mPair = `${my.mB}-${pt.mB}`;
+      if (CHUNG_B.has(mPair) || HYUNG_B.has(mPair)) { envAdj -= 5; warnList.push({ label: `월지 충돌(${mPair})`, pts: '-5', cls: 'neg' }); }
+      else { envAdj += 3; posList.push({ label: `월지 배경 무난(${mPair})`, pts: '+3', cls: 'pos' }); }
+
+      if (cheongtak === 'clear') { envAdj += 5; posList.push({ label: '자평진전 청(淸) 보정', pts: '+5', cls: 'pos' }); }
+      else if (cheongtak === 'turbid') { envAdj -= 6; warnList.push({ label: '자평진전 탁(濁) 보정', pts: '-6', cls: 'neg' }); }
+
+      const sePair = `${my.seB}-${pt.seB}`;
+      if (LIU_HE.has(sePair)) { envAdj += 3; posList.push({ label: `세운 지지 육합(${sePair})`, pts: '+3', cls: 'pos' }); }
+      else if (CHUNG_B.has(sePair)) { envAdj -= 4; warnList.push({ label: `세운 지지 충(${sePair})`, pts: '-4', cls: 'neg' }); }
+
+      let seatPenalty = 0;
+      const myMW = `${my.dB}-${my.mB}`, myHW = `${my.dB}-${my.hB}`;
+      if (CHUNG_B.has(myMW) || HYUNG_B.has(myMW)) { seatPenalty += 12; warnList.push({ label: `내 일지-월지 충돌(${myMW})`, pts: '-12', cls: 'neg' }); }
+      if (CHUNG_B.has(myHW) || HYUNG_B.has(myHW)) { seatPenalty += 7; warnList.push({ label: `내 일지-시지 충돌(${myHW})`, pts: '-7', cls: 'neg' }); }
+      const actorUns = getUnseong(my.dS, pt.dB);
+      if (['묘','절','병','목욕','사'].includes(actorUns)) { seatPenalty += 5; warnList.push({ label: `배우자성 12운성(${actorUns})`, pts: '-5', cls: 'neg' }); }
+      if (myGm !== 'none') seatPenalty += 4;
+
+      const seatHealth = Math.max(20, 100 - seatPenalty * 2);
+      const total = Math.max(5, Math.min(99, Math.round(stemRaw + branchRaw + envAdj - seatPenalty * 0.4)));
+
+      const badge = document.getElementById('gradeBadge');
+      const bar = document.getElementById('totalBar');
+      document.getElementById('totalScoreText').textContent = `${total}점 / 100`;
+      bar.style.width = `${total}%`;
+
+      if (total >= 75) {
+        badge.className = 'badge b-good'; badge.textContent = '조화 우수'; bar.style.background = '#15803d';
+        document.getElementById('scoreSummary').textContent = '현실 기반과 정서 교감의 균형이 좋아 장기 동행에 유리합니다.';
+        document.getElementById('adviceHeadline').textContent = '손잡고 가기 좋은 궁합 (주체성 유지가 핵심)';
+      } else if (total >= 55) {
+        badge.className = 'badge b-warn'; badge.textContent = '조건부 양호'; bar.style.background = '#d97706';
+        document.getElementById('scoreSummary').textContent = '한쪽 축은 맞고 다른 축은 조율이 필요한 구간입니다.';
+        document.getElementById('adviceHeadline').textContent = '역할 분담·대화 규칙으로 보완 가능';
+      } else {
+        badge.className = 'badge b-bad'; badge.textContent = '신중·거리조절 필요'; bar.style.background = '#b91c1c';
+        document.getElementById('scoreSummary').textContent = '충돌·원진·배우자궁 변수로 감정 소모가 커질 수 있습니다.';
+        document.getElementById('adviceHeadline').textContent = '주말부부·독립적 생활권 등 완충 장치 검토';
+      }
+      document.getElementById('adviceDetail').textContent =
+        `십성(${stemGod}) · 12운성(${actorUns}) · 현재 세운(${my.seS}${my.seB} ↔ ${pt.seS}${pt.seB})을 함께 고려하세요.`;
+
+      document.getElementById('kpiStem').textContent = `${stemRaw} / 30`;
+      document.getElementById('kpiBranch').textContent = `${branchRaw} / 70`;
+      document.getElementById('kpiEnv').textContent = `${envAdj >= 0 ? '+' : ''}${envAdj}점`;
+      document.getElementById('kpiSeat').textContent = `${seatHealth}점`;
+
+      document.getElementById('stepStemText').textContent = `내 일간(${my.dS})과 상대 일간(${pt.dS})은 ${stemPair}, 십성 ${stemGod}입니다.`;
+      document.getElementById('stepBranchText').textContent = `내 일지(${my.dB})와 상대 일지(${pt.dB})는 ${branchRelText}입니다.`;
+      document.getElementById('stepSeatText').textContent =
+        `월지(${my.mB}↔${pt.mB}), 대운(${my.daeS}${my.daeB}↔${pt.daeS}${pt.daeB}), 세운(${my.seS}${my.seB}↔${pt.seS}${pt.seB}) 기준 배우자궁 건전도 ${seatHealth}점입니다.`;
+
+      const renderList = (id, arr) => {
+        document.getElementById(id).innerHTML = arr.length
+          ? arr.map(i => `<li class="factor-item"><span>${i.label}</span><span class="pts ${i.cls}">${i.pts}</span></li>`).join('')
+          : `<li class="factor-item"><span>특이 항목 없음</span><span class="pts neu">0</span></li>`;
+      };
+      renderList('listPositive', posList);
+      renderList('listWarning', warnList);
+
+      const rows = [
+        ['일간(정서 30%)', `${my.dS} (${STEM_META[my.dS].el})`, `${pt.dS} (${STEM_META[pt.dS].el})`, stemGod, '가치관·대화 성향'],
+        ['일지(현실 70%)', `${my.dB} (${BRANCH_EL[my.dB]})`, `${pt.dB} (${BRANCH_EL[pt.dB]})`, branchRelText, '생활·금전·속궁합'],
+        ['월지(환경)', `${my.mS}${my.mB}`, `${pt.mS}${pt.mB}`, mPair, '가정·성장 배경'],
+        ['대운(10년)', `${my.daeS}${my.daeB}`, `${pt.daeS}${pt.daeB}`, getTenGod(my.dS, pt.daeS), '중기 동행 흐름'],
+        ['세운(1년)', `${my.seS}${my.seB}`, `${pt.seS}${pt.seB}`, sePair, '당해 변수·합충']
+      ];
+      document.getElementById('compareBody').innerHTML = rows.map(r =>
+        `<tr>${r.map((c, idx) => `<td class="${idx===4?'left':''}">${c}</td>`).join('')}</tr>`
+      ).join('');
+    }
+
+    buildPersonTable('my', 'myTableBody');
+    buildPersonTable('pt', 'partnerTableBody');
+    applyPreset('harmony');
+  </script>
+</body>
+</html>

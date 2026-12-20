@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부동산 매매운 가능성(문서운) 시뮬레이션</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 14px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 800; }
+    header p { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 앞선 시뮬레이터와 동일한 테두리 없는 단일 표 입력 레이아웃 */
+    .table-wrap { width: 100%; overflow-x: auto; margin-bottom: 12px; }
+    table.input-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 7px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 8px;
+    }
+    table.input-table td.row-label {
+      width: 74px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    table.input-table .gap-col {
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 0;
+      user-select: none;
+    }
+    table.input-table select,
+    .meta-box select {
+      width: 100%;
+      min-width: 82px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 0 6px;
+      text-align: center;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .meta-box {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .meta-box label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: center; }
+    .pct-big { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.03em; }
+    .bar-wrap { height: 18px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .split-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .sub-card { background: #faf9f7; border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+    .sub-card h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 6px; }
+    .sub-card p { font-size: 0.84rem; color: #334155; }
+
+    .factor-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .factor-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .pts { font-weight: 800; white-space: nowrap; }
+    .pts.pos { color: var(--good); }
+    .pts.neg { color: var(--bad); }
+    .pts.neu { color: var(--muted); }
+
+    @media (max-width: 980px) {
+      .meta-grid, .hero-grid, .split-3, .split-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>부동산 매매운 가능성(문서운) 시뮬레이션</h1>
+        <p>계약자(명의자) 기준 · 인성 대운·세운·월운 · 합/충/형 및 궁별 변화 · 진술축미 개고/입고 시각화</p>
+      </div>
+      <div class="toolbar">
+        <button onclick="applyPreset('buyGood')">문서·매수 유리 예시</button>
+        <button onclick="applyPreset('sellCash')">재성·매도 실리 예시</button>
+        <button onclick="applyPreset('ipgoRisk')">입고·형충 주의 예시</button>
+        <button class="primary" onclick="evaluateSaleLuck()">매매운 계산</button>
+      </div>
+    </header>
+
+    <!-- 1. 원국 · 대운 · 세운 입력 -->
+    <section class="card">
+      <h2>
+        <span>1. 계약자 사주원국 · 대운 · 세운 입력</span>
+        <span class="badge b-warn">명의자 본인 사주 기준</span>
+      </h2>
+      <div class="table-wrap">
+        <table class="input-table" aria-label="계약자 사주 입력표">
+          <thead>
+            <tr>
+              <th>구분</th><th>시주</th><th>일주</th><th>월주</th><th>년주</th>
+              <th class="gap-col">     </th><th>대운</th><th class="gap-col">  </th><th>세운</th>
+            </tr>
+          </thead>
+          <tbody id="pillarsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <label for="ownerMatch">계약자(명의자) 여부</label>
+          <select id="ownerMatch" onchange="evaluateSaleLuck()">
+            <option value="self">본인 명의 (직접 매매운)</option>
+            <option value="spouse">배우자·가족 명의 (이사/유추 참고)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="strengthType">일간 강약·특성</label>
+          <select id="strengthType" onchange="evaluateSaleLuck()">
+            <option value="weak">신약 (인성 용·희신 유리)</option>
+            <option value="balanced" selected>중화·무난</option>
+            <option value="strong">신강 (고집·장기화 주의)</option>
+            <option value="inseongMany">인성다자 (욕심·결단 필요)</option>
+            <option value="bigeopMany">비겁다자 (지연·방해 주의)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="monthGod">월운(月運) 십성 선택</label>
+          <select id="monthGod" onchange="evaluateSaleLuck()">
+            <option value="인성">인성 월운 (매수·문서 유리)</option>
+            <option value="식신">식신 월운 (상승·확장)</option>
+            <option value="재성">재성 월운 (매도·현금화)</option>
+            <option value="관성">관성 월운 (관인 시 상승)</option>
+            <option value="상관">상관 월운 (계약·세무 실수 주의)</option>
+            <option value="비겁">비겁 월운 (갈등·지연 주의)</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="goState">진술축미 개고·입고 상태</label>
+          <select id="goState" onchange="evaluateSaleLuck()">
+            <option value="none">해당 없음 (비토충·일반)</option>
+            <option value="gaego">개고(開庫) · 길 (문서 순조)</option>
+            <option value="ipgo">입고(入庫) · 흉 (꼬임·무산 주의)</option>
+            <option value="ipgoKey">입고(인성·재성·식신) · 중대 주의</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 매매운 가능성(%) 시각화 -->
+    <section class="card">
+      <h2>
+        <span>2. 부동산 매매운 가능성(문서운) 판정</span>
+        <span id="luckBadge" class="badge b-warn">판정 대기</span>
+      </h2>
+      <div class="hero-grid">
+        <div>
+          <div class="pct-big" id="pctText">0%</div>
+          <div class="bar-wrap"><div id="pctBar" class="bar-fill" style="width:0%;"></div></div>
+          <p id="pctSummary" style="font-size:0.88rem; color:var(--muted);"></p>
+        </div>
+        <div class="meta-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--muted);">거래 방향 &amp; 실행 메모</div>
+          <div id="tradeMode" style="font-size:0.98rem; font-weight:800; margin-top:4px;">-</div>
+          <div id="tradeMemo" style="font-size:0.83rem; color:#334155; margin-top:6px;">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3단계 운·궁성 분석 -->
+    <section class="card">
+      <h2><span>3. 대운·세운·월운 &amp; 궁별(年·月·日·時) 변화</span></h2>
+      <div class="split-3">
+        <div class="sub-card">
+          <h3>대운·세운 십성 조합</h3>
+          <p id="godAnalysis">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>합·충·형 작용 (지지 비중 우위)</h3>
+          <p id="relAnalysis">-</p>
+        </div>
+        <div class="sub-card">
+          <h3>사주 4주 궁별 매매 맥락</h3>
+          <p id="gungAnalysis">-</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 가감점 내역 & 시장 조언 -->
+    <section class="card">
+      <h2><span>4. 세부 점수 내역 및 시장 현실 체크</span></h2>
+      <div class="split-2">
+        <div>
+          <div style="font-size:0.86rem; font-weight:800; margin-bottom:6px;">가·감점 항목</div>
+          <ul class="factor-list" id="factorList"></ul>
+        </div>
+        <div class="sub-card">
+          <h3>시장·호가 대응 체크리스트</h3>
+          <p id="marketTip">
+            문서운이 열려도 공급·호가 괴리가 크면 거래가 길어집니다. 매도 시에는 복수 중개 창구 활용과 유연한 가격·결단 기준을 함께 점검하세요.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+    const STEM_META = {
+      '甲':{el:'木',yy:'+'},'乙':{el:'木',yy:'-'},'丙':{el:'火',yy:'+'},'丁':{el:'火',yy:'-'},
+      '戊':{el:'土',yy:'+'},'己':{el:'土',yy:'-'},'庚':{el:'金',yy:'+'},'辛':{el:'金',yy:'-'},
+      '壬':{el:'水',yy:'+'},'癸':{el:'水',yy:'-'}
+    };
+    const GEN = {'木':'火','火':'土','土':'金','金':'水','水':'木'};
+    const CTL = {'木':'土','土':'水','水':'火','火':'金','金':'木'};
+    const CHUNG = new Set(['子-午','午-子','丑-未','未-丑','寅-申','申-寅','卯-酉','酉-卯','辰-戌','戌-辰','巳-亥','亥-巳']);
+    const HYUNG = new Set(['寅-巳','巳-寅','巳-申','申-巳','寅-申','申-寅','丑-戌','戌-丑','戌-未','未-戌','丑-未','未-丑','子-卯','卯-子']);
+    const HAP = new Set(['子-丑','丑-子','寅-亥','亥-寅','卯-戌','戌-卯','辰-酉','酉-辰','巳-申','申-巳','午-未','未-午']);
+
+    function getTenGod(dayStem, targetStem) {
+      const d = STEM_META[dayStem], t = STEM_META[targetStem];
+      const same = d.yy === t.yy;
+      if (d.el === t.el) return same ? '비견' : '겁재';
+      if (GEN[d.el] === t.el) return same ? '식신' : '상관';
+      if (GEN[t.el] === d.el) return same ? '편인' : '정인';
+      if (CTL[d.el] === t.el) return same ? '편재' : '정재';
+      if (CTL[t.el] === d.el) return same ? '편관' : '정관';
+      return '-';
+    }
+
+    function buildTable() {
+      const tbody = document.getElementById('pillarsBody');
+      const makeRow = (label, kind) => {
+        const list = kind === 'S' ? STEMS : BRANCHES;
+        const sel = (k) => `<select id="${k}${kind}" onchange="evaluateSaleLuck()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `<tr>
+          <td class="row-label">${label}</td>
+          <td>${sel('h')}</td><td>${sel('d')}</td><td>${sel('m')}</td><td>${sel('y')}</td>
+          <td class="gap-col">     </td><td>${sel('dae')}</td><td class="gap-col">  </td><td>${sel('se')}</td>
+        </tr>`;
+      };
+      tbody.innerHTML = makeRow('천간', 'S') + makeRow('지지', 'B');
+    }
+
+    function setForm(vals) {
+      ['y','m','d','h','dae','se'].forEach(k => {
+        document.getElementById(k+'S').value = vals[k][0];
+        document.getElementById(k+'B').value = vals[k][1];
+      });
+      document.getElementById('ownerMatch').value = vals.owner;
+      document.getElementById('strengthType').value = vals.strength;
+      document.getElementById('monthGod').value = vals.monthGod;
+      document.getElementById('goState').value = vals.goState;
+      evaluateSaleLuck();
+    }
+
+    function applyPreset(mode) {
+      if (mode === 'buyGood') {
+        setForm({y:'甲子',m:'丙寅',d:'戊辰',h:'壬戌',dae:'丁卯',se:'戊辰',owner:'self',strength:'weak',monthGod:'인성',goState:'gaego'});
+      } else if (mode === 'sellCash') {
+        setForm({y:'庚申',m:'戊戌',d:'甲午',h:'丙寅',dae:'乙酉',se:'辛巳',owner:'self',strength:'balanced',monthGod:'재성',goState:'none'});
+      } else {
+        setForm({y:'丙午',m:'甲午',d:'丙辰',h:'庚寅',dae:'甲寅',se:'壬戌',owner:'self',strength:'inseongMany',monthGod:'상관',goState:'ipgoKey'});
+      }
+    }
+
+    function evaluateSaleLuck() {
+      const g = (k) => [document.getElementById(k+'S').value, document.getElementById(k+'B').value];
+      const [yS,yB]=g('y'), [mS,mB]=g('m'), [dS,dB]=g('d'), [hS,hB]=g('h'), [daeS,daeB]=g('dae'), [seS,seB]=g('se');
+      const owner = document.getElementById('ownerMatch').value;
+      const strength = document.getElementById('strengthType').value;
+      const monthGod = document.getElementById('monthGod').value;
+      const goState = document.getElementById('goState').value;
+
+      let score = 48;
+      const items = [];
+
+      const daeGod = getTenGod(dS, daeS);
+      const seGod = getTenGod(dS, seS);
+
+      if (daeGod.includes('인')) { score += 14; items.push({ label: `인성 대운(${daeGod}) 문서 기류`, pts: '+14', cls: 'pos' }); }
+      if (seGod.includes('인')) { score += 12; items.push({ label: `인성 세운(${seGod}) 계약·문서`, pts: '+12', cls: 'pos' }); }
+      else if (seGod.includes('식')) { score += 8; items.push({ label: `식상 세운(${seGod}) 환경 업그레이드`, pts: '+8', cls: 'pos' }); }
+      else if (seGod.includes('재')) { score += 6; items.push({ label: `재성 세운(${seGod}) 매도·현금화`, pts: '+6', cls: 'pos' }); }
+      else if (seGod.includes('관')) { score += 3; items.push({ label: `관성 세운(${seGod}) 관인 연계 필요`, pts: '+3', cls: 'neu' }); }
+      else { score -= 8; items.push({ label: `비겁 세운(${seGod}) 경쟁·지연`, pts: '-8', cls: 'neg' }); }
+
+      const monthMap = { '인성': 10, '식신': 7, '재성': 6, '관성': 5, '상관': -5, '비겁': -8 };
+      score += monthMap[monthGod] || 0;
+      items.push({ label: `월운(${monthGod}) 반영`, pts: (monthMap[monthGod] >= 0 ? '+' : '') + monthMap[monthGod], cls: monthMap[monthGod] >= 0 ? 'pos' : 'neg' });
+
+      const relNotes = [];
+      [['일지-세운', dB, seB], ['월지-세운', mB, seB], ['년지-세운', yB, seB], ['시지-세운', hB, seB]].forEach(([tag, a, b]) => {
+        const pair = `${a}-${b}`;
+        if (HAP.has(pair)) { score += 7; relNotes.push(`${tag} 합(+7)`); items.push({ label: `${tag} 합(${pair})`, pts: '+7', cls: 'pos' }); }
+        if (CHUNG.has(pair)) { score += 4; relNotes.push(`${tag} 충(+4 변동)`); items.push({ label: `${tag} 충(${pair})`, pts: '+4', cls: 'pos' }); }
+        if (HYUNG.has(pair)) { score -= 11; relNotes.push(`${tag} 형(-11)`); items.push({ label: `${tag} 형(${pair})`, pts: '-11', cls: 'neg' }); }
+      });
+
+      const goMap = { 'none': 0, 'gaego': 12, 'ipgo': -12, 'ipgoKey': -20 };
+      if (goMap[goState] !== 0) {
+        score += goMap[goState];
+        items.push({ label: `진술축미 판정(${goState})`, pts: (goMap[goState] > 0 ? '+' : '') + goMap[goState], cls: goMap[goState] > 0 ? 'pos' : 'neg' });
+      }
+
+      const strMap = { 'weak': 8, 'balanced': 0, 'strong': -4, 'inseongMany': -7, 'bigeopMany': -10 };
+      if (strMap[strength] !== 0) {
+        score += strMap[strength];
+        items.push({ label: `강약·다자 특성(${strength})`, pts: (strMap[strength] > 0 ? '+' : '') + strMap[strength], cls: strMap[strength] > 0 ? 'pos' : 'neg' });
+      }
+
+      if (owner !== 'self') {
+        score -= 10;
+        items.push({ label: '비명의자 기준(참고용 감점)', pts: '-10', cls: 'neg' });
+      }
+
+      score = Math.max(5, Math.min(97, score));
+
+      const badge = document.getElementById('luckBadge');
+      const bar = document.getElementById('pctBar');
+      document.getElementById('pctText').textContent = `${score}%`;
+      bar.style.width = `${score}%`;
+
+      if (score >= 68) {
+        badge.className = 'badge b-good'; badge.textContent = '매매운 높음'; bar.style.background = '#15803d';
+        document.getElementById('pctSummary').textContent = '문서·변동 기류가 뚜렷해 실제 계약 연결 가능성이 높은 구간입니다.';
+        document.getElementById('tradeMode').textContent = monthGod === '재성' ? '매도·현금화 우위' : '매수·문서 추진 우위';
+      } else if (score >= 45) {
+        badge.className = 'badge b-warn'; badge.textContent = '조건부 보통'; bar.style.background = '#d97706';
+        document.getElementById('pctSummary').textContent = '조건과 타이밍 조율이 맞을 때 성과가 나는 구간입니다.';
+        document.getElementById('tradeMode').textContent = '선별적 거래·조건 협상 권장';
+      } else {
+        badge.className = 'badge b-bad'; badge.textContent = '관망·방어 권장'; bar.style.background = '#b91c1c';
+        document.getElementById('pctSummary').textContent = '지연·입고·형충 변수로 계약 무산이나 실수 위험이 큽니다.';
+        document.getElementById('tradeMode').textContent = '무리한 계약 보류·명의/자금 점검';
+      }
+      document.getElementById('tradeMemo').textContent =
+        owner === 'self' ? '실제 계약자 본인 기준으로 산출되었습니다.' : '주의: 명의자 사주가 아니므로 이동수 참고용입니다.';
+
+      document.getElementById('godAnalysis').textContent = `대운 ${daeS}${daeB}(${daeGod}) · 세운 ${seS}${seB}(${seGod}) · 월운 ${monthGod}`;
+      document.getElementById('relAnalysis').textContent = relNotes.length ? relNotes.join(' · ') : '두드러진 합·충·형 없음';
+      document.getElementById('gungAnalysis').textContent =
+        `년지(${yB}) 유산/환경 · 월지(${mB}) 직장/변화 · 일지(${dB}) 가족/거주 · 시지(${hB}) 노후/자녀 맥락 점검`;
+
+      document.getElementById('factorList').innerHTML = items.map(i =>
+        `<li class="factor-item"><span>${i.label}</span><span class="pts ${i.cls}">${i.pts}</span></li>`
+      ).join('');
+    }
+
+    buildTable();
+    applyPreset('buyGood');
+  </script>
+</body>
+</html>

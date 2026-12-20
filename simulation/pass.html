@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>합격운·공부운 판정 시뮬레이션 (원국·대운·세운)</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --navy: #1e293b;
+      --accent: #1d4ed8;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 22px 16px 60px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 바람둥이 사주와 동일한 단일 표 입력 레이아웃 */
+    .table-wrap { width: 100%; overflow-x: auto; margin-bottom: 12px; }
+    table.input-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 8px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th {
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 10px;
+    }
+    table.input-table thead th.luck-col { color: #334155; }
+    table.input-table td.row-label {
+      width: 78px;
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    table.input-table .gap-col {
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 0;
+      user-select: none;
+    }
+    table.input-table select,
+    .meta-box select {
+      width: 100%;
+      min-width: 92px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .meta-box { background: #faf9f7; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .meta-box label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; }
+
+    .verdict-top {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .meter-wrap { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+    .meter-bar { flex: 1; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+
+    .steps-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step-card { border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: #faf9f7; }
+    .step-card h3 { font-size: 0.92rem; font-weight: 800; margin-bottom: 6px; }
+    .step-card p { font-size: 0.84rem; color: #334155; }
+
+    .factors-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .factor-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .factor-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .pts { font-weight: 800; white-space: nowrap; }
+    .pts.pos { color: var(--good); }
+    .pts.neg { color: var(--bad); }
+    .pts.neu { color: var(--muted); }
+
+    table.detail-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
+    table.detail-table th,
+    table.detail-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: center; }
+    table.detail-table th { background: #f1f5f9; font-weight: 800; }
+    table.detail-table td.left { text-align: left; }
+
+    @media (max-width: 980px) {
+      .meta-grid, .verdict-top, .steps-3, .factors-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>합격운·공부운 판정 시뮬레이션</h1>
+        <p>사주원국(시·일·월·년) + 대운 + 세운 입력 → 십성·12운성·공망·형충파해·寅巳申 예외·3단계 판정</p>
+      </div>
+      <div class="preset-bar">
+        <button onclick="applyPreset('sampleA')">예시 불러오기 #1</button>
+        <button onclick="applyPreset('sampleB')">예시 불러오기 #2</button>
+        <button onclick="resetForm()">초기화</button>
+        <button class="primary" onclick="evaluateExam()">판정 실행</button>
+      </div>
+    </header>
+
+    <!-- 1. 입력 영역 (바람둥이 사주와 동일한 단일 표 레이아웃) -->
+    <section class="card">
+      <h2><span>1. 사주원국 · 대운 · 세운 입력</span><span class="badge b-warn">시험·면접 당일 기준</span></h2>
+      <div class="table-wrap">
+        <table class="input-table" aria-label="사주원국 대운 세운 입력표">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>시주</th>
+              <th>일주</th>
+              <th>월주</th>
+              <th>년주</th>
+              <th class="gap-col">     </th>
+              <th class="luck-col">대운</th>
+              <th class="gap-col">  </th>
+              <th class="luck-col">세운</th>
+            </tr>
+          </thead>
+          <tbody id="pillarsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <label for="examType"><span>응시 시험 성격</span></label>
+          <select id="examType" onchange="evaluateExam()">
+            <option value="normal">일반 시험 (수능·공무원·자격·취업)</option>
+            <option value="high">고난도·국가고시·칼 기운 적합 시험</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="gongmangSelect"><span>공망 해당 여부 (대운·세운·연지 기준)</span></label>
+          <select id="gongmangSelect" onchange="evaluateExam()">
+            <option value="none">해당 없음</option>
+            <option value="se">세운 지지 공망</option>
+            <option value="dae">대운 지지 공망</option>
+            <option value="both">대운·세운 모두 공망</option>
+          </select>
+        </div>
+        <div class="meta-box">
+          <label for="baseScore"><span>공부 베이스(직접 입력)</span><span id="baseLabel">70점</span></label>
+          <input id="baseScore" type="range" min="0" max="100" value="70" oninput="document.getElementById('baseLabel').textContent=this.value+'점'; evaluateExam();" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 판정 결과 -->
+    <section class="card">
+      <h2>
+        <span>2. 종합 합격 가능성 판정</span>
+        <span id="verdictBadge" class="badge b-warn">판정 대기</span>
+      </h2>
+      <div class="verdict-top">
+        <div>
+          <div style="font-size:1.15rem; font-weight:800;" id="verdictHeadline">-</div>
+          <div class="meter-wrap">
+            <strong id="luckScoreText" style="min-width:130px;">시험운 지수: 0/100</strong>
+            <div class="meter-bar"><div id="luckBar" class="meter-fill" style="width:0%;"></div></div>
+          </div>
+          <p id="verdictSub" style="font-size:0.88rem; color:var(--muted);"></p>
+        </div>
+        <div class="meta-box">
+          <div style="font-size:0.8rem; font-weight:800; color:var(--muted); margin-bottom:4px;">실력×운 결합 판정</div>
+          <div id="combinedText" style="font-size:0.95rem; font-weight:800;">-</div>
+          <div id="actionAdvice" style="font-size:0.83rem; color:#334155; margin-top:6px;">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3단계 분석 -->
+    <section class="card">
+      <h2><span>3. 3단계 사주 분석 (원국 → 대운 → 세운)</span></h2>
+      <div class="steps-3">
+        <div class="step-card">
+          <h3>① 원국 (나의 그릇)</h3>
+          <p id="step1Text">-</p>
+        </div>
+        <div class="step-card">
+          <h3>② 대운 (10년 판)</h3>
+          <p id="step2Text">-</p>
+        </div>
+        <div class="step-card">
+          <h3>③ 세운 (1년 울타리)</h3>
+          <p id="step3Text">-</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 세부 항목별 판정 근거 -->
+    <section class="card">
+      <h2><span>4. 명리 조건별 판정 내역</span></h2>
+      <div class="factors-grid">
+        <div>
+          <div style="font-size:0.86rem; font-weight:800; margin-bottom:6px; color:var(--navy);">십성·12운성·공망 판정</div>
+          <ul class="factor-list" id="listCore"></ul>
+        </div>
+        <div>
+          <div style="font-size:0.86rem; font-weight:800; margin-bottom:6px; color:var(--navy);">형·충·파·극 및 寅巳申 예외 판정</div>
+          <ul class="factor-list" id="listRelation"></ul>
+        </div>
+      </div>
+
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>천간</th>
+            <th>대운 십성</th>
+            <th>세운 십성</th>
+            <th>지지</th>
+            <th>대운 12운성</th>
+            <th>세운 12운성</th>
+            <th class="left">메모</th>
+          </tr>
+        </thead>
+        <tbody id="detailTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+
+    const STEM_META = {
+      '甲': { el: '木', yy: '+' }, '乙': { el: '木', yy: '-' },
+      '丙': { el: '火', yy: '+' }, '丁': { el: '火', yy: '-' },
+      '戊': { el: '土', yy: '+' }, '己': { el: '土', yy: '-' },
+      '庚': { el: '金', yy: '+' }, '辛': { el: '金', yy: '-' },
+      '壬': { el: '水', yy: '+' }, '癸': { el: '水', yy: '-' }
+    };
+
+    const GENERATES = { '木':'火', '火':'土', '土':'金', '金':'水', '水':'木' };
+    const GENERATED_BY = { '火':'木', '土':'火', '金':'土', '水':'金', '木':'水' };
+    const CONTROLS = { '木':'土', '土':'水', '水':'火', '火':'金', '金':'木' };
+    const CONTROLLED_BY = { '土':'木', '水':'土', '火':'水', '金':'火', '木':'金' };
+
+    const UNSEONG_TABLE = {
+      '甲': ['건록','제왕','쇠','병','사','묘','절','태','양','장생','목욕','관대'],
+      '乙': ['제왕','건록','관대','목욕','장생','양','태','절','묘','사','병','쇠'],
+      '丙': ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'],
+      '丁': ['묘','절','태','양','장생','목욕','관대','건록','제왕','쇠','병','사'],
+      '戊': ['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'],
+      '己': ['묘','절','태','양','장생','목욕','관대','건록','제왕','쇠','병','사'],
+      '庚': ['절','태','양','장생','목욕','관대','건록','제왕','쇠','병','사','묘'],
+      '辛': ['사','병','쇠','제왕','건록','관대','목욕','장생','양','태','절','묘'],
+      '壬': ['병','사','묘','절','태','양','장생','목욕','관대','건록','제왕','쇠'],
+      '癸': ['태','절','묘','사','병','쇠','제왕','건록','관대','목욕','장생','양']
+    };
+
+    const BRANCH_MAIN_STEM = {
+      '寅':'甲','卯':'乙','辰':'戊','巳':'丙','午':'丁','未':'己',
+      '申':'庚','酉':'辛','戌':'戊','亥':'壬','子':'癸','丑':'己'
+    };
+
+    function getTenGod(dayStem, targetStem) {
+      const d = STEM_META[dayStem], t = STEM_META[targetStem];
+      const sameYY = d.yy === t.yy;
+      if (d.el === t.el) return sameYY ? '비견' : '겁재';
+      if (GENERATES[d.el] === t.el) return sameYY ? '식신' : '상관';
+      if (GENERATED_BY[d.el] === t.el) return sameYY ? '편인' : '정인';
+      if (CONTROLS[d.el] === t.el) return sameYY ? '편재' : '정재';
+      if (CONTROLLED_BY[d.el] === t.el) return sameYY ? '편관' : '정관';
+      return '-';
+    }
+
+    function getUnseong(dayStem, branch) {
+      return UNSEONG_TABLE[dayStem][BRANCHES.indexOf(branch)];
+    }
+
+    function pairKey(a, b) { return [a, b].sort().join('-'); }
+    const CHUNG_PAIRS = new Set([pairKey('子','午'),pairKey('丑','未'),pairKey('寅','申'),pairKey('卯','酉'),pairKey('辰','戌'),pairKey('巳','亥')]);
+    const PA_PAIRS = new Set([pairKey('子','酉'),pairKey('丑','辰'),pairKey('寅','亥'),pairKey('卯','午'),pairKey('巳','申'),pairKey('未','戌')]);
+    const HAE_PAIRS = new Set([pairKey('子','未'),pairKey('丑','午'),pairKey('寅','巳'),pairKey('卯','辰'),pairKey('申','亥'),pairKey('酉','戌')]);
+    const HYUNG_PAIRS = new Set([pairKey('寅','巳'),pairKey('巳','申'),pairKey('寅','申'),pairKey('丑','戌'),pairKey('戌','未'),pairKey('丑','未'),pairKey('子','卯')]);
+    const ISS_SET = new Set(['寅','巳','申']);
+
+    function analyzePairRelation(a, b) {
+      const k = pairKey(a, b);
+      const hits = [];
+      if (CHUNG_PAIRS.has(k)) hits.push({ type: '충', label: `${a}${b}충` });
+      if (HYUNG_PAIRS.has(k)) hits.push({ type: '형', label: `${a}${b}형` });
+      if (a === b && ['辰','午','酉','亥'].includes(a)) hits.push({ type: '자형', label: `${a}${b}자형` });
+      if (PA_PAIRS.has(k)) hits.push({ type: '파', label: `${a}${b}파` });
+      if (HAE_PAIRS.has(k)) hits.push({ type: '해', label: `${a}${b}해` });
+      return hits;
+    }
+
+    function buildTableInputs() {
+      const tbody = document.getElementById('pillarsTableBody');
+      const makeRow = (rowLabel, type) => {
+        const list = type === 'S' ? STEMS : BRANCHES;
+        const selectHtml = (key) =>
+          `<select id="${key}${type}" onchange="evaluateExam()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `
+          <tr>
+            <td class="row-label">${rowLabel}</td>
+            <td>${selectHtml('h')}</td>
+            <td>${selectHtml('d')}</td>
+            <td>${selectHtml('m')}</td>
+            <td>${selectHtml('y')}</td>
+            <td class="gap-col">     </td>
+            <td>${selectHtml('dae')}</td>
+            <td class="gap-col">  </td>
+            <td>${selectHtml('se')}</td>
+          </tr>
+        `;
+      };
+      tbody.innerHTML = makeRow('천간', 'S') + makeRow('지지', 'B');
+    }
+
+    function applyPreset(key) {
+      if (key === 'sampleA') setVals('壬','午','癸','未','甲','寅','甲','辰','己','未','甲','辰','normal','dae',75);
+      else if (key === 'sampleB') setVals('壬','寅','癸','卯','丙','午','丁','酉','戊','申','癸','卯','normal','none',72);
+      evaluateExam();
+    }
+
+    function setVals(yS,yB,mS,mB,dS,dB,hS,hB,daeS,daeB,seS,seB,examType,gm,base) {
+      ySEl.value=yS; yBEl.value=yB; mSEl.value=mS; mBEl.value=mB;
+      dSEl.value=dS; dBEl.value=dB; hSEl.value=hS; hBEl.value=hB;
+      daeSEl.value=daeS; daeBEl.value=daeB; seSEl.value=seS; seBEl.value=seB;
+      document.getElementById('examType').value = examType;
+      document.getElementById('gongmangSelect').value = gm;
+      document.getElementById('baseScore').value = base;
+      document.getElementById('baseLabel').textContent = base + '점';
+    }
+
+    function resetForm() {
+      setVals('甲','寅','丙','午','庚','申','壬','子','戊','戌','辛','丑','normal','none',70);
+      evaluateExam();
+    }
+
+    let ySEl, yBEl, mSEl, mBEl, dSEl, dBEl, hSEl, hBEl, daeSEl, daeBEl, seSEl, seBEl;
+
+    function evaluateExam() {
+      const yS = ySEl.value, yB = yBEl.value;
+      const mS = mSEl.value, mB = mBEl.value;
+      const dS = dSEl.value, dB = dBEl.value;
+      const hS = hSEl.value, hB = hBEl.value;
+      const daeS = daeSEl.value, daeB = daeBEl.value;
+      const seS = seSEl.value, seB = seBEl.value;
+      const examType = document.getElementById('examType').value;
+      const gm = document.getElementById('gongmangSelect').value;
+      const base = Number(document.getElementById('baseScore').value);
+
+      let score = 50;
+      const coreItems = [];
+      const relItems = [];
+
+      const daeGod = getTenGod(dS, daeS);
+      const seGod = getTenGod(dS, seS);
+      const godSet = new Set([daeGod, seGod]);
+
+      const goodCombos = [['정인','정관'],['편인','편관'],['식신','정재'],['식신','편관']];
+      if (goodCombos.some(([a,b]) => godSet.has(a) && godSet.has(b))) {
+        score += 20;
+        coreItems.push({ label: `유리한 십성 조합 (${daeGod}·${seGod})`, pts: '+20', cls: 'pos' });
+      } else if (['정인','정관','편인','편관','식신','정재'].includes(seGod)) {
+        score += 10;
+        coreItems.push({ label: `세운 십성 긍정 (${seGod})`, pts: '+10', cls: 'pos' });
+      }
+
+      if (godSet.has('식신') && godSet.has('편인')) {
+        score += 8;
+        coreItems.push({ label: '편인도식 집중력 제어 작용', pts: '+8', cls: 'pos' });
+      }
+
+      ['상관','편재','비견'].forEach(badGod => {
+        if (seGod === badGod) { score -= 12; coreItems.push({ label: `세운 불리 십성 (${badGod})`, pts: '-12', cls: 'neg' }); }
+        if (daeGod === badGod) { score -= 7; coreItems.push({ label: `대운 불리 십성 (${badGod})`, pts: '-7', cls: 'neg' }); }
+      });
+
+      const daeUns = getUnseong(dS, daeB);
+      const seUns = getUnseong(dS, seB);
+      const goodUns = new Set(['관대','건록','제왕','장생']);
+      const badUns = new Set(['목욕','병','절']);
+
+      if (goodUns.has(seUns)) { score += 12; coreItems.push({ label: `세운 12운성 유리 (${seUns})`, pts: '+12', cls: 'pos' }); }
+      else if (badUns.has(seUns)) { score -= 12; coreItems.push({ label: `세운 12운성 불리 (${seUns})`, pts: '-12', cls: 'neg' }); }
+      else { coreItems.push({ label: `세운 12운성 중립 (${seUns})`, pts: '0', cls: 'neu' }); }
+
+      if (goodUns.has(daeUns)) { score += 7; coreItems.push({ label: `대운 12운성 유리 (${daeUns})`, pts: '+7', cls: 'pos' }); }
+      else if (badUns.has(daeUns)) { score -= 7; coreItems.push({ label: `대운 12운성 불리 (${daeUns})`, pts: '-7', cls: 'neg' }); }
+
+      if (gm === 'se') { score -= 12; coreItems.push({ label: '세운 지지 공망 해당', pts: '-12', cls: 'neg' }); }
+      else if (gm === 'dae') { score -= 8; coreItems.push({ label: '대운 지지 공망 해당', pts: '-8', cls: 'neg' }); }
+      else if (gm === 'both') { score -= 18; coreItems.push({ label: '대운·세운 동시 공망', pts: '-18', cls: 'neg' }); }
+
+      let hasPa = false;
+      [['일지-세운', dB, seB],['일지-대운', dB, daeB],['대운-세운', daeB, seB],['월지-세운', mB, seB]].forEach(([tag, a, b]) => {
+        analyzePairRelation(a, b).forEach(r => {
+          const isIssKnife = ISS_SET.has(dB) && ISS_SET.has(b) && dB !== b && (r.type === '충' || r.type === '형');
+          if (isIssKnife) {
+            const bonus = examType === 'high' ? 14 : 6;
+            score += bonus;
+            relItems.push({ label: `[${tag}] ${r.label} — 寅巳申 칼 기운 예외`, pts: `+${bonus}`, cls: 'pos' });
+          } else if (r.type === '파') {
+            hasPa = true;
+            score -= 6;
+            relItems.push({ label: `[${tag}] ${r.label} (과목 집중 분산 주의)`, pts: '-6', cls: 'neg' });
+          } else {
+            score -= 10;
+            relItems.push({ label: `[${tag}] ${r.label} (일반 형·충·해 주의)`, pts: '-10', cls: 'neg' });
+          }
+        });
+      });
+      if (relItems.length === 0) relItems.push({ label: '주요 형·충·파·극 충돌 없음', pts: '0', cls: 'neu' });
+
+      const mMainGod = getTenGod(dS, BRANCH_MAIN_STEM[mB]);
+      const yUns = getUnseong(dS, yB);
+      let step1Note = `월지(${mB}) 주기는 ${mMainGod}, 연지(${yB}) 12운성은 ${yUns}입니다. `;
+      if (['정인','편인'].includes(mMainGod)) { score += 6; step1Note += '월지 인성 기운이 공부 그릇에 유리합니다.'; }
+      else if (['편재','상관','비견'].includes(mMainGod)) { score -= 5; step1Note += '월지 편재·상관·비견 기운으로 집중 관리가 필요합니다.'; }
+      else { step1Note += '기본 그릇은 무난하며 운의 개입이 중요합니다.'; }
+
+      score = Math.max(5, Math.min(98, score));
+
+      document.getElementById('step1Text').textContent = step1Note;
+      document.getElementById('step2Text').textContent = `대운(${daeS}${daeB})은 십성 ${daeGod}, 12운성 ${daeUns}입니다.`;
+      document.getElementById('step3Text').textContent =
+        `세운(${seS}${seB})은 십성 ${seGod}, 12운성 ${seUns}입니다. ${hasPa ? '파(破) 작용이 있어 한 과목 집중이 유리합니다.' : '당해 울타리 조건을 기준으로 점검합니다.'}`;
+
+      const badge = document.getElementById('verdictBadge');
+      const bar = document.getElementById('luckBar');
+      document.getElementById('luckScoreText').textContent = `시험운 지수: ${score} / 100`;
+      bar.style.width = `${score}%`;
+
+      let luckState = 'mixed';
+      if (score >= 66) {
+        luckState = 'good';
+        badge.className = 'badge b-good'; badge.textContent = '시험운 유리'; bar.style.background = '#15803d';
+        document.getElementById('verdictHeadline').textContent = '시험·면접 당일 유리한 흐름입니다.';
+        document.getElementById('verdictSub').textContent = '노력 대비 기대치가 잘 발현될 수 있는 구간입니다.';
+      } else if (score >= 45) {
+        luckState = 'mixed';
+        badge.className = 'badge b-warn'; badge.textContent = '혼합·조건부'; bar.style.background = '#d97706';
+        document.getElementById('verdictHeadline').textContent = '유·불리가 교차하는 조건부 구간입니다.';
+        document.getElementById('verdictSub').textContent = '변수 통제와 취약 단원 압축이 당락을 좌우합니다.';
+      } else {
+        luckState = 'bad';
+        badge.className = 'badge b-bad'; badge.textContent = '시험운 불리'; bar.style.background = '#b91c1c';
+        document.getElementById('verdictHeadline').textContent = '기대치 대비 흔들릴 수 있는 불리 구간입니다.';
+        document.getElementById('verdictSub').textContent = '무조건 탈락을 뜻하지 않으며, 실력 베이스와 오답 복기가 핵심입니다.';
+      }
+
+      const combined = document.getElementById('combinedText');
+      const advice = document.getElementById('actionAdvice');
+      if (base < 55) {
+        combined.textContent = '실력 베이스 보완 우선 (운 의존 주의)';
+        advice.textContent = '합격선까지 도달한 상태가 아니므로 기본기·기출 회독량을 먼저 끌어올리세요.';
+      } else if (luckState === 'good') {
+        combined.textContent = '합격 가능성 높음 (실력 + 운 동조)';
+        advice.textContent = '실전 모의고사 시간 배분과 컨디션 유지에 집중하세요.';
+      } else if (luckState === 'mixed') {
+        combined.textContent = '합격 가능성 보통~양호 (변수 관리 필요)';
+        advice.textContent = '실수 유발 문항을 줄이고 답안·면접 표현의 명확성을 높이세요.';
+      } else {
+        combined.textContent = '합격 가능성 신중 (방어적 전략 필요)';
+        advice.textContent = '과목 확장 대신 고득점 핵심 영역을 사수하고 복수 전형을 검토하세요.';
+      }
+
+      document.getElementById('listCore').innerHTML = coreItems.map(i => `<li class="factor-item"><span>${i.label}</span><span class="pts ${i.cls}">${i.pts}</span></li>`).join('');
+      document.getElementById('listRelation').innerHTML = relItems.map(i => `<li class="factor-item"><span>${i.label}</span><span class="pts ${i.cls}">${i.pts}</span></li>`).join('');
+
+      const rows = [
+        ['연주', yS, '-', '-', yB, '-', '-', '학창 시절·초년 기반'],
+        ['월주', mS, '-', '-', mB, '-', '-', `월지 주십성: ${mMainGod}`],
+        ['일주', dS, '일간', '일간', dB, '-', '-', '판정 기준점'],
+        ['시주', hS, '-', '-', hB, '-', '-', '마무리·세부 변수'],
+        ['행운', `${daeS} / ${seS}`, daeGod, seGod, `${daeB} / ${seB}`, daeUns, seUns, gm === 'none' ? '공망 미적용' : `공망(${gm})`]
+      ];
+      document.getElementById('detailTableBody').innerHTML = rows.map(r =>
+        `<tr>${r.map((c, idx) => `<td class="${idx===7?'left':''}">${c}</td>`).join('')}</tr>`
+      ).join('');
+    }
+
+    buildTableInputs();
+    ySEl=document.getElementById('yS'); yBEl=document.getElementById('yB');
+    mSEl=document.getElementById('mS'); mBEl=document.getElementById('mB');
+    dSEl=document.getElementById('dS'); dBEl=document.getElementById('dB');
+    hSEl=document.getElementById('hS'); hBEl=document.getElementById('hB');
+    daeSEl=document.getElementById('daeS'); daeBEl=document.getElementById('daeB');
+    seSEl=document.getElementById('seS'); seBEl=document.getElementById('seB');
+    resetForm();
+  </script>
+</body>
+</html>
