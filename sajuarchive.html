@@ -27,6 +27,107 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* 비밀번호 잠금 오버레이 */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #f7f4f1 0%, #ece7e2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-gate.hidden {
+      display: none;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 36px 30px;
+      box-shadow: 0 24px 60px rgba(27, 36, 48, 0.12);
+      text-align: center;
+    }
+    .auth-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #f5efe9;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .auth-card h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .auth-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+    .auth-input {
+      width: 100%;
+      height: 50px;
+      border: 1.5px solid #d8dde3;
+      border-radius: 14px;
+      padding: 0 16px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-align: center;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .auth-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(140, 106, 86, 0.14);
+    }
+    .auth-btn {
+      width: 100%;
+      height: 50px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .auth-btn:hover {
+      background: var(--accent-dark);
+    }
+    .auth-btn:active {
+      transform: scale(0.99);
+    }
+    .auth-error {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #c0392b;
+    }
+
+    /* 잠금 전 본문 숨김 */
+    #archive-app {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    #archive-app.unlocked {
+      display: flex;
+    }
+
     /* 상단 미니멀 헤더 */
     .site-header {
       max-width: 1240px;
@@ -57,18 +158,77 @@
       color: var(--muted);
       font-weight: 500;
     }
-    .back-link {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .role-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: var(--ink);
+    }
+    .role-pill.admin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .back-link, .lock-btn {
       font-size: 13.5px;
       font-weight: 600;
       color: var(--muted);
       text-decoration: none;
+      background: #ffffff;
       padding: 8px 14px;
       border: 1px solid var(--line);
       border-radius: 999px;
+      cursor: pointer;
       transition: color 0.2s, border-color 0.2s;
     }
-    .back-link:hover {
+    .back-link:hover, .lock-btn:hover {
       color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    /* 관리자 전용 패널 */
+    .admin-bar {
+      display: none;
+      max-width: 1240px;
+      width: 100%;
+      margin: 18px auto 0;
+      padding: 0 28px;
+    }
+    .admin-bar.visible {
+      display: block;
+    }
+    .admin-bar-inner {
+      background: #faf7f4;
+      border: 1px solid #e4d8ce;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .admin-chip-btn {
+      border: 1px solid #d5c5b8;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .admin-chip-btn.active {
+      background: var(--accent);
+      color: #ffffff;
       border-color: var(--accent);
     }
 
@@ -98,6 +258,12 @@
     }
     .item-card:nth-child(even) {
       margin-top: 52px;
+    }
+    .item-card.admin-hidden {
+      opacity: 0.4;
+      outline: 2px dashed var(--accent);
+      border-radius: var(--radius);
+      padding: 6px;
     }
 
     .thumb-wrap {
@@ -215,6 +381,7 @@
     }
     @media (max-width: 600px) {
       .site-header { padding: 26px 20px 16px; }
+      .admin-bar { padding: 0 20px; }
       .main { padding: 28px 20px 64px; }
       .card-grid {
         grid-template-columns: 1fr;
@@ -232,184 +399,351 @@
 </head>
 <body>
 
-  <header class="site-header">
-    <div class="brand-group">
-      <h1>명리학 관련</h1>
-      <span>Saju &amp; Myungri Archive · 복덕방사주</span>
+  <!-- 비밀번호 인증 화면 -->
+  <section id="auth-gate" class="auth-gate" aria-label="비밀번호 인증">
+    <form class="auth-card" onsubmit="handleAuth(event)">
+      <div class="auth-badge">복덕방사주 · 접속 인증</div>
+      <h2>비밀번호 입력</h2>
+      <p>명리학 아카이브로 이동하려면<br />비밀번호를 입력하세요.</p>
+      <input
+        id="pw-input"
+        class="auth-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="12"
+        placeholder="••••"
+        autocomplete="current-password"
+        required
+      />
+      <button type="submit" class="auth-btn">입장하기</button>
+      <div id="auth-error" class="auth-error" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- 인증 후 표시되는 본문 -->
+  <div id="archive-app">
+    <header class="site-header">
+      <div class="brand-group">
+        <h1>명리학 관련</h1>
+        <span>Saju &amp; Myungri Archive · 복덕방사주</span>
+      </div>
+      <div class="header-actions">
+        <span id="role-badge" class="role-pill">일반 접속</span>
+        <button type="button" class="lock-btn" onclick="lockArchive()">잠금</button>
+        <a class="back-link" href="index.html">← 대문으로 돌아가기</a>
+      </div>
+    </header>
+
+    <!-- 관리자(1204) 전용 바 -->
+    <div id="admin-bar" class="admin-bar" aria-label="관리자 메뉴">
+      <div class="admin-bar-inner">
+        <div><strong>관리자 모드</strong> · 카드 클릭 시 숨김/표시 토글 (일반 방문자에게는 숨김 처리)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="toggle-edit-btn" type="button" class="admin-chip-btn" onclick="toggleEditMode()">카드 숨김 편집: OFF</button>
+          <button type="button" class="admin-chip-btn" onclick="resetHiddenCards()">숨김 초기화</button>
+        </div>
+      </div>
     </div>
-    <a class="back-link" href="index.html">← 대문으로 돌아가기</a>
-  </header>
 
-  <main class="main">
-    <section class="card-grid" aria-label="명리학 관련 항목">
+    <main class="main">
+      <section class="card-grid" aria-label="명리학 관련 항목">
 
-      <!-- 1. 음양오행 -->
-      <a class="item-card" href="umyang/5haeng_hub.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85" alt="음양오행" />
+        <!-- 1. 음양오행 -->
+        <a class="item-card" data-card-id="umyang" href="umyang/5haeng_hub.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85" alt="음양오행" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">음양오행</div>
-          <div class="card-sub">Yin-Yang &amp; Five Elements</div>
-        </div>
-      </a>
-
-      <!-- 2. 천간 vs 천간 -->
-      <a class="item-card" href="cheongan/cheongan.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85" alt="천간 vs 천간" />
+          <div class="card-meta">
+            <div class="card-title">음양오행</div>
+            <div class="card-sub">Yin-Yang &amp; Five Elements</div>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">천간 vs 천간</div>
-          <div class="card-sub">Heavenly Stems Interaction</div>
-        </div>
-      </a>
+        </a>
 
-      <!-- 3. 천간 vs 지지 -->
-      <a class="item-card" href="cheonganvsjiji/12unsungmain.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85" alt="천간 vs 지지" />
+        <!-- 2. 천간 vs 천간 -->
+        <a class="item-card" data-card-id="cheongan" href="cheongan/cheongan.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=85" alt="천간 vs 천간" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">천간 vs 지지</div>
-          <div class="card-sub">12 Unsung &amp; Stem-Branch</div>
-        </div>
-      </a>
-
-      <!-- 4. 지지 vs 지지 -->
-      <a class="item-card" href="jijivsjiji/jijivsjiji_hub.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?auto=format&fit=crop&w=900&q=85" alt="지지 vs 지지" />
+          <div class="card-meta">
+            <div class="card-title">천간 vs 천간</div>
+            <div class="card-sub">Heavenly Stems Interaction</div>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">지지 vs 지지</div>
-          <div class="card-sub">Earthly Branches &amp; Relations</div>
-        </div>
-      </a>
+        </a>
 
-      <!-- 5. 하루한장 명리 -->
-      <a class="item-card" href="haru/haru.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=85" alt="하루한장 명리" />
+        <!-- 3. 천간 vs 지지 -->
+        <a class="item-card" data-card-id="unsung" href="cheonganvsjiji/12unsungmain.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85" alt="천간 vs 지지" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">하루한장 명리</div>
-          <div class="card-sub">One-Day Myungri Notes</div>
-        </div>
-      </a>
-
-      <!-- 6. 자평진전 -->
-      <a class="item-card" href="japyong/japyong_master.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85" alt="자평진전" />
+          <div class="card-meta">
+            <div class="card-title">천간 vs 지지</div>
+            <div class="card-sub">12 Unsung &amp; Stem-Branch</div>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">자평진전</div>
-          <div class="card-sub">Ziping Zhenquan Study</div>
-        </div>
-      </a>
+        </a>
 
-      <!-- 7. 궁통보감 -->
-      <a class="item-card" href="gungtong/gung_hub.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85" alt="궁통보감" />
+        <!-- 4. 지지 vs 지지 -->
+        <a class="item-card" data-card-id="jijivsjiji" href="jijivsjiji/jijivsjiji_hub.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?auto=format&fit=crop&w=900&q=85" alt="지지 vs 지지" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">궁통보감</div>
-          <div class="card-sub">Qiongtong Baojian &amp; Yongsin</div>
-        </div>
-      </a>
-
-      <!-- 8. 육임 -->
-      <a class="item-card" href="yukim/yukim01.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1532767153582-b1a0e5145009?auto=format&fit=crop&w=900&q=85" alt="육임" />
+          <div class="card-meta">
+            <div class="card-title">지지 vs 지지</div>
+            <div class="card-sub">Earthly Branches &amp; Relations</div>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">육임</div>
-          <div class="card-sub">Da Liu Ren &amp; Reference</div>
-        </div>
-      </a>
+        </a>
 
-      <!-- 9. 물상론 -->
-      <a class="item-card" href="mulsang/mulsang01.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85" alt="물상론" />
+        <!-- 5. 하루한장 명리 -->
+        <a class="item-card" data-card-id="haru" href="haru/haru.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=85" alt="하루한장 명리" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">물상론</div>
-          <div class="card-sub">--</div>
-        </div>
-      </a>
-
-      <!-- 10. 기타 -->
-      <a class="item-card" href="other/other_hub.html" target="_blank" rel="noopener noreferrer">
-        <div class="thumb-wrap">
-          <div class="thumb-frame">
-            <img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=900&q=85" alt="기타" />
+          <div class="card-meta">
+            <div class="card-title">하루한장 명리</div>
+            <div class="card-sub">One-Day Myungri Notes</div>
           </div>
-          <span class="plus-btn" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-        </div>
-        <div class="card-meta">
-          <div class="card-title">기타</div>
-          <div class="card-sub">Etc &amp; Additional Notes</div>
-        </div>
-      </a>
+        </a>
 
-    </section>
-  </main>
+        <!-- 6. 자평진전 -->
+        <a class="item-card" data-card-id="japyong" href="japyong/japyong_master.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=85" alt="자평진전" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </div>
+          <div class="card-meta">
+            <div class="card-title">자평진전</div>
+            <div class="card-sub">Ziping Zhenquan Study</div>
+          </div>
+        </a>
 
-  <footer class="site-footer">
-    <span>© 복덕방사주. All rights reserved.</span>
-    <span>명리학 관련 아카이브</span>
-  </footer>
+        <!-- 7. 궁통보감 -->
+        <a class="item-card" data-card-id="gungtong" href="gungtong/gung_hub.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85" alt="궁통보감" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </div>
+          <div class="card-meta">
+            <div class="card-title">궁통보감</div>
+            <div class="card-sub">Qiongtong Baojian &amp; Yongsin</div>
+          </div>
+        </a>
 
+        <!-- 8. 육임 -->
+        <a class="item-card" data-card-id="yukim" href="yukim/yukim01.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1532767153582-b1a0e5145009?auto=format&fit=crop&w=900&q=85" alt="육임" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </div>
+          <div class="card-meta">
+            <div class="card-title">육임</div>
+            <div class="card-sub">Da Liu Ren &amp; Reference</div>
+          </div>
+        </a>
+
+        <!-- 9. 물상론 -->
+        <a class="item-card" data-card-id="mulsang" href="mulsang/mulsang01.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85" alt="물상론" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </div>
+          <div class="card-meta">
+            <div class="card-title">물상론</div>
+            <div class="card-sub">--</div>
+          </div>
+        </a>
+
+        <!-- 10. 기타 -->
+        <a class="item-card" data-card-id="other" href="other/other_hub.html" target="_blank" rel="noopener noreferrer">
+          <div class="thumb-wrap">
+            <div class="thumb-frame">
+              <img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=900&q=85" alt="기타" />
+            </div>
+            <span class="plus-btn" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg>
+            </span>
+          </div>
+          <div class="card-meta">
+            <div class="card-title">기타</div>
+            <div class="card-sub">Etc &amp; Additional Notes</div>
+          </div>
+        </a>
+
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>© 복덕방사주. All rights reserved.</span>
+      <span>명리학 관련 아카이브</span>
+    </footer>
+  </div>
+
+  <script>
+    const PASSWORDS = {
+      user: '0818',
+      admin: '1204'
+    };
+    const SESSION_KEY = 'sajuarchive_role';
+    const HIDDEN_KEY = 'sajuarchive_hidden_cards';
+
+    let currentRole = null;
+    let editMode = false;
+
+    function getHiddenCards() {
+      try {
+        return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setHiddenCards(ids) {
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(ids));
+    }
+
+    function applyCardVisibility() {
+      const hidden = getHiddenCards();
+      const isAdmin = currentRole === 'admin';
+
+      document.querySelectorAll('.item-card').forEach((card) => {
+        const id = card.dataset.cardId;
+        const isHidden = hidden.includes(id);
+        card.classList.toggle('admin-hidden', isAdmin && isHidden);
+        card.style.display = (!isAdmin && isHidden) ? 'none' : 'block';
+      });
+    }
+
+    function unlockWithRole(role) {
+      currentRole = role;
+      sessionStorage.setItem(SESSION_KEY, role);
+
+      document.getElementById('auth-gate').classList.add('hidden');
+      const app = document.getElementById('archive-app');
+      app.classList.add('unlocked');
+
+      const badge = document.getElementById('role-badge');
+      const adminBar = document.getElementById('admin-bar');
+
+      if (role === 'admin') {
+        badge.textContent = '관리자 접속';
+        badge.classList.add('admin');
+        adminBar.classList.add('visible');
+      } else {
+        badge.textContent = '일반 접속';
+        badge.classList.remove('admin');
+        adminBar.classList.remove('visible');
+        editMode = false;
+      }
+
+      applyCardVisibility();
+    }
+
+    function handleAuth(event) {
+      event.preventDefault();
+      const input = document.getElementById('pw-input');
+      const errorEl = document.getElementById('auth-error');
+      const code = input.value.trim();
+
+      if (code === PASSWORDS.admin) {
+        errorEl.textContent = '';
+        input.value = '';
+        unlockWithRole('admin');
+      } else if (code === PASSWORDS.user) {
+        errorEl.textContent = '';
+        input.value = '';
+        unlockWithRole('user');
+      } else {
+        errorEl.textContent = '비밀번호가 올바르지 않습니다.';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function lockArchive() {
+      currentRole = null;
+      editMode = false;
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('toggle-edit-btn').textContent = '카드 숨김 편집: OFF';
+      document.getElementById('toggle-edit-btn').classList.remove('active');
+      document.getElementById('archive-app').classList.remove('unlocked');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('pw-input').focus();
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      const btn = document.getElementById('toggle-edit-btn');
+      btn.textContent = `카드 숨김 편집: ${editMode ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', editMode);
+    }
+
+    function resetHiddenCards() {
+      setHiddenCards([]);
+      applyCardVisibility();
+    }
+
+    document.querySelectorAll('.item-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (currentRole === 'admin' && editMode) {
+          e.preventDefault();
+          const id = card.dataset.cardId;
+          const hidden = getHiddenCards();
+          const next = hidden.includes(id)
+            ? hidden.filter((item) => item !== id)
+            : [...hidden, id];
+          setHiddenCards(next);
+          applyCardVisibility();
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedRole = sessionStorage.getItem(SESSION_KEY);
+      if (savedRole === 'admin' || savedRole === 'user') {
+        unlockWithRole(savedRole);
+      } else {
+        document.getElementById('pw-input').focus();
+      }
+    });
+  </script>
 </body>
 </html>
