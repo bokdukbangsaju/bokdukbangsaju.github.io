@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명리 고전 기반 격국·용신·희신·기신 분석기</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 14px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.32rem; font-weight: 800; }
+    header p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 단일 원국 입력표 (테두리 없음) */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.input-table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.input-table th,
+    table.input-table td {
+      border: none;
+      padding: 8px 10px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.input-table thead th { font-size: 0.9rem; font-weight: 800; color: var(--ink); padding-bottom: 10px; }
+    table.input-table td.row-label { width: 78px; font-size: 0.84rem; font-weight: 800; color: var(--muted); }
+    table.input-table select {
+      width: 100%;
+      min-width: 96px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+    .god-row td { font-size: 0.8rem; font-weight: 700; color: #475569; padding-top: 2px; }
+
+    .badge { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .stat-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #faf9f7;
+    }
+    .stat-box .s-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); }
+    .stat-box .s-val { font-size: 1.32rem; font-weight: 900; margin-top: 4px; }
+    .stat-box .s-sub { font-size: 0.82rem; color: #334155; margin-top: 6px; }
+
+    .bar-wrap { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .ohang-bars { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .ohang-row { display: grid; grid-template-columns: 44px 1fr 48px; gap: 8px; align-items: center; font-size: 0.82rem; font-weight: 800; }
+
+    .cite-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fcfbfa;
+    }
+    .cite-card h3 { font-size: 0.9rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+    .cite-card .book-tag {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 800;
+      background: #e8f0fe;
+      color: #0f4c81;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .cite-card p { font-size: 0.84rem; color: #334155; }
+
+    @media (max-width: 980px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>명리 고전 기반 격국 · 용신 · 희신 · 기신 분석기</h1>
+        <p>자평진전 · 궁통보감 · 적천수천미 기준 자동 판정 (원국 단일 입력, 오행 색상 미적용)</p>
+      </div>
+      <div class="toolbar">
+        <button onclick="applyPreset('jeonggwan')">정관격(신약) 예시</button>
+        <button onclick="applyPreset('siksang')">식신격(신강) 예시</button>
+        <button onclick="applyPreset('johuCold')">궁통보감 조후(겨울) 예시</button>
+        <button class="primary" onclick="analyze()">명식 분석 실행</button>
+      </div>
+    </header>
+
+    <!-- 1. 단일 사주 원국 입력 -->
+    <section class="card">
+      <h2>
+        <span>1. 사주 원국 입력</span>
+        <span class="badge b-warn" id="dayMasterInfo">일간: -</span>
+      </h2>
+      <div class="table-wrap">
+        <table class="input-table" aria-label="사주 원국 입력표">
+          <thead>
+            <tr><th>구분</th><th>시주 (時柱)</th><th>일주 (日柱)</th><th>월주 (月柱)</th><th>년주 (年柱)</th></tr>
+          </thead>
+          <tbody id="inputBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. 신강·신약 자동 계산 & 기준 -->
+    <section class="card">
+      <h2>
+        <span>2. 신강 · 신약 자동 계산 및 기준</span>
+        <span id="strengthBadge" class="badge b-warn">-</span>
+      </h2>
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="s-label">자평진전 제6장 기준: 월령(首) · 통근(要) · 득조(輔)</div>
+          <div class="s-val" id="strengthScore">-</div>
+          <div class="bar-wrap"><div id="strengthBar" class="bar-fill" style="width:50%;"></div></div>
+          <p class="s-sub" id="strengthCriteriaText">-</p>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">오행 세력 분포 (지지 가중치 반영)</div>
+          <div class="ohang-bars" id="ohangBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 격국 · 용신 · 희신 · 기신 -->
+    <section class="card">
+      <h2><span>3. 격국 · 용신 · 희신 · 기신 도출 결과</span></h2>
+      <div class="grid-4">
+        <div class="stat-box">
+          <div class="s-label">격국 (格局)</div>
+          <div class="s-val" id="resGyeok">-</div>
+          <div class="s-sub" id="resGyeokSub">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">용신 (用神)</div>
+          <div class="s-val" id="resYong">-</div>
+          <div class="s-sub" id="resYongSub">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">희신 (喜神)</div>
+          <div class="s-val" id="resHui">-</div>
+          <div class="s-sub" id="resHuiSub">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">기신 (忌神)</div>
+          <div class="s-val" id="resGi">-</div>
+          <div class="s-sub" id="resGiSub">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 고전 출처 및 근거 -->
+    <section class="card">
+      <h2><span>4. 격국 · 용신 · 희신 · 기신 판정 근거 및 고전 출처</span></h2>
+      <div class="grid-3" id="citationGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+
+    const STEM_META = {
+      '甲':{el:'木',yy:'+'},'乙':{el:'木',yy:'-'},'丙':{el:'火',yy:'+'},'丁':{el:'火',yy:'-'},
+      '戊':{el:'土',yy:'+'},'己':{el:'土',yy:'-'},'庚':{el:'金',yy:'+'},'辛':{el:'金',yy:'-'},
+      '壬':{el:'水',yy:'+'},'癸':{el:'水',yy:'-'}
+    };
+    const BRANCH_EL = {
+      '寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土',
+      '申':'金','酉':'金','戌':'土','亥':'水','子':'水','丑':'土'
+    };
+    const JIJANGGAN = {
+      '子':['壬','癸'],'丑':['癸','辛','己'],'寅':['戊','丙','甲'],'卯':['甲','乙'],
+      '辰':['乙','癸','戊'],'巳':['戊','庚','丙'],'午':['丙','己','丁'],'未':['丁','乙','己'],
+      '申':['戊','壬','庚'],'酉':['庚','辛'],'戌':['辛','丁','戊'],'亥':['戊','甲','壬']
+    };
+    const BRANCH_MAIN = {
+      '子':'癸','丑':'己','寅':'甲','卯':'乙','辰':'戊','巳':'丙',
+      '午':'丁','未':'己','申':'庚','酉':'辛','戌':'戊','亥':'壬'
+    };
+    const EL_NAME = { '木':'木(목)', '火':'火(화)', '土':'土(토)', '金':'金(금)', '水':'水(수)' };
+    const GEN = { '木':'火','火':'土','土':'金','金':'水','水':'木' };
+    const GEN_BY = { '木':'水','火':'木','土':'火','金':'土','水':'金' };
+    const CTL = { '木':'土','火':'金','土':'水','金':'木','水':'火' };
+    const CTL_BY = { '木':'金','火':'水','土':'木','金':'火','水':'土' };
+
+    function getTenGod(dayStem, targetStem) {
+      const d = STEM_META[dayStem], t = STEM_META[targetStem];
+      const same = d.yy === t.yy;
+      if (d.el === t.el) return same ? '비견' : '겁재';
+      if (GEN[d.el] === t.el) return same ? '식신' : '상관';
+      if (GEN[t.el] === d.el) return same ? '편인' : '정인';
+      if (CTL[d.el] === t.el) return same ? '편재' : '정재';
+      if (CTL[t.el] === d.el) return same ? '편관' : '정관';
+      return '-';
+    }
+
+    function buildInputTable() {
+      const tbody = document.getElementById('inputBody');
+      const makeRow = (label, kind, cls = '') => {
+        const list = kind === 'S' ? STEMS : BRANCHES;
+        const sel = (k) => `<select id="${k}${kind}" onchange="analyze()">${list.map(v => `<option value="${v}">${v}</option>`).join('')}</select>`;
+        return `<tr class="${cls}"><td class="row-label">${label}</td><td>${sel('h')}</td><td>${sel('d')}</td><td>${sel('m')}</td><td>${sel('y')}</td></tr>`;
+      };
+      tbody.innerHTML =
+        makeRow('천간', 'S') +
+        `<tr class="god-row"><td>천간십성</td><td id="godHS">-</td><td>일간(나)</td><td id="godMS">-</td><td id="godYS">-</td></tr>` +
+        makeRow('지지', 'B') +
+        `<tr class="god-row"><td>지장간주</td><td id="godHB">-</td><td id="godDB">-</td><td id="godMB">-</td><td id="godYB">-</td></tr>`;
+    }
+
+    function setForm(y, m, d, h) {
+      [['y',y],['m',m],['d',d],['h',h]].forEach(([k, val]) => {
+        document.getElementById(k+'S').value = val[0];
+        document.getElementById(k+'B').value = val[1];
+      });
+      analyze();
+    }
+
+    function applyPreset(type) {
+      if (type === 'jeonggwan') setForm('壬申','辛酉','甲寅','戊辰');
+      else if (type === 'siksang') setForm('甲寅','丙寅','甲午','丁卯');
+      else setForm('壬子','癸丑','甲申','丙寅');
+    }
+
+    function analyze() {
+      const yS = document.getElementById('yS').value, yB = document.getElementById('yB').value;
+      const mS = document.getElementById('mS').value, mB = document.getElementById('mB').value;
+      const dS = document.getElementById('dS').value, dB = document.getElementById('dB').value;
+      const hS = document.getElementById('hS').value, hB = document.getElementById('hB').value;
+
+      const dEl = STEM_META[dS].el;
+      document.getElementById('dayMasterInfo').textContent = `일간: ${dS} (${EL_NAME[dEl]})`;
+      document.getElementById('godHS').textContent = getTenGod(dS, hS);
+      document.getElementById('godMS').textContent = getTenGod(dS, mS);
+      document.getElementById('godYS').textContent = getTenGod(dS, yS);
+      document.getElementById('godHB').textContent = getTenGod(dS, BRANCH_MAIN[hB]);
+      document.getElementById('godDB').textContent = getTenGod(dS, BRANCH_MAIN[dB]);
+      document.getElementById('godMB').textContent = getTenGod(dS, BRANCH_MAIN[mB]);
+      document.getElementById('godYB').textContent = getTenGod(dS, BRANCH_MAIN[yB]);
+
+      // 1. 신강·신약 자동 계산
+      const elWeight = { '木':0, '火':0, '土':0, '金':0, '水':0 };
+      const addW = (el, w) => { elWeight[el] += w; };
+      addW(BRANCH_EL[mB], 32); addW(BRANCH_EL[dB], 16); addW(BRANCH_EL[hB], 12); addW(BRANCH_EL[yB], 10);
+      addW(STEM_META[mS].el, 10); addW(STEM_META[hS].el, 10); addW(STEM_META[yS].el, 10);
+
+      const supportW = elWeight[dEl] + elWeight[GEN_BY[dEl]];
+      const totalW = Object.values(elWeight).reduce((a,b) => a+b, 0);
+      const strengthPct = Math.round((supportW / totalW) * 100);
+
+      let strengthLabel = '중화(中和)', sCls = 'b-warn';
+      if (strengthPct >= 62) { strengthLabel = '신강(身強)'; sCls = 'b-good'; }
+      else if (strengthPct >= 52) { strengthLabel = '중화신강'; sCls = 'b-good'; }
+      else if (strengthPct <= 35) { strengthLabel = '극신약(極身弱)'; sCls = 'b-bad'; }
+      else if (strengthPct <= 45) { strengthLabel = '신약(身弱)'; sCls = 'b-bad'; }
+
+      const monthSupport = (BRANCH_EL[mB] === dEl || GEN[BRANCH_EL[mB]] === dEl);
+      const hasRoot = [mB, dB, hB, yB].some(b => BRANCH_EL[b] === dEl || GEN[BRANCH_EL[b]] === dEl);
+
+      document.getElementById('strengthBadge').className = `badge ${sCls}`;
+      document.getElementById('strengthBadge').textContent = `${strengthLabel} (${strengthPct}%)`;
+      document.getElementById('strengthScore').textContent = `${strengthLabel} · ${strengthPct}%`;
+      document.getElementById('strengthBar').style.width = `${strengthPct}%`;
+      document.getElementById('strengthBar').style.background = strengthPct >= 52 ? '#15803d' : (strengthPct <= 45 ? '#b91c1c' : '#d97706');
+      document.getElementById('strengthCriteriaText').textContent =
+        `득령(${monthSupport ? 'O' : 'X'}, 월지32) · 통근(${hasRoot ? 'O' : 'X'}, 일/시/년지38) · 천간득조(30) 기준 → 비겁+인성 합계 ${supportW}/${totalW}`;
+
+      document.getElementById('ohangBars').innerHTML = Object.keys(elWeight).map(el => {
+        const pct = Math.round((elWeight[el] / totalW) * 100);
+        return `<div class="ohang-row">
+          <span>${el}</span>
+          <div class="bar-wrap" style="height:10px; margin:0;"><div class="bar-fill" style="width:${pct}%; background:#0f4c81;"></div></div>
+          <span style="text-align:right;">${pct}%</span>
+        </div>`;
+      }).join('');
+
+      // 2. 격국 판정
+      const hidden = JIJANGGAN[mB];
+      const otherStems = [yS, mS, hS];
+      const mainStem = BRANCH_MAIN[mB];
+      let gyeokStem = mainStem;
+      let gyeokBasis = `월지(${mB}) 지장간이 천간에 직접 투간되지 않아 본기(${mainStem})로 취격`;
+
+      for (let i = hidden.length - 1; i >= 0; i--) {
+        if (otherStems.includes(hidden[i])) {
+          gyeokStem = hidden[i];
+          gyeokBasis = `월지(${mB}) 지장간 중 천간에 투출한 ${gyeokStem}을(를) 주격으로 취격`;
+          break;
+        }
+      }
+      const gyeokGod = getTenGod(dS, gyeokStem);
+      let gyeokName = `${gyeokGod}격`;
+      if (gyeokGod === '비견') gyeokName = '건록격(建祿格)';
+      else if (gyeokGod === '겁재') gyeokName = '양인격(羊刃格)';
+
+      // 3. 용신 · 희신 · 기신 판정
+      let yongEl, huiEl, giEl, yongReason, huiReason, giReason;
+      const isCold = ['亥','子','丑'].includes(mB);
+      const isHot = ['巳','午','未'].includes(mB);
+
+      if (isCold && elWeight['火'] === 0) {
+        yongEl = '火'; huiEl = '木'; giEl = '水';
+        yongReason = `겨울 월지(${mB}) 한랭하여 조후상 火(온기)가 시급`;
+        huiReason = '火를 생조하는 木이 희신';
+        giReason = '한기를 가중시키는 水가 기신';
+      } else if (isHot && elWeight['水'] === 0) {
+        yongEl = '水'; huiEl = '金'; giEl = '火';
+        yongReason = `여름 월지(${mB}) 조열하여 조후상 水(윤기)가 시급`;
+        huiReason = '水를 생조하는 金이 희신';
+        giReason = '열기를 가중시키는 火가 기신';
+      } else if (strengthPct >= 52) {
+        yongEl = CTL[dEl]; huiEl = GEN[dEl]; giEl = GEN_BY[dEl];
+        yongReason = `일간(${dEl})이 ${strengthLabel}하여 설기·제어하는 재성(${yongEl}) 계열 우선`;
+        huiReason = `용신(${yongEl})을 생하는 식상(${huiEl})이 희신`;
+        giReason = `강한 일간을 더 생하는 인성(${giEl})과 비겁(${dEl})이 기신`;
+      } else {
+        yongEl = GEN_BY[dEl]; huiEl = dEl; giEl = CTL_BY[dEl];
+        yongReason = `일간(${dEl})이 ${strengthLabel}하여 생조하는 인성(${yongEl}) 우선`;
+        huiReason = `일간과 같은 비겁(${huiEl})이 희신`;
+        giReason = `약한 일간을 극하는 관성(${giEl})과 설기하는 식상(${GEN[dEl]})이 기신`;
+      }
+
+      document.getElementById('resGyeok').textContent = gyeokName;
+      document.getElementById('resGyeokSub').textContent = `기준: 월지 ${mB} → ${gyeokStem}(${gyeokGod})`;
+      document.getElementById('resYong').textContent = EL_NAME[yongEl];
+      document.getElementById('resYongSub').textContent = yongReason;
+      document.getElementById('resHui').textContent = EL_NAME[huiEl];
+      document.getElementById('resHuiSub').textContent = huiReason;
+      document.getElementById('resGi').textContent = EL_NAME[giEl];
+      document.getElementById('resGiSub').textContent = giReason;
+
+      // 4. 고전 출처
+      document.getElementById('citationGrid').innerHTML = `
+        <div class="cite-card">
+          <span class="book-tag">자평진전 (子平眞詮)</span>
+          <h3>제6장 · 제8장 · 제10장 (강약·격국)</h3>
+          <p>월령(首)·통근(要)·득조(輔)로 강약을 보고, 월지(${mB}) 지장간 투간(미투간 시 본기 ${mainStem})으로 <strong>${gyeokName}</strong>을 취격했습니다. (${gyeokBasis})</p>
+        </div>
+        <div class="cite-card">
+          <span class="book-tag">궁통보감 (窮通寶鑑)</span>
+          <h3>조후(調候) · 계절 한난조습</h3>
+          <p>월지(${mB})의 계절적 온습 균형을 우선 살피며, 현재 명식은 <strong>${EL_NAME[yongEl]}</strong>을 용신으로 제시했습니다.</p>
+        </div>
+        <div class="cite-card">
+          <span class="book-tag">적천수천미 (滴天髓闡微)</span>
+          <h3>억부(抑扶) · 희신·기신 작용</h3>
+          <p>일간(${dEl})은 <strong>${strengthLabel}(${strengthPct}%)</strong>이며, 희신 <strong>${EL_NAME[huiEl]}</strong>은 용신을 돕고 기신 <strong>${EL_NAME[giEl]}</strong>은 균형을 해칩니다.</p>
+        </div>
+      `;
+    }
+
+    buildInputTable();
+    applyPreset('jeonggwan');
+  </script>
+</body>
+</html>
