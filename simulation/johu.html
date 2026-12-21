@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>궁통보감 12개월 조후 매트릭스 (히트맵·격자표)</title>
+  <title>궁통보감 12개월 조후 매트릭스 (히트맵·격자표 - 수정판)</title>
   <style>
     :root {
       --bg: #f4f2ef;
@@ -151,12 +151,11 @@
     .hm-yong { font-size: 0.84rem; font-weight: 900; line-height: 1.1; }
     .hm-score { font-size: 0.66rem; font-weight: 700; opacity: 0.82; }
 
-    /* 히트맵 온도 구간 색상 */
-    .heat-1 { background: #cfe8ff; } /* 극한 */
-    .heat-2 { background: #e4f2ff; } /* 한랭 */
-    .heat-3 { background: #f3f6fa; } /* 서늘·균형 */
-    .heat-4 { background: #fff3dc; } /* 온난·조열 */
-    .heat-5 { background: #ffd8c2; } /* 염열 */
+    .heat-1 { background: #cfe8ff; }
+    .heat-2 { background: #e4f2ff; }
+    .heat-3 { background: #f3f6fa; }
+    .heat-4 { background: #fff3dc; }
+    .heat-5 { background: #ffd8c2; }
 
     .detail { position: sticky; top: 14px; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -199,7 +198,7 @@
     <header>
       <div>
         <h1>궁통보감 12개월 조후 매트릭스 (히트맵·격자표)</h1>
-        <p>월령(寅~丑) × 10천간(甲~癸) 조후 강도 히트맵 — 셀 클릭 시 용신·보조·주의·밸런스 갱신</p>
+        <p>월령(寅~丑) × 10천간(甲~癸) 조후 강도 히트맵 — 한기 역전 버그 수정판</p>
       </div>
       <div class="meta-right">icemnpe@naver.com · 상담·학습용 프로토타입</div>
     </header>
@@ -228,7 +227,7 @@
       <section class="panel">
         <div class="panel-head">
           <h2>1. 월령 × 천간 조후 히트맵</h2>
-          <span>숫자: 조후 시급도 지수</span>
+          <span>숫자: 계절 조후·온도 지수</span>
         </div>
         <div class="matrix-scroll">
           <table class="heatmap" id="heatmap-table">
@@ -279,7 +278,7 @@
         </div>
 
         <div class="svg-panel">
-          <div class="k">기운 밸런스 (한기 · 조후 · 습기 · 제어)</div>
+          <div class="k">기운 밸런스 (한기 · 조후 · 열기/건조 · 제어)</div>
           <svg id="balance-svg" viewBox="0 0 360 116" width="100%" height="116" role="img" aria-label="기운 밸런스 차트"></svg>
         </div>
       </aside>
@@ -301,7 +300,7 @@
       { m: '3월 辰', season: '늦봄·습토', baseHeat: 48 },
       { m: '4월 巳', season: '초여름·조열', baseHeat: 24 },
       { m: '5월 午', season: '한여름·극열', baseHeat: 10 },
-      { m: '6월 未', season: '늦여름·조토', baseHeat: 20 },
+      { m: '6월 未', season: '늦여름·조토', baseHeat: 18 },
       { m: '7월 申', season: '초가을·서늘', baseHeat: 56 },
       { m: '8월 酉', season: '중가을·냉량', baseHeat: 66 },
       { m: '9월 戌', season: '늦가을·건조', baseHeat: 50 },
@@ -310,13 +309,12 @@
       { m: '12월 丑', season: '늦겨울·동토', baseHeat: 92 }
     ];
 
-    // 월령별 대표 조후·보조·주의 규칙(프로토타입용 요약)
     function getCellRule(monthIdx, stem) {
       const mInfo = MONTHS[monthIdx];
       const el = STEM_EL[stem];
       const coldSeason = monthIdx >= 9 || monthIdx === 0;
       const hotSeason = monthIdx >= 3 && monthIdx <= 5;
-      const heat = Math.min(99, Math.max(5, mInfo.baseHeat + (el === '火' ? -8 : el === '水' ? 6 : 0)));
+      const heat = Math.min(99, Math.max(5, mInfo.baseHeat + (el === '火' ? -6 : el === '水' ? 4 : 0)));
 
       let yong, sub, warn, desc, bar;
       if (coldSeason) {
@@ -324,19 +322,27 @@
         sub = el === '木' ? '癸·庚 조화' : el === '土' ? '丙·甲 배합' : '壬·甲 통명';
         warn = '한랭 고립·무화(無火) 시 정체 및 건강 소모';
         desc = '겨울·초봄 기운에서는 해동과 온기 확보가 최우선이며, 원국 투간 여부를 함께 봅니다.';
-        bar = [heat, Math.min(98, heat + 6), 25, 45];
+        const coldness = Math.min(98, heat);
+        const dryness = 24;
+        bar = [coldness, Math.min(98, heat + 4), dryness, 45];
       } else if (hotSeason) {
         yong = el === '水' ? '丙 · 戊 (제어·조율)' : '壬 · 癸 (윤택·냉각)';
         sub = el === '金' ? '壬·癸 세련' : el === '木' ? '癸·丁 균형' : '庚·癸 소통';
         warn = '조열 과다·수분 고갈 시 과열·구설 주의';
         desc = '여름철에는 열기를 식히고 뿌리·기반의 건조를 막는 수기 조율이 핵심입니다.';
-        bar = [Math.max(8, 100 - heat), 35, Math.min(98, 105 - heat), 55];
+        // 버그 수정: 한여름·늦여름 한기(bar[0])는 낮게 유지하고 열기/건조(bar[2])를 높게 반영
+        const coldness = Math.max(6, Math.min(22, Math.round(heat * 0.65)));
+        const dryness = Math.min(98, 100 - heat + 10);
+        const johuNeed = Math.min(96, Math.max(55, 100 - heat + 6));
+        bar = [coldness, johuNeed, dryness, 55];
       } else {
         yong = el === '金' ? '丁 · 壬 (제련·세척)' : el === '土' ? '甲 · 丙 (소토·해동)' : '庚 · 丙 (조율·통명)';
         sub = '월지 지장간 투간·합충 여부 우선 확인';
         warn = '오행 편중(과다·결핍) 및 충형으로 인한 용신 손상';
         desc = '춘추 환절기는 조후와 억부·격국 균형을 함께 세워 실전 쓰임을 판단합니다.';
-        bar = [heat, 62, 58, 72];
+        const coldness = Math.max(20, Math.min(72, Math.round(heat * 0.85)));
+        const dryness = Math.max(25, Math.min(75, 100 - heat + 5));
+        bar = [coldness, 62, dryness, 72];
       }
 
       return { heat, yong, sub, warn, desc, bar };
@@ -351,23 +357,23 @@
     }
 
     function renderSVG(vals) {
-      const labels = ['한기', '조후', '수분', '제어'];
-      const colors = ['#38bdf8', '#f97316', '#0284c7', '#64748b'];
+      const labels = ['한기', '조후', '열기/건', '제어'];
+      const colors = ['#38bdf8', '#f97316', '#ef4444', '#64748b'];
       const svg = document.getElementById('balance-svg');
       svg.innerHTML = labels.map((lb, i) => {
         const y = 10 + i * 26;
-        const w = Math.round((vals[i] / 100) * 212);
+        const w = Math.round((vals[i] / 100) * 204);
         return `
           <text x="2" y="${y + 13}" font-size="11" font-weight="700" fill="#334155">${lb}</text>
-          <rect x="64" y="${y}" width="212" height="16" rx="7" fill="#eef2f6" />
-          <rect x="64" y="${y}" width="${w}" height="16" rx="7" fill="${colors[i]}" />
-          <text x="286" y="${y + 13}" font-size="11" font-weight="700" fill="#0f172a">${vals[i]}%</text>
+          <rect x="70" y="${y}" width="204" height="16" rx="7" fill="#eef2f6" />
+          <rect x="70" y="${y}" width="${w}" height="16" rx="7" fill="${colors[i]}" />
+          <text x="284" y="${y + 13}" font-size="11" font-weight="700" fill="#0f172a">${vals[i]}%</text>
         `;
       }).join('');
     }
 
     let currentFilter = 'all';
-    let selectedKey = '0-甲';
+    let selectedKey = '5-丙';
 
     function selectCell(mIdx, stem, shouldScroll = false) {
       selectedKey = `${mIdx}-${stem}`;
@@ -449,7 +455,8 @@
       applyFilter(btn.dataset.filter);
     });
 
-    selectCell(0, '甲', false);
+    // 확인용 기본 선택: 6월 未 · 丙일간
+    selectCell(5, '丙', false);
   </script>
 </body>
 </html>
