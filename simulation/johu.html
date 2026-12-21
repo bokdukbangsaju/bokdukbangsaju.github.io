@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>궁통보감 12개월 조후 매트릭스 (히트맵·격자표)</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 18px 14px 48px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    .meta-right { font-size: 0.8rem; color: var(--muted); text-align: right; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn {
+      border: 1px solid var(--line);
+      background: #faf9f7;
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+    .lg-swatch { width: 16px; height: 12px; border-radius: 3px; border: 1px solid rgba(15,23,42,0.12); display: inline-block; vertical-align: middle; margin-right: 3px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-head h2 { font-size: 0.98rem; font-weight: 800; }
+    .panel-head span { font-size: 0.76rem; color: var(--muted); background: #f4f2ef; padding: 3px 9px; border-radius: 999px; }
+
+    .matrix-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.heatmap {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: separate;
+      border-spacing: 4px;
+    }
+    table.heatmap th {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 7px 4px;
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+    }
+    table.heatmap th.dimmed, table.heatmap td.dimmed { opacity: 0.25; }
+    .month-cell {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-align: left;
+      padding: 6px 8px;
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .month-cell small { display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+
+    .hm-btn {
+      width: 100%;
+      min-height: 52px;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      border-radius: 8px;
+      padding: 5px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #0f172a;
+      font-family: inherit;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+    }
+    .hm-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .hm-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.28);
+      z-index: 2;
+      position: relative;
+    }
+    .hm-yong { font-size: 0.84rem; font-weight: 900; line-height: 1.1; }
+    .hm-score { font-size: 0.66rem; font-weight: 700; opacity: 0.82; }
+
+    /* 히트맵 온도 구간 색상 */
+    .heat-1 { background: #cfe8ff; } /* 극한 */
+    .heat-2 { background: #e4f2ff; } /* 한랭 */
+    .heat-3 { background: #f3f6fa; } /* 서늘·균형 */
+    .heat-4 { background: #fff3dc; } /* 온난·조열 */
+    .heat-5 { background: #ffd8c2; } /* 염열 */
+
+    .detail { position: sticky; top: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eef3f8;
+      color: var(--accent);
+    }
+    .detail h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 10px; }
+    .info-card {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .info-card .k { font-size: 0.73rem; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+    .info-card .v { font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+    .info-card .d { font-size: 0.81rem; color: #334155; margin-top: 3px; }
+    .svg-panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      margin-top: 8px;
+    }
+    .svg-panel .k { font-size: 0.75rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .detail { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>궁통보감 12개월 조후 매트릭스 (히트맵·격자표)</h1>
+        <p>월령(寅~丑) × 10천간(甲~癸) 조후 강도 히트맵 — 셀 클릭 시 용신·보조·주의·밸런스 갱신</p>
+      </div>
+      <div class="meta-right">icemnpe@naver.com · 상담·학습용 프로토타입</div>
+    </header>
+
+    <div class="toolbar">
+      <div class="btn-group" id="filter-bar" role="group" aria-label="천간 그룹 필터">
+        <button type="button" class="filter-btn active" data-filter="all">전체 10천간</button>
+        <button type="button" class="filter-btn" data-filter="yang">양간 (甲丙戊庚壬)</button>
+        <button type="button" class="filter-btn" data-filter="yin">음간 (乙丁己辛癸)</button>
+        <button type="button" class="filter-btn" data-filter="木">木 (甲乙)</button>
+        <button type="button" class="filter-btn" data-filter="火">火 (丙丁)</button>
+        <button type="button" class="filter-btn" data-filter="土">土 (戊己)</button>
+        <button type="button" class="filter-btn" data-filter="金">金 (庚辛)</button>
+        <button type="button" class="filter-btn" data-filter="水">水 (壬癸)</button>
+      </div>
+      <div class="legend">
+        <span><i class="lg-swatch heat-1"></i>극한(85+)</span>
+        <span><i class="lg-swatch heat-2"></i>한랭(65~84)</span>
+        <span><i class="lg-swatch heat-3"></i>균형(45~64)</span>
+        <span><i class="lg-swatch heat-4"></i>온난(25~44)</span>
+        <span><i class="lg-swatch heat-5"></i>염열(&lt;25)</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. 월령 × 천간 조후 히트맵</h2>
+          <span>숫자: 조후 시급도 지수</span>
+        </div>
+        <div class="matrix-scroll">
+          <table class="heatmap" id="heatmap-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">월령</th>
+                <th data-stem="甲">甲</th>
+                <th data-stem="乙">乙</th>
+                <th data-stem="丙">丙</th>
+                <th data-stem="丁">丁</th>
+                <th data-stem="戊">戊</th>
+                <th data-stem="己">己</th>
+                <th data-stem="庚">庚</th>
+                <th data-stem="辛">辛</th>
+                <th data-stem="壬">壬</th>
+                <th data-stem="癸">癸</th>
+              </tr>
+            </thead>
+            <tbody id="heatmap-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel detail" id="detail-panel" aria-live="polite">
+        <div class="panel-head">
+          <h2>2. 선택 셀 조후 판독</h2>
+          <span id="d-code">—</span>
+        </div>
+        <div class="badges" id="d-badges"></div>
+        <h3 id="d-title">셀을 선택하세요</h3>
+
+        <div class="info-card">
+          <div class="k">1차 조후 용신</div>
+          <div class="v" id="d-yong">—</div>
+          <div class="d" id="d-yong-desc">—</div>
+        </div>
+        <div class="info-card">
+          <div class="k">보조 글자 / 희신 조합</div>
+          <div class="v" id="d-sub">—</div>
+        </div>
+        <div class="info-card">
+          <div class="k">주의 포인트 / 기신</div>
+          <div class="v" id="d-warn">—</div>
+        </div>
+        <div class="info-card">
+          <div class="k">상담 요약</div>
+          <div class="d" id="d-note">—</div>
+        </div>
+
+        <div class="svg-panel">
+          <div class="k">기운 밸런스 (한기 · 조후 · 습기 · 제어)</div>
+          <svg id="balance-svg" viewBox="0 0 360 116" width="100%" height="116" role="img" aria-label="기운 밸런스 차트"></svg>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const STEM_EL = {
+      '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水'
+    };
+    const STEM_YY = {
+      '甲':'yang','乙':'yin','丙':'yang','丁':'yin','戊':'yang','己':'yin','庚':'yang','辛':'yin','壬':'yang','癸':'yin'
+    };
+
+    const MONTHS = [
+      { m: '1월 寅', season: '초봄·여한', baseHeat: 84 },
+      { m: '2월 卯', season: '중봄·온화', baseHeat: 60 },
+      { m: '3월 辰', season: '늦봄·습토', baseHeat: 48 },
+      { m: '4월 巳', season: '초여름·조열', baseHeat: 24 },
+      { m: '5월 午', season: '한여름·극열', baseHeat: 10 },
+      { m: '6월 未', season: '늦여름·조토', baseHeat: 20 },
+      { m: '7월 申', season: '초가을·서늘', baseHeat: 56 },
+      { m: '8월 酉', season: '중가을·냉량', baseHeat: 66 },
+      { m: '9월 戌', season: '늦가을·건조', baseHeat: 50 },
+      { m: '10월 亥', season: '초겨울·한습', baseHeat: 88 },
+      { m: '11월 子', season: '한겨울·극한', baseHeat: 96 },
+      { m: '12월 丑', season: '늦겨울·동토', baseHeat: 92 }
+    ];
+
+    // 월령별 대표 조후·보조·주의 규칙(프로토타입용 요약)
+    function getCellRule(monthIdx, stem) {
+      const mInfo = MONTHS[monthIdx];
+      const el = STEM_EL[stem];
+      const coldSeason = monthIdx >= 9 || monthIdx === 0;
+      const hotSeason = monthIdx >= 3 && monthIdx <= 5;
+      const heat = Math.min(99, Math.max(5, mInfo.baseHeat + (el === '火' ? -8 : el === '水' ? 6 : 0)));
+
+      let yong, sub, warn, desc, bar;
+      if (coldSeason) {
+        yong = el === '火' ? '壬 · 癸 (조후·균형)' : '丙 · 丁 (해동·온기)';
+        sub = el === '木' ? '癸·庚 조화' : el === '土' ? '丙·甲 배합' : '壬·甲 통명';
+        warn = '한랭 고립·무화(無火) 시 정체 및 건강 소모';
+        desc = '겨울·초봄 기운에서는 해동과 온기 확보가 최우선이며, 원국 투간 여부를 함께 봅니다.';
+        bar = [heat, Math.min(98, heat + 6), 25, 45];
+      } else if (hotSeason) {
+        yong = el === '水' ? '丙 · 戊 (제어·조율)' : '壬 · 癸 (윤택·냉각)';
+        sub = el === '金' ? '壬·癸 세련' : el === '木' ? '癸·丁 균형' : '庚·癸 소통';
+        warn = '조열 과다·수분 고갈 시 과열·구설 주의';
+        desc = '여름철에는 열기를 식히고 뿌리·기반의 건조를 막는 수기 조율이 핵심입니다.';
+        bar = [Math.max(8, 100 - heat), 35, Math.min(98, 105 - heat), 55];
+      } else {
+        yong = el === '金' ? '丁 · 壬 (제련·세척)' : el === '土' ? '甲 · 丙 (소토·해동)' : '庚 · 丙 (조율·통명)';
+        sub = '월지 지장간 투간·합충 여부 우선 확인';
+        warn = '오행 편중(과다·결핍) 및 충형으로 인한 용신 손상';
+        desc = '춘추 환절기는 조후와 억부·격국 균형을 함께 세워 실전 쓰임을 판단합니다.';
+        bar = [heat, 62, 58, 72];
+      }
+
+      return { heat, yong, sub, warn, desc, bar };
+    }
+
+    function heatClass(score) {
+      if (score >= 85) return 'heat-1';
+      if (score >= 65) return 'heat-2';
+      if (score >= 45) return 'heat-3';
+      if (score >= 25) return 'heat-4';
+      return 'heat-5';
+    }
+
+    function renderSVG(vals) {
+      const labels = ['한기', '조후', '수분', '제어'];
+      const colors = ['#38bdf8', '#f97316', '#0284c7', '#64748b'];
+      const svg = document.getElementById('balance-svg');
+      svg.innerHTML = labels.map((lb, i) => {
+        const y = 10 + i * 26;
+        const w = Math.round((vals[i] / 100) * 212);
+        return `
+          <text x="2" y="${y + 13}" font-size="11" font-weight="700" fill="#334155">${lb}</text>
+          <rect x="64" y="${y}" width="212" height="16" rx="7" fill="#eef2f6" />
+          <rect x="64" y="${y}" width="${w}" height="16" rx="7" fill="${colors[i]}" />
+          <text x="286" y="${y + 13}" font-size="11" font-weight="700" fill="#0f172a">${vals[i]}%</text>
+        `;
+      }).join('');
+    }
+
+    let currentFilter = 'all';
+    let selectedKey = '0-甲';
+
+    function selectCell(mIdx, stem, shouldScroll = false) {
+      selectedKey = `${mIdx}-${stem}`;
+      document.querySelectorAll('.hm-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.key === selectedKey);
+      });
+
+      const mInfo = MONTHS[mIdx];
+      const rule = getCellRule(mIdx, stem);
+      document.getElementById('d-code').textContent = `${mInfo.m} · ${stem}`;
+      document.getElementById('d-badges').innerHTML = `
+        <span class="badge">${mInfo.season}</span>
+        <span class="badge">${stem} (${STEM_EL[stem]})</span>
+        <span class="badge">지수 ${rule.heat}</span>
+      `;
+      document.getElementById('d-title').textContent = `${mInfo.m} · ${stem}일간 조후 판독`;
+      document.getElementById('d-yong').textContent = rule.yong;
+      document.getElementById('d-yong-desc').textContent = rule.desc;
+      document.getElementById('d-sub').textContent = rule.sub;
+      document.getElementById('d-warn').textContent = rule.warn;
+      document.getElementById('d-note').textContent =
+        `${mInfo.m} 기준 ${stem}일간은 조후 지수 ${rule.heat} 구간입니다. 원국 천간 투간과 대운 합충을 함께 대조하세요.`;
+      renderSVG(rule.bar);
+
+      if (shouldScroll && window.innerWidth <= 980) {
+        document.getElementById('detail-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function applyFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('#filter-bar .filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+
+      const matchStem = (stem) => {
+        if (filter === 'all') return true;
+        if (filter === 'yang' || filter === 'yin') return STEM_YY[stem] === filter;
+        return STEM_EL[stem] === filter;
+      };
+
+      document.querySelectorAll('#heatmap-table th[data-stem]').forEach(th => {
+        th.classList.toggle('dimmed', !matchStem(th.dataset.stem));
+      });
+      document.querySelectorAll('#heatmap-body td[data-stem]').forEach(td => {
+        td.classList.toggle('dimmed', !matchStem(td.dataset.stem));
+      });
+    }
+
+    const tbody = document.getElementById('heatmap-body');
+    MONTHS.forEach((mInfo, mIdx) => {
+      const tr = document.createElement('tr');
+      const cells = STEMS.map(stem => {
+        const rule = getCellRule(mIdx, stem);
+        const key = `${mIdx}-${stem}`;
+        const shortYong = rule.yong.split(' ')[0];
+        return `
+          <td data-stem="${stem}">
+            <button type="button" class="hm-btn ${heatClass(rule.heat)}" data-key="${key}" data-m="${mIdx}" data-stem="${stem}">
+              <span class="hm-yong">${shortYong}</span>
+              <span class="hm-score">${rule.heat}</span>
+            </button>
+          </td>
+        `;
+      }).join('');
+      tr.innerHTML = `<td class="month-cell">${mInfo.m}<small>${mInfo.season}</small></td>${cells}`;
+      tbody.appendChild(tr);
+    });
+
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hm-btn');
+      if (!btn) return;
+      selectCell(Number(btn.dataset.m), btn.dataset.stem, true);
+    });
+
+    document.getElementById('filter-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      applyFilter(btn.dataset.filter);
+    });
+
+    selectCell(0, '甲', false);
+  </script>
+</body>
+</html>
