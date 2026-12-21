@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사주 원국 조후 분석 &amp; 12개월×10천간 히트맵</title>
+  <style>
+    :root {
+      --bg: #f4f2ef;
+      --card: #ffffff;
+      --ink: #182230;
+      --muted: #5e6d82;
+      --line: #e2ddd7;
+      --accent: #0f4c81;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px 14px 48px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1420px; margin: 0 auto; }
+    header, .input-panel, .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    header {
+      padding: 14px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 800; }
+    header p { font-size: 0.82rem; color: var(--muted); }
+
+    .input-panel { padding: 14px 18px; margin-bottom: 12px; }
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(96px, 1fr)) auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .pillar-box {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pillar-box label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+    }
+    .pillar-2row { display: flex; flex-direction: column; gap: 5px; }
+    select {
+      width: 100%;
+      padding: 6px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
+    .run-btn {
+      padding: 0 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .run-btn:hover { opacity: 0.92; }
+
+    .won-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+    .pill {
+      background: #eef3f8;
+      color: var(--accent);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .panel { padding: 14px; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-head h2 { font-size: 0.98rem; font-weight: 800; }
+    .panel-head span { font-size: 0.75rem; color: var(--muted); background: #f4f2ef; padding: 3px 9px; border-radius: 999px; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; }
+    .lg-swatch { width: 14px; height: 11px; border-radius: 3px; border: 1px solid rgba(15,23,42,0.12); display: inline-block; vertical-align: middle; margin-right: 3px; }
+
+    .matrix-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.heatmap {
+      width: 100%;
+      min-width: 740px;
+      border-collapse: separate;
+      border-spacing: 4px;
+    }
+    table.heatmap th {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 7px 4px;
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    table.heatmap th.col-daymaster { background: #dbeafe; border-color: var(--accent); color: var(--accent); }
+    td.month-cell {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 8px;
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    td.month-cell.row-monthbranch { background: #dbeafe; border-color: var(--accent); color: var(--accent); }
+    td.month-cell small { display: block; font-size: 0.67rem; font-weight: 600; color: var(--muted); }
+
+    .hm-btn {
+      width: 100%;
+      min-height: 50px;
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      border-radius: 8px;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #0f172a;
+      font-family: inherit;
+    }
+    /* 원국 월지 × 일간 교차 셀만 점선 표시 */
+    .hm-btn.won-focus-cell {
+      outline: 2.5px dashed #0f4c81;
+      outline-offset: -2px;
+    }
+    .hm-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.32);
+    }
+    .hm-yong { font-size: 0.82rem; font-weight: 900; }
+    .hm-score { font-size: 0.65rem; font-weight: 700; opacity: 0.82; }
+
+    .heat-1 { background: #cfe8ff; }
+    .heat-2 { background: #e4f2ff; }
+    .heat-3 { background: #f3f6fa; }
+    .heat-4 { background: #fff3dc; }
+    .heat-5 { background: #ffd8c2; }
+
+    .detail { position: sticky; top: 14px; }
+    .detail h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 10px; }
+    .info-card {
+      background: #faf9f7;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .info-card .k { font-size: 0.73rem; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+    .info-card .v { font-size: 0.88rem; font-weight: 700; }
+    .info-card .d { font-size: 0.8rem; color: #334155; margin-top: 3px; }
+
+    .svg-panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      margin-top: 8px;
+    }
+    .svg-panel .k { font-size: 0.76rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .metric-guide {
+      margin-top: 10px;
+      border-top: 1px dashed var(--line);
+      padding-top: 8px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+    .metric-guide strong { color: var(--ink); }
+    .interp-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+
+    @media (max-width: 1040px) {
+      .pillar-grid { grid-template-columns: repeat(3, minmax(100px, 1fr)); }
+      .run-btn { grid-column: 1 / -1; height: 44px; }
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .detail { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>사주 원국 조후 분석 &amp; 12개월×10천간 히트맵</h1>
+        <p>시·일·월·년 원국 중심 조후 판독 (천간·지지 2행 입력 / 월지×일간 교차 셀 점선 표시)</p>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted);">icemnpe@naver.com</div>
+    </header>
+
+    <section class="input-panel" aria-label="사주 원국 및 대운 세운 입력">
+      <div class="pillar-grid" id="pillar-inputs"></div>
+      <div class="won-bar" id="won-bar"></div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. 월령 × 천간 조후 히트맵</h2>
+          <span>강조: 원국 월지·일간 / 점선: 월지×일간 교차 셀</span>
+        </div>
+        <div class="legend">
+          <span><i class="lg-swatch heat-1"></i>극한(85+)</span>
+          <span><i class="lg-swatch heat-2"></i>한랭(65~84)</span>
+          <span><i class="lg-swatch heat-3"></i>균형(45~64)</span>
+          <span><i class="lg-swatch heat-4"></i>온난(25~44)</span>
+          <span><i class="lg-swatch heat-5"></i>염열(&lt;25)</span>
+        </div>
+        <div class="matrix-scroll">
+          <table class="heatmap" id="heatmap-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">월령</th>
+                <th data-stem="甲">甲</th><th data-stem="乙">乙</th><th data-stem="丙">丙</th><th data-stem="丁">丁</th><th data-stem="戊">戊</th>
+                <th data-stem="己">己</th><th data-stem="庚">庚</th><th data-stem="辛">辛</th><th data-stem="壬">壬</th><th data-stem="癸">癸</th>
+              </tr>
+            </thead>
+            <tbody id="heatmap-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel detail" id="detail-panel" aria-live="polite">
+        <div class="panel-head">
+          <h2>2. 조후 판독 및 기운 밸런스</h2>
+          <span id="d-code">—</span>
+        </div>
+        <h3 id="d-title">판독 결과</h3>
+        <div class="info-card">
+          <div class="k">1차 조후 용신</div>
+          <div class="v" id="d-yong">—</div>
+          <div class="d" id="d-yong-desc">—</div>
+        </div>
+        <div class="info-card">
+          <div class="k">보조 글자 / 주의 포인트</div>
+          <div class="v" id="d-sub">—</div>
+          <div class="d" id="d-warn">—</div>
+        </div>
+        <div class="info-card">
+          <div class="k">대운 · 세운 참고 흐름</div>
+          <div class="d" id="d-luck">—</div>
+        </div>
+
+        <div class="svg-panel">
+          <div class="k">기운 밸런스 (0~100% 상대 지수)</div>
+          <svg id="balance-svg" viewBox="0 0 360 116" width="100%" height="116" role="img"></svg>
+          <div class="metric-guide">
+            <div><strong>한기:</strong> 계절·원국 기준 차가운 기운의 세기 (높을수록 해동·온기 우선)</div>
+            <div><strong>조후:</strong> 한난조습 불균형을 바로잡는 조후 용신의 시급도</div>
+            <div><strong>열기/건:</strong> 건조·과열 성향 (높을수록 수분·윤택 보충 및 과열 경계)</div>
+            <div><strong>제어:</strong> 과도한 세력이나 충·형을 다스리는 제극·조율 필요도</div>
+          </div>
+          <div class="interp-box" id="d-interp">—</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+    const BRANCHES = ['寅','卯','辰','巳','午','未','申','酉','戌','亥','子','丑'];
+    const STEM_EL = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
+    const BRANCH_EL = { '寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水','子':'水','丑':'土' };
+
+    const MONTHS = [
+      { m: '1월 寅', season: '초봄·여한', baseHeat: 84 },
+      { m: '2월 卯', season: '중봄·온화', baseHeat: 60 },
+      { m: '3월 辰', season: '늦봄·습토', baseHeat: 48 },
+      { m: '4월 巳', season: '초여름·조열', baseHeat: 24 },
+      { m: '5월 午', season: '한여름·극열', baseHeat: 10 },
+      { m: '6월 未', season: '늦여름·조토', baseHeat: 18 },
+      { m: '7월 申', season: '초가을·서늘', baseHeat: 56 },
+      { m: '8월 酉', season: '중가을·냉량', baseHeat: 66 },
+      { m: '9월 戌', season: '늦가을·건조', baseHeat: 50 },
+      { m: '10월 亥', season: '초겨울·한습', baseHeat: 88 },
+      { m: '11월 子', season: '한겨울·극한', baseHeat: 96 },
+      { m: '12월 丑', season: '늦겨울·동토', baseHeat: 92 }
+    ];
+
+    const PILLAR_DEFS = [
+      { key: 'hour', label: '시주', s: '壬', b: '辰' },
+      { key: 'day', label: '일주', s: '丙', b: '午' },
+      { key: 'month', label: '월주', s: '甲', b: '未' },
+      { key: 'year', label: '년주', s: '丙', b: '寅' },
+      { key: 'daeun', label: '대운', s: '戊', b: '戌' },
+      { key: 'saeun', label: '세운', s: '丙', b: '午' }
+    ];
+
+    document.getElementById('pillar-inputs').innerHTML = PILLAR_DEFS.map(p => `
+      <div class="pillar-box">
+        <label for="${p.key}-s">${p.label}</label>
+        <div class="pillar-2row">
+          <select id="${p.key}-s" aria-label="${p.label} 천간">${STEMS.map(x => `<option value="${x}" ${x===p.s?'selected':''}>${x}</option>`).join('')}</select>
+          <select id="${p.key}-b" aria-label="${p.label} 지지">${BRANCHES.map(x => `<option value="${x}" ${x===p.b?'selected':''}>${x}</option>`).join('')}</select>
+        </div>
+      </div>
+    `).join('') + `<button type="button" class="run-btn" id="run-btn">조후 분석</button>`;
+
+    function getPillars() {
+      const get = (k) => ({ s: document.getElementById(`${k}-s`).value, b: document.getElementById(`${k}-b`).value });
+      return {
+        hour: get('hour'),
+        day: get('day'),
+        month: get('month'),
+        year: get('year'),
+        daeun: get('daeun'),
+        saeun: get('saeun')
+      };
+    }
+
+    function getCellRule(monthIdx, stem) {
+      const mInfo = MONTHS[monthIdx];
+      const el = STEM_EL[stem];
+      const coldSeason = monthIdx >= 9 || monthIdx === 0;
+      const hotSeason = monthIdx >= 3 && monthIdx <= 5;
+      const heat = Math.min(99, Math.max(5, mInfo.baseHeat + (el === '火' ? -6 : el === '水' ? 4 : 0)));
+
+      let yong, sub, warn, desc, bar;
+      if (coldSeason) {
+        yong = el === '火' ? '壬 · 癸 (조후·균형)' : '丙 · 丁 (해동·온기)';
+        sub = el === '木' ? '癸·庚 조화' : el === '土' ? '丙·甲 배합' : '壬·甲 통명';
+        warn = '한랭 고립·무화(無火) 시 정체 주의';
+        desc = '겨울·초봄은 해동과 온기 확보가 최우선입니다.';
+        bar = [Math.min(98, heat), Math.min(98, heat + 4), 24, 45];
+      } else if (hotSeason) {
+        yong = el === '水' ? '丙 · 戊 (제어·조율)' : '壬 · 癸 (윤택·냉각)';
+        sub = el === '金' ? '壬·癸 세련' : el === '木' ? '癸·丁 균형' : '庚·癸 소통';
+        warn = '조열 과다·수분 고갈 시 과열·구설 주의';
+        desc = '여름철은 열기를 식히고 윤택을 확보하는 수기 조율이 핵심입니다.';
+        const coldness = Math.max(6, Math.min(22, Math.round(heat * 0.65)));
+        const dryness = Math.min(98, 100 - heat + 10);
+        bar = [coldness, Math.min(96, Math.max(55, 100 - heat + 6)), dryness, 55];
+      } else {
+        yong = el === '金' ? '丁 · 壬 (제련·세척)' : el === '土' ? '甲 · 丙 (소토·해동)' : '庚 · 丙 (조율·통명)';
+        sub = '월지 지장간 투간·합충 우선 확인';
+        warn = '오행 편중 및 충형으로 인한 용신 손상 주의';
+        desc = '춘추 환절기는 조후와 억부·격국 균형을 함께 봅니다.';
+        bar = [Math.max(20, Math.min(72, Math.round(heat * 0.85))), 62, Math.max(25, Math.min(75, 100 - heat + 5)), 72];
+      }
+      return { heat, yong, sub, warn, desc, bar };
+    }
+
+    function heatClass(score) {
+      if (score >= 85) return 'heat-1';
+      if (score >= 65) return 'heat-2';
+      if (score >= 45) return 'heat-3';
+      if (score >= 25) return 'heat-4';
+      return 'heat-5';
+    }
+
+    function clamp(n) { return Math.max(5, Math.min(99, Math.round(n))); }
+
+    function renderSVG(vals) {
+      const labels = ['한기', '조후', '열기/건', '제어'];
+      const colors = ['#38bdf8', '#f97316', '#ef4444', '#64748b'];
+      const svg = document.getElementById('balance-svg');
+      svg.innerHTML = labels.map((lb, i) => {
+        const y = 10 + i * 26;
+        const w = Math.round((vals[i] / 100) * 204);
+        return `
+          <text x="2" y="${y + 13}" font-size="11" font-weight="700" fill="#334155">${lb}</text>
+          <rect x="70" y="${y}" width="204" height="16" rx="7" fill="#eef2f6" />
+          <rect x="70" y="${y}" width="${w}" height="16" rx="7" fill="${colors[i]}" />
+          <text x="284" y="${y + 13}" font-size="11" font-weight="700" fill="#0f172a">${vals[i]}%</text>
+        `;
+      }).join('');
+    }
+
+    const tbody = document.getElementById('heatmap-body');
+    MONTHS.forEach((mInfo, mIdx) => {
+      const tr = document.createElement('tr');
+      const cells = STEMS.map(stem => {
+        const rule = getCellRule(mIdx, stem);
+        const shortYong = rule.yong.split(' ')[0];
+        return `
+          <td data-stem="${stem}" data-m="${mIdx}">
+            <button type="button" class="hm-btn ${heatClass(rule.heat)}" data-m="${mIdx}" data-stem="${stem}">
+              <span class="hm-yong">${shortYong}</span>
+              <span class="hm-score">${rule.heat}</span>
+            </button>
+          </td>
+        `;
+      }).join('');
+      tr.innerHTML = `<td class="month-cell" data-m="${mIdx}">${mInfo.m}<small>${mInfo.season}</small></td>${cells}`;
+      tbody.appendChild(tr);
+    });
+
+    let activeCell = null;
+
+    function analyzeAll(focusCell = null) {
+      const p = getPillars();
+      const monthIdx = BRANCHES.indexOf(p.month.b);
+      const dayStem = p.day.s;
+      const target = focusCell || { m: monthIdx, s: dayStem };
+      activeCell = target;
+
+      document.getElementById('won-bar').innerHTML = `
+        <span class="pill">원국</span>
+        <strong>시 ${p.hour.s}${p.hour.b} · 일 ${p.day.s}${p.day.b} · 월 ${p.month.s}${p.month.b} · 년 ${p.year.s}${p.year.b}</strong>
+        <span style="color:var(--muted); margin-left:auto;">참고: 대운 ${p.daeun.s}${p.daeun.b} / 세운 ${p.saeun.s}${p.saeun.b}</span>
+      `;
+
+      document.querySelectorAll('#heatmap-table th[data-stem]').forEach(th => {
+        th.classList.toggle('col-daymaster', th.dataset.stem === dayStem);
+      });
+      document.querySelectorAll('td.month-cell').forEach(td => {
+        td.classList.toggle('row-monthbranch', Number(td.dataset.m) === monthIdx);
+      });
+      document.querySelectorAll('.hm-btn').forEach(btn => {
+        const m = Number(btn.dataset.m);
+        const s = btn.dataset.stem;
+        btn.classList.toggle('active', m === activeCell.m && s === activeCell.s);
+        btn.classList.toggle('won-focus-cell', m === monthIdx && s === dayStem);
+      });
+
+      const mInfo = MONTHS[activeCell.m];
+      const baseRule = getCellRule(activeCell.m, activeCell.s);
+
+      const wonElList = [p.hour.b, p.day.b, p.month.b, p.year.b].map(b => BRANCH_EL[b]);
+      const fireCnt = wonElList.filter(e => e === '火').length;
+      const waterCnt = wonElList.filter(e => e === '水').length;
+      const metalCnt = wonElList.filter(e => e === '金').length;
+
+      const bar = [
+        clamp(baseRule.bar[0] + waterCnt * 4 - fireCnt * 3),
+        clamp(baseRule.bar[1]),
+        clamp(baseRule.bar[2] + fireCnt * 4 - waterCnt * 4),
+        clamp(baseRule.bar[3] + metalCnt * 4)
+      ];
+
+      const [coldV, johuV, heatV, ctrlV] = bar;
+      let interp = '';
+      if (heatV >= 75 && coldV <= 25) {
+        interp = `해석: 한기(${coldV}%)가 낮고 열기/건조(${heatV}%)가 높아 조열 성향이 두드러집니다. 수분·윤택 확보와 과열·구설 관리가 핵심입니다.`;
+      } else if (coldV >= 75 && heatV <= 35) {
+        interp = `해석: 한기(${coldV}%)가 강해 해동·온기(${johuV}%) 확보가 우선입니다. 초기 실행 지연과 냉습 정체를 경계하세요.`;
+      } else {
+        interp = `해석: 한기(${coldV}%)와 열기/건조(${heatV}%)의 편차가 중간권이며, 제어(${ctrlV}%) 지수에 따라 합충·격국 균형을 함께 보셔야 합니다.`;
+      }
+
+      document.getElementById('d-code').textContent = `${mInfo.m} · ${activeCell.s}`;
+      document.getElementById('d-title').textContent = `${mInfo.m} · ${activeCell.s}일간 조후 판독`;
+      document.getElementById('d-yong').textContent = baseRule.yong;
+      document.getElementById('d-yong-desc').textContent = baseRule.desc;
+      document.getElementById('d-sub').textContent = `보조: ${baseRule.sub}`;
+      document.getElementById('d-warn').textContent = `주의: ${baseRule.warn}`;
+      document.getElementById('d-luck').textContent = `대운 ${p.daeun.s}${p.daeun.b} · 세운 ${p.saeun.s}${p.saeun.b} (원국 조후 판단의 보조 참고용)`;
+      document.getElementById('d-interp').textContent = interp;
+      renderSVG(bar);
+    }
+
+    document.getElementById('run-btn').addEventListener('click', () => analyzeAll(null));
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.hm-btn');
+      if (!btn) return;
+      analyzeAll({ m: Number(btn.dataset.m), s: btn.dataset.stem });
+    });
+
+    analyzeAll(null);
+  </script>
+</body>
+</html>
