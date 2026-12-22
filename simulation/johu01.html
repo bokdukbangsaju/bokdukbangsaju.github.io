@@ -107,6 +107,30 @@
       font-size: 0.75rem;
     }
 
+    .mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
@@ -245,7 +269,7 @@
     <header>
       <div>
         <h1>사주 원국 조후 분석 &amp; 12개월×10천간 히트맵</h1>
-        <p>시·일·월·년 원국 중심 조후 판독 (천간·지지 2행 입력 / 월지×일간 교차 셀 점선 표시)</p>
+        <p>시·일·월·년 원국 중심 조후 판독 (월지×일간 교차 셀 점선 / 원국 고정·대운·세운 반영 모드)</p>
       </div>
       <div style="font-size:0.8rem; color:var(--muted);">icemnpe@naver.com</div>
     </header>
@@ -304,10 +328,16 @@
         </div>
 
         <div class="svg-panel">
-          <div class="k">기운 밸런스 (0~100% 상대 지수)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div class="k" style="margin-bottom:0;">기운 밸런스 (0~100% 상대 지수)</div>
+            <div class="mode-switch" role="group" aria-label="기운 밸런스 반영 모드">
+              <button type="button" class="mode-btn active" id="mode-won" data-mode="won">원국 고정</button>
+              <button type="button" class="mode-btn" id="mode-luck" data-mode="luck">대운·세운 반영</button>
+            </div>
+          </div>
           <svg id="balance-svg" viewBox="0 0 360 116" width="100%" height="116" role="img"></svg>
           <div class="metric-guide">
-            <div><strong>한기:</strong> 계절·원국 기준 차가운 기운의 세기 (높을수록 해동·온기 우선)</div>
+            <div><strong>한기:</strong> 계절·원국(및 선택 시 운) 기준 차가운 기운의 세기</div>
             <div><strong>조후:</strong> 한난조습 불균형을 바로잡는 조후 용신의 시급도</div>
             <div><strong>열기/건:</strong> 건조·과열 성향 (높을수록 수분·윤택 보충 및 과열 경계)</div>
             <div><strong>제어:</strong> 과도한 세력이나 충·형을 다스리는 제극·조율 필요도</div>
@@ -448,10 +478,16 @@
     });
 
     let activeCell = null;
+    let balanceMode = 'won'; // 'won' | 'luck'
+
+    function syncModeButtons() {
+      document.getElementById('mode-won').classList.toggle('active', balanceMode === 'won');
+      document.getElementById('mode-luck').classList.toggle('active', balanceMode === 'luck');
+    }
 
     function analyzeAll(focusCell = null) {
       const p = getPillars();
-      const monthIdx = BRANCHES.indexOf(p.month.b);
+      const monthIdx = Math.max(0, BRANCHES.indexOf(p.month.b));
       const dayStem = p.day.s;
       const target = focusCell || { m: monthIdx, s: dayStem };
       activeCell = target;
@@ -478,26 +514,49 @@
       const mInfo = MONTHS[activeCell.m];
       const baseRule = getCellRule(activeCell.m, activeCell.s);
 
-      const wonElList = [p.hour.b, p.day.b, p.month.b, p.year.b].map(b => BRANCH_EL[b]);
-      const fireCnt = wonElList.filter(e => e === '火').length;
-      const waterCnt = wonElList.filter(e => e === '水').length;
-      const metalCnt = wonElList.filter(e => e === '金').length;
+      const wonEls = [
+        STEM_EL[p.hour.s], BRANCH_EL[p.hour.b],
+        STEM_EL[p.day.s],  BRANCH_EL[p.day.b],
+        STEM_EL[p.month.s],BRANCH_EL[p.month.b],
+        STEM_EL[p.year.s], BRANCH_EL[p.year.b]
+      ];
+      const fireCnt = wonEls.filter(e => e === '火').length;
+      const waterCnt = wonEls.filter(e => e === '水').length;
+      const metalCnt = wonEls.filter(e => e === '金').length;
+
+      let luckDelta = [0, 0, 0, 0];
+      if (balanceMode === 'luck') {
+        const luckEls = [
+          STEM_EL[p.daeun.s], BRANCH_EL[p.daeun.b],
+          STEM_EL[p.saeun.s], BRANCH_EL[p.saeun.b]
+        ];
+        const luckFire = luckEls.filter(e => e === '火').length;
+        const luckWater = luckEls.filter(e => e === '水').length;
+        const luckMetal = luckEls.filter(e => e === '金').length;
+        luckDelta = [
+          (luckWater - luckFire) * 3,
+          (luckFire + luckWater) * 1,
+          (luckFire - luckWater) * 3,
+          luckMetal * 3
+        ];
+      }
 
       const bar = [
-        clamp(baseRule.bar[0] + waterCnt * 4 - fireCnt * 3),
-        clamp(baseRule.bar[1]),
-        clamp(baseRule.bar[2] + fireCnt * 4 - waterCnt * 4),
-        clamp(baseRule.bar[3] + metalCnt * 4)
+        clamp(baseRule.bar[0] + waterCnt * 2 - fireCnt * 2 + luckDelta[0]),
+        clamp(baseRule.bar[1] + luckDelta[1]),
+        clamp(baseRule.bar[2] + fireCnt * 2 - waterCnt * 2 + luckDelta[2]),
+        clamp(baseRule.bar[3] + metalCnt * 2 + luckDelta[3])
       ];
 
       const [coldV, johuV, heatV, ctrlV] = bar;
+      const modeLabel = balanceMode === 'won' ? '원국 고정 기준' : '대운·세운 반영 기준';
       let interp = '';
       if (heatV >= 75 && coldV <= 25) {
-        interp = `해석: 한기(${coldV}%)가 낮고 열기/건조(${heatV}%)가 높아 조열 성향이 두드러집니다. 수분·윤택 확보와 과열·구설 관리가 핵심입니다.`;
+        interp = `[${modeLabel}] 한기(${coldV}%)가 낮고 열기/건조(${heatV}%)가 높아 조열 성향이 두드러집니다. 수분·윤택 확보와 과열·구설 관리가 핵심입니다.`;
       } else if (coldV >= 75 && heatV <= 35) {
-        interp = `해석: 한기(${coldV}%)가 강해 해동·온기(${johuV}%) 확보가 우선입니다. 초기 실행 지연과 냉습 정체를 경계하세요.`;
+        interp = `[${modeLabel}] 한기(${coldV}%)가 강해 해동·온기(${johuV}%) 확보가 우선입니다. 초기 실행 지연과 냉습 정체를 경계하세요.`;
       } else {
-        interp = `해석: 한기(${coldV}%)와 열기/건조(${heatV}%)의 편차가 중간권이며, 제어(${ctrlV}%) 지수에 따라 합충·격국 균형을 함께 보셔야 합니다.`;
+        interp = `[${modeLabel}] 한기(${coldV}%)와 열기/건조(${heatV}%)의 편차가 중간권이며, 제어(${ctrlV}%) 지수에 따라 합충·격국 균형을 함께 보셔야 합니다.`;
       }
 
       document.getElementById('d-code').textContent = `${mInfo.m} · ${activeCell.s}`;
@@ -506,18 +565,30 @@
       document.getElementById('d-yong-desc').textContent = baseRule.desc;
       document.getElementById('d-sub').textContent = `보조: ${baseRule.sub}`;
       document.getElementById('d-warn').textContent = `주의: ${baseRule.warn}`;
-      document.getElementById('d-luck').textContent = `대운 ${p.daeun.s}${p.daeun.b} · 세운 ${p.saeun.s}${p.saeun.b} (원국 조후 판단의 보조 참고용)`;
+      document.getElementById('d-luck').textContent = `대운 ${p.daeun.s}${p.daeun.b} · 세운 ${p.saeun.s}${p.saeun.b} (${balanceMode === 'won' ? '현재 밸런스 미반영' : '현재 밸런스에 가중 반영 중'})`;
       document.getElementById('d-interp').textContent = interp;
       renderSVG(bar);
     }
 
     document.getElementById('run-btn').addEventListener('click', () => analyzeAll(null));
+    document.getElementById('month-b')?.addEventListener('change', () => analyzeAll(null));
+    document.getElementById('day-s')?.addEventListener('change', () => analyzeAll(null));
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        balanceMode = btn.dataset.mode;
+        syncModeButtons();
+        analyzeAll(activeCell);
+      });
+    });
+
     tbody.addEventListener('click', (e) => {
       const btn = e.target.closest('.hm-btn');
       if (!btn) return;
       analyzeAll({ m: Number(btn.dataset.m), s: btn.dataset.stem });
     });
 
+    syncModeButtons();
     analyzeAll(null);
   </script>
 </body>
