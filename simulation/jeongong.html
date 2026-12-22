@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오행·격국·대운 전공 및 직업군 가시화 대시보드</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f4c81;
+      --wood: #16a34a; --wood-bg: #dcfce7;
+      --fire: #dc2626; --fire-bg: #fee2e2;
+      --earth: #ca8a04; --earth-bg: #fef9c3;
+      --metal: #475569; --metal-bg: #f1f5f9;
+      --water: #0284c7; --water-bg: #e0f2fe;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 18px 16px 50px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+    header p { font-size: 0.84rem; color: var(--muted); }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .ctrl-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .summary-banner {
+      background: linear-gradient(135deg, #0f4c81, #1e3a8a);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .summary-banner h2 { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+    .summary-banner p { font-size: 0.86rem; opacity: 0.92; }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .summary-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 5px solid var(--line);
+    }
+    .card.wood { border-top-color: var(--wood); }
+    .card.fire { border-top-color: var(--fire); }
+    .card.earth { border-top-color: var(--earth); }
+    .card.metal { border-top-color: var(--metal); }
+    .card.water { border-top-color: var(--water); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .el-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .el-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .wood .el-chip { background: var(--wood-bg); color: #166534; }
+    .fire .el-chip { background: var(--fire-bg); color: #991b1b; }
+    .earth .el-chip { background: var(--earth-bg); color: #854d0e; }
+    .metal .el-chip { background: var(--metal-bg); color: #1e293b; }
+    .water .el-chip { background: var(--water-bg); color: #075985; }
+
+    .score-wrap { text-align: right; }
+    .score-num { font-size: 1.05rem; font-weight: 900; color: var(--accent); }
+    .score-bar {
+      width: 110px;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .score-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .wood .score-fill { background: var(--wood); }
+    .fire .score-fill { background: var(--fire); }
+    .earth .score-fill { background: var(--earth); }
+    .metal .score-fill { background: var(--metal); }
+    .water .score-fill { background: var(--water); }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.79rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+    }
+    .tag.highlight {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+      font-weight: 800;
+    }
+    .advice-box {
+      margin-top: auto;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      color: #334155;
+    }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>오행 · 격국 · 대운 전공 및 직업군 가시화</h1>
+        <p>오행 학과·직업 분류표를 기반으로 격국(십신) 및 대운 흐름에 따른 진로 적합도를 시각화합니다.</p>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted);">제이쌤의 하루한장 명리 · 진로 참고용</div>
+    </header>
+
+    <section class="controls" aria-label="필터 선택">
+      <div class="ctrl-group">
+        <label for="el-filter">오행 선택</label>
+        <select id="el-filter">
+          <option value="ALL">전체 오행 보기 (木·火·土·金·水)</option>
+          <option value="木">木 (목) - 성장·교육·기획</option>
+          <option value="火">火 (화) - IT·방송·에너지</option>
+          <option value="土">土 (토) - 부동산·건설·중재</option>
+          <option value="金">金 (금) - 법·의료·금융·기계</option>
+          <option value="水">水 (수) - 유통·어학·복지·해양</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="gyeok-filter">격국 (십신 중심)</label>
+        <select id="gyeok-filter">
+          <option value="정관">정관격 (행정·안정·조직)</option>
+          <option value="편관">편관격 (권력·의료·법집행)</option>
+          <option value="정인">정인격 (학문·교육·자격증)</option>
+          <option value="편인">편인격 (연구·IT·예술·특수기술)</option>
+          <option value="식신">식신격 (전문기술·요식·생산)</option>
+          <option value="상관">상관격 (언론·방송·디자인·기획)</option>
+          <option value="정재">정재격 (금융·회계·안정적 사업)</option>
+          <option value="편재">편재격 (유통·무역·부동산·투자)</option>
+          <option value="비견">비견격 (독립·전문직·공동사업)</option>
+          <option value="겁재">겁재격 (경쟁·영업·스포츠·창업)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="daeun-filter">대운 흐름 (보완 기운)</label>
+        <select id="daeun-filter">
+          <option value="木">木 대운 (확장·교육·신규 기획)</option>
+          <option value="火">火 대운 (홍보·IT·활동성 강화)</option>
+          <option value="土">土 대운 (부동산·기반 다지기·중재)</option>
+          <option value="金">金 대운 (자격·결실·정리·금융)</option>
+          <option value="水">水 대운 (유통·해외·지식·유연성)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="search-input">전공 / 직업 키워드 검색</label>
+        <input type="text" id="search-input" placeholder="예: 부동산, 컴퓨터, 의사, 디자인..." />
+      </div>
+    </section>
+
+    <section class="summary-banner" id="summary-banner"></section>
+    <main class="grid" id="card-grid"></main>
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        el: '木', key: 'wood', name: '목(木) 계열', trait: '성장 · 교육 · 기획 · 생명',
+        majors: ['문과/인문계열', '교육계열(유아·초등·특수)', '행정학과', '경영학과', '의류/패션디자인', '생명과학/생물공학', '원예/조경/산림', '문헌정보학과', '유전공학'],
+        jobs: ['교수/교사/학원강사', '교육행정/출판/서적', '도서관/사서', '패션/의류/섬유', '목재/가구/인테리어', '조경/화훼/과수원', '문구/제지/인쇄', '공무원/행정직', '생명/제약 연구', '청소년 상담/지도'],
+        gyeokBoost: { '정인': 20, '정관': 14, '식신': 10, '비견': 8 }
+      },
+      {
+        el: '火', key: 'fire', name: '화(火) 계열', trait: 'IT · 방송 · 표현 · 에너지',
+        majors: ['컴퓨터공학과', '전기/전자공학과', '반도체/통신공학과', '언론방송/신문방송', '연극영화/연기', '광고홍보학과', '시각/산업디자인', '미용/뷰티학과', '심리상담/철학'],
+        jobs: ['IT/소프트웨어/반도체', '방송/언론/아나운서', '연예/예술/모델/사진', '광고/마케팅/이벤트', '조명/전기/전자', '에너지/난방/주유소', '화장품/미용/패션', '요식(불 사용)/제과', '발명가/연구소/상담'],
+        gyeokBoost: { '상관': 22, '편인': 18, '편재': 10, '겁재': 12 }
+      },
+      {
+        el: '土', key: 'earth', name: '토(土) 계열', trait: '부동산 · 건설 · 기반 · 중재',
+        majors: ['부동산학과', '토목공학과', '건축공학과', '건축설계/디자인', '지리/지질학과', '농대/축산/식품영양', '한의대/약학', '체육대/유도/레저', '종교/철학/민속학'],
+        jobs: ['부동산/공인중개사', '감정평가사/분양/개발', '건축/토목/인테리어', '건설교통부/주택관리', '농업/축산/식품/식당', '한의사/약사/한약업', '종교인/철학/민속신앙', '중재/협상/로비스트', '헬스트레이너/체육관'],
+        gyeokBoost: { '편재': 20, '정재': 16, '정인': 12, '비견': 12 }
+      },
+      {
+        el: '金', key: 'metal', name: '금(金) 계열', trait: '법률 · 의료 · 금융 · 기계',
+        majors: ['법학과/경찰행정', '금융/회계/세무학과', '의대/치대/수의대', '간호/보건/물리치료', '기계/자동차/금속공학', '금속공예/보석디자인', '군사/사관학교', '철도/환경공학'],
+        jobs: ['판사/검사/변호사', '경찰/군인/교도관/감사원', '의사/치과의사/수의사', '간호사/물리치료사', '금융/은행/회계사/세무사', '기계/자동차/철강/조선', '금속/보석/귀금속', '변리사/무역/보험계리', '보안/경비/철도'],
+        gyeokBoost: { '편관': 24, '정관': 18, '정재': 18, '겁재': 10 }
+      },
+      {
+        el: '水', key: 'water', name: '수(水) 계열', trait: '유통 · 어학 · 복지 · 해양',
+        majors: ['어학/외국어/통번역', '관광경영/호텔경영', '유통/무역학과', '해양/수산/해운대', '사회복지/아동복지', '유아교육학과', '음악대학/성악/작곡', '의료관광/비서학과'],
+        jobs: ['무역/유통/물류/운송', '해운/선박/원양어업', '수산/냉동/빙과/정수기', '주류/음료/카페/숙박', '호텔/관광가이드/여행사', '외교관/통역관/작가', '사회복지/실버/육아', '음악/가수/작곡/어학원', '보험/세탁/목욕업'],
+        gyeokBoost: { '편재': 18, '상관': 16, '편인': 14, '식신': 14 }
+      }
+    ];
+
+    const GYEOK_DESC = {
+      '정관': '조직·제도·자격 중심의 안정적 커리어에 강점이 있습니다.',
+      '편관': '위기 대응·법집행·의료·전문 권위 분야에서 두각을 나타냅니다.',
+      '정인': '학문·교육·자격증 취득 및 장기적 전문성 축적에 유리합니다.',
+      '편인': '연구개발·IT·특수기술·예술·상담 등 독창적 분야에 적합합니다.',
+      '식신': '꾸준한 생산·기술력·콘텐츠·요식 등 전문 기능으로 성과를 냅니다.',
+      '상관': '표현력·기획·언론·방송·디자인 등 아이디어 발산에 강합니다.',
+      '정재': '금융·회계·부동산 관리 등 안정적 수익 구조 구축에 유리합니다.',
+      '편재': '유통·무역·투자·사업 확장 등 넓은 무대와 기동성이 빛납니다.',
+      '비견': '독립성·전문직·공동 프로젝트에서 주도권을 발휘합니다.',
+      '겁재': '경쟁 환경·영업·스포츠·창업 등 돌파력이 요구되는 곳에 맞습니다.'
+    };
+
+    const elFilter = document.getElementById('el-filter');
+    const gyeokFilter = document.getElementById('gyeok-filter');
+    const daeunFilter = document.getElementById('daeun-filter');
+    const searchInput = document.getElementById('search-input');
+    const grid = document.getElementById('card-grid');
+    const banner = document.getElementById('summary-banner');
+
+    function render() {
+      const selectedEl = elFilter.value;
+      const gyeok = gyeokFilter.value;
+      const daeun = daeunFilter.value;
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      const scored = DATA.map(item => {
+        let score = 55;
+        if (item.gyeokBoost[gyeok]) score += item.gyeokBoost[gyeok];
+        if (item.el === daeun) score += 18;
+        if (selectedEl === item.el) score += 10;
+        score = Math.min(98, score);
+        return { ...item, score };
+      });
+
+      const filtered = scored
+        .filter(item => selectedEl === 'ALL' || item.el === selectedEl)
+        .filter(item => {
+          if (!keyword) return true;
+          const allText = [...item.majors, ...item.jobs, item.name, item.trait].join(' ').toLowerCase();
+          return allText.includes(keyword);
+        })
+        .sort((a, b) => b.score - a.score);
+
+      const top = filtered[0] || scored[0];
+      banner.innerHTML = `
+        <div>
+          <h2>${gyeok}격 × ${daeun} 대운 추천 방향: ${top ? top.name : '검색 결과 없음'}</h2>
+          <p>${GYEOK_DESC[gyeok]} 현재 대운(${daeun})의 기운과 결합된 진로를 우선 확인해 보세요.</p>
+        </div>
+        <div class="badge-group">
+          <span class="summary-badge">격국: ${gyeok}격</span>
+          <span class="summary-badge">대운: ${daeun}</span>
+          <span class="summary-badge">표시 계열: ${filtered.length}개</span>
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted); background:#fff; border-radius:14px; border:1px solid var(--line);">검색어에 맞는 전공·직업군이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const majorTags = item.majors.map(m => {
+          const hl = keyword && m.toLowerCase().includes(keyword) ? 'highlight' : '';
+          return `<span class="tag ${hl}">${m}</span>`;
+        }).join('');
+        const jobTags = item.jobs.map(j => {
+          const hl = keyword && j.toLowerCase().includes(keyword) ? 'highlight' : '';
+          return `<span class="tag ${hl}">${j}</span>`;
+        }).join('');
+        const daeunNote = item.el === daeun
+          ? `현재 선택한 <strong>${daeun} 대운</strong>과 일치하여 실전 활용도 및 확장성이 높습니다.`
+          : `${gyeok}격 기준으로 보조 조합으로 활용하거나 융합 전공(예: ${item.el} + ${daeun})을 추천합니다.`;
+
+        return `
+          <article class="card ${item.key}">
+            <div class="card-head">
+              <div>
+                <div class="el-title">${item.name} <span class="el-chip">${item.trait}</span></div>
+              </div>
+              <div class="score-wrap">
+                <div class="score-num">적합도 ${item.score}%</div>
+                <div class="score-bar"><div class="score-fill" style="width:${item.score}%"></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="section-label">관련 학과 · 전공</div>
+              <div class="tags">${majorTags}</div>
+            </div>
+            <div>
+              <div class="section-label">추천 직업군</div>
+              <div class="tags">${jobTags}</div>
+            </div>
+            <div class="advice-box">${daeunNote}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    elFilter.addEventListener('change', render);
+    gyeokFilter.addEventListener('change', render);
+    daeunFilter.addEventListener('change', render);
+    searchInput.addEventListener('input', render);
+
+    render();
+  </script>
+</body>
+</html>
