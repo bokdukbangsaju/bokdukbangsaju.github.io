@@ -25,18 +25,22 @@
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
-        /* 이미지 반응형 스타일 추가 */
-        .sinsal-image-container {
+        /* 하단 텍스트 폭과 동일하게 맞추는 이미지 스타일 */
+        .container .sinsal-image-container {
             width: 100%;
-            margin-bottom: 25px;
+            max-width: 100%;
+            margin: 0 0 25px 0;
+            overflow: hidden;
             text-align: center;
         }
-        .sinsal-image-container img {
-            max-width: 100%;
-            height: auto;
+        .container .sinsal-image-container img {
             display: block;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
             margin: 0 auto;
             border-radius: 6px;
+            box-sizing: border-box;
         }
         /* 대제목 스타일 (검은색 사각형 박스 형태) */
         h1.main-title {
@@ -121,7 +125,7 @@
         <!-- 대제목 -->
         <h1 class="main-title">■ 여름의 갑목</h1>
 
-        <!-- 이미지 추가 (container 내부, 반응형 적용) -->
+        <!-- 이미지 추가 (container 내부, 텍스트 폭과 동일) -->
         <div class="sinsal-image-container">
             <img src="https://bokdukbangsaju.github.io/image/image_gap_summer.png" alt="여름의 갑목">
         </div>
@@ -155,7 +159,7 @@
 무릇 용신이 너무 많으면 극제해서는 안 되고 설기하는 것이 묘하다."</div>
             </div>
             <div class="input-box"><span>[한자음뜻]</span>--</div>
-            <div class="input-box"><span>[강해]</span><br><br>한여름(5·6월) 갑목의 조후·용신 분기: 5월(오월)은 열기를 식히고 뿌리를 적시는 계수를 먼저 세우고 정화·경금을 잇는 편이 기본이며, 6월(미월)은 말복·기운 소진 맥락에서 정화·경금의 쓰임과 균형을 상대적으로 유연하게 봅니다.<br><br>2. 대운·세운 방위(동·북·서·화)의 극단적 명암: 정화를 쓰는 구조에서 화운으로 치달으면 목화성회로 소진·붕괴를 경계하고, 금운(서방)으로 흐르면 상관우살의 충돌을 조심하며, 비겁·인성 계열인 동방·북방 흐름을 유리하게 봅니다.<br><br>3. 용신 과다 시 설기 우선: 용신이 여러 개 겹쳐 무겁게 작용할 때는 억지로 누르기보다 기운을 빼서 소통시키는 설기(洩)가 해법이 됩니다.</div>
+            <div class="input-box"><span>[강해]</span><br><br>1. 한여름(5·6월) 갑목의 조후·용신 분기: 5월(오월)은 열기를 식히고 뿌리를 적시는 계수를 먼저 세우고 정화·경금을 잇는 편이 기본이며, 6월(미월)은 말복·기운 소진 맥락에서 정화·경금의 쓰임과 균형을 상대적으로 유연하게 봅니다.<br><br>2. 대운·세운 방위(동·북·서·화)의 극단적 명암: 정화를 쓰는 구조에서 화운으로 치달으면 목화성회로 소진·붕괴를 경계하고, 금운(서방)으로 흐르면 상관우살의 충돌을 조심하며, 비겁·인성 계열인 동방·북방 흐름을 유리하게 봅니다.<br><br>3. 용신 과다 시 설기 우선: 용신이 여러 개 겹쳐 무겁게 작용할 때는 억지로 누르기보다 기운을 빼서 소통시키는 설기(洩)가 해법이 됩니다.</div>
             <hr class="divider">
         </div>
 
