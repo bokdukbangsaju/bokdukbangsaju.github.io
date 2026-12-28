@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>사주 원국 조후 분석 &amp; 12개월×10천간 히트맵</title>
+  <title>월지·일간 조후 분석 &amp; 12개월×10천간 히트맵</title>
   <style>
     :root {
       --bg: #f4f2ef;
@@ -12,200 +12,210 @@
       --muted: #5e6d82;
       --line: #e2ddd7;
       --accent: #0f4c81;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
       background: var(--bg);
       color: var(--ink);
-      padding: 16px 14px 48px;
-      line-height: 1.45;
+      padding: 12px 14px 36px;
+      line-height: 1.4;
     }
     .wrap { max-width: 1420px; margin: 0 auto; }
-    header, .input-panel, .panel {
+
+    header, .toolbar, .panel {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       box-shadow: var(--shadow);
     }
     header {
-      padding: 14px 20px;
-      margin-bottom: 12px;
+      padding: 10px 16px;
+      margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    header h1 { font-size: 1.2rem; font-weight: 800; }
-    header p { font-size: 0.82rem; color: var(--muted); }
+    header h1 { font-size: 1.08rem; font-weight: 800; }
+    header p { font-size: 0.78rem; color: var(--muted); }
 
-    .input-panel { padding: 14px 18px; margin-bottom: 12px; }
-    .pillar-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(96px, 1fr)) auto;
+    /* 슬림한 한 줄 선택 바 */
+    .toolbar {
+      padding: 9px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
-      align-items: stretch;
     }
-    .pillar-box {
+    .pick-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       background: #faf9f7;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      border-radius: 8px;
+      padding: 4px 8px 4px 10px;
     }
-    .pillar-box label {
+    .pick-item label {
       font-size: 0.76rem;
       font-weight: 800;
       color: var(--accent);
-      text-align: center;
+      white-space: nowrap;
     }
-    .pillar-2row { display: flex; flex-direction: column; gap: 5px; }
     select {
-      width: 100%;
-      padding: 6px 6px;
+      height: 30px;
+      min-width: 148px;
+      padding: 0 8px;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: 6px;
       background: #fff;
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--ink);
-      text-align: center;
     }
     .run-btn {
-      padding: 0 18px;
+      height: 38px;
+      padding: 0 14px;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--accent);
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.83rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
     .run-btn:hover { opacity: 0.92; }
 
-    .won-bar {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--line);
+    .won-meta {
+      margin-left: auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
-      font-size: 0.84rem;
+      gap: 6px;
+      font-size: 0.8rem;
     }
     .pill {
       background: #eef3f8;
       color: var(--accent);
       font-weight: 800;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: #475569;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .mode-btn.active {
-      background: var(--accent);
-      color: #fff;
+      font-size: 0.72rem;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);
-      gap: 14px;
+      grid-template-columns: minmax(0, 1.9fr) minmax(310px, 340px);
+      gap: 12px;
       align-items: start;
     }
-    .panel { padding: 14px; }
+    .panel { padding: 12px 14px; }
     .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
-    .panel-head h2 { font-size: 0.98rem; font-weight: 800; }
-    .panel-head span { font-size: 0.75rem; color: var(--muted); background: #f4f2ef; padding: 3px 9px; border-radius: 999px; }
+    .panel-head h2 { font-size: 0.94rem; font-weight: 800; }
+    .panel-head span {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #f4f2ef;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
 
-    .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; }
-    .lg-swatch { width: 14px; height: 11px; border-radius: 3px; border: 1px solid rgba(15,23,42,0.12); display: inline-block; vertical-align: middle; margin-right: 3px; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .lg-swatch {
+      width: 12px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
 
     .matrix-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.heatmap {
       width: 100%;
-      min-width: 740px;
+      min-width: 700px;
       border-collapse: separate;
-      border-spacing: 4px;
+      border-spacing: 3px;
     }
     table.heatmap th {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      padding: 7px 4px;
+      padding: 5px 3px;
       background: #faf9f7;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 7px;
     }
-    table.heatmap th.col-daymaster { background: #dbeafe; border-color: var(--accent); color: var(--accent); }
+    table.heatmap th.col-daymaster {
+      background: #dbeafe;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
     td.month-cell {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
-      padding: 6px 8px;
+      padding: 5px 7px;
       background: #faf9f7;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 7px;
       white-space: nowrap;
     }
-    td.month-cell.row-monthbranch { background: #dbeafe; border-color: var(--accent); color: var(--accent); }
-    td.month-cell small { display: block; font-size: 0.67rem; font-weight: 600; color: var(--muted); }
+    td.month-cell.row-monthbranch {
+      background: #dbeafe;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    td.month-cell small {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
 
     .hm-btn {
       width: 100%;
-      min-height: 50px;
+      min-height: 44px;
       border: 1.5px solid rgba(15, 23, 42, 0.08);
-      border-radius: 8px;
-      padding: 4px;
+      border-radius: 7px;
+      padding: 3px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
       color: #0f172a;
       font-family: inherit;
     }
-    /* 원국 월지 × 일간 교차 셀만 점선 표시 */
     .hm-btn.won-focus-cell {
-      outline: 2.5px dashed #0f4c81;
+      outline: 2px dashed #0f4c81;
       outline-offset: -2px;
     }
     .hm-btn.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.32);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.3);
     }
-    .hm-yong { font-size: 0.82rem; font-weight: 900; }
-    .hm-score { font-size: 0.65rem; font-weight: 700; opacity: 0.82; }
+    .hm-yong { font-size: 0.8rem; font-weight: 900; }
+    .hm-score { font-size: 0.63rem; font-weight: 700; opacity: 0.8; }
 
     .heat-1 { background: #cfe8ff; }
     .heat-2 { background: #e4f2ff; }
@@ -213,54 +223,56 @@
     .heat-4 { background: #fff3dc; }
     .heat-5 { background: #ffd8c2; }
 
-    .detail { position: sticky; top: 14px; }
-    .detail h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 10px; }
+    .detail { position: sticky; top: 12px; }
+    .detail h3 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
     .info-card {
       background: #faf9f7;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
     }
-    .info-card .k { font-size: 0.73rem; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
-    .info-card .v { font-size: 0.88rem; font-weight: 700; }
-    .info-card .d { font-size: 0.8rem; color: #334155; margin-top: 3px; }
+    .info-card .k { font-size: 0.7rem; font-weight: 800; color: var(--accent); margin-bottom: 1px; }
+    .info-card .v { font-size: 0.85rem; font-weight: 700; }
+    .info-card .d { font-size: 0.77rem; color: #334155; margin-top: 2px; }
 
     .svg-panel {
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 9px;
+      padding: 10px;
       background: #fff;
-      margin-top: 8px;
+      margin-top: 6px;
     }
-    .svg-panel .k { font-size: 0.76rem; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .svg-panel .k { font-size: 0.72rem; font-weight: 800; color: var(--accent); margin-bottom: 5px; }
     .metric-guide {
-      margin-top: 10px;
+      margin-top: 8px;
       border-top: 1px dashed var(--line);
-      padding-top: 8px;
+      padding-top: 7px;
       display: grid;
-      gap: 6px;
-      font-size: 0.78rem;
+      gap: 4px;
+      font-size: 0.74rem;
       color: #334155;
     }
     .metric-guide strong { color: var(--ink); }
     .interp-box {
-      margin-top: 8px;
-      padding: 9px 11px;
-      border-radius: 8px;
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
       background: #f8fafc;
       border-left: 3px solid var(--accent);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       color: var(--ink);
     }
 
-    @media (max-width: 1040px) {
-      .pillar-grid { grid-template-columns: repeat(3, minmax(100px, 1fr)); }
-      .run-btn { grid-column: 1 / -1; height: 44px; }
-    }
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .detail { position: static; }
+      .won-meta { margin-left: 0; width: 100%; }
+    }
+    @media (max-width: 600px) {
+      .pick-item { flex: 1 1 calc(50% - 6px); justify-content: space-between; }
+      select { min-width: 0; width: 100%; }
+      .run-btn { width: 100%; }
     }
   </style>
 </head>
@@ -268,22 +280,30 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>사주 원국 조후 분석 &amp; 12개월×10천간 히트맵</h1>
-        <p>시·일·월·년 원국 중심 조후 판독 (월지×일간 교차 셀 점선 / 원국 고정·대운·세운 반영 모드)</p>
+        <h1>월지·일간 조후 분석 &amp; 12개월×10천간 히트맵</h1>
+        <p>월지(계절)와 일간(주체) 기준 조후 용신 및 밸런스 판독</p>
       </div>
-      <div style="font-size:0.8rem; color:var(--muted);">icemnpe@naver.com</div>
+      <div style="font-size:0.76rem; color:var(--muted);">icemnpe@naver.com</div>
     </header>
 
-    <section class="input-panel" aria-label="사주 원국 및 대운 세운 입력">
-      <div class="pillar-grid" id="pillar-inputs"></div>
-      <div class="won-bar" id="won-bar"></div>
+    <section class="toolbar" aria-label="월지 및 일간 선택">
+      <div class="pick-item">
+        <label for="month-b">월지</label>
+        <select id="month-b" aria-label="월지"></select>
+      </div>
+      <div class="pick-item">
+        <label for="day-s">일간</label>
+        <select id="day-s" aria-label="일간"></select>
+      </div>
+      <button type="button" class="run-btn" id="run-btn">조후 분석</button>
+      <div class="won-meta" id="won-bar"></div>
     </section>
 
     <div class="layout">
       <section class="panel">
         <div class="panel-head">
           <h2>1. 월령 × 천간 조후 히트맵</h2>
-          <span>강조: 원국 월지·일간 / 점선: 월지×일간 교차 셀</span>
+          <span>강조: 선택 월지·일간 / 점선: 교차 셀</span>
         </div>
         <div class="legend">
           <span><i class="lg-swatch heat-1"></i>극한(85+)</span>
@@ -296,7 +316,7 @@
           <table class="heatmap" id="heatmap-table">
             <thead>
               <tr>
-                <th style="width:92px;">월령</th>
+                <th style="width:88px;">월령</th>
                 <th data-stem="甲">甲</th><th data-stem="乙">乙</th><th data-stem="丙">丙</th><th data-stem="丁">丁</th><th data-stem="戊">戊</th>
                 <th data-stem="己">己</th><th data-stem="庚">庚</th><th data-stem="辛">辛</th><th data-stem="壬">壬</th><th data-stem="癸">癸</th>
               </tr>
@@ -308,7 +328,7 @@
 
       <aside class="panel detail" id="detail-panel" aria-live="polite">
         <div class="panel-head">
-          <h2>2. 조후 판독 및 기운 밸런스</h2>
+          <h2>2. 조후 판독</h2>
           <span id="d-code">—</span>
         </div>
         <h3 id="d-title">판독 결과</h3>
@@ -323,24 +343,18 @@
           <div class="d" id="d-warn">—</div>
         </div>
         <div class="info-card">
-          <div class="k">대운 · 세운 참고 흐름</div>
-          <div class="d" id="d-luck">—</div>
+          <div class="k">판독 기준</div>
+          <div class="d" id="d-basis">—</div>
         </div>
 
         <div class="svg-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-            <div class="k" style="margin-bottom:0;">기운 밸런스 (0~100% 상대 지수)</div>
-            <div class="mode-switch" role="group" aria-label="기운 밸런스 반영 모드">
-              <button type="button" class="mode-btn active" id="mode-won" data-mode="won">원국 고정</button>
-              <button type="button" class="mode-btn" id="mode-luck" data-mode="luck">대운·세운 반영</button>
-            </div>
-          </div>
-          <svg id="balance-svg" viewBox="0 0 360 116" width="100%" height="116" role="img"></svg>
+          <div class="k">기운 밸런스 (0~100%)</div>
+          <svg id="balance-svg" viewBox="0 0 360 112" width="100%" height="112" role="img"></svg>
           <div class="metric-guide">
-            <div><strong>한기:</strong> 계절·원국(및 선택 시 운) 기준 차가운 기운의 세기</div>
-            <div><strong>조후:</strong> 한난조습 불균형을 바로잡는 조후 용신의 시급도</div>
-            <div><strong>열기/건:</strong> 건조·과열 성향 (높을수록 수분·윤택 보충 및 과열 경계)</div>
-            <div><strong>제어:</strong> 과도한 세력이나 충·형을 다스리는 제극·조율 필요도</div>
+            <div><strong>한기:</strong> 계절·일간 기준 차가운 기운</div>
+            <div><strong>조후:</strong> 한난조습 균형 용신 시급도</div>
+            <div><strong>열기/건:</strong> 건조·과열 성향(수분 보충 필요도)</div>
+            <div><strong>제어:</strong> 편중·과다를 다스리는 조율 필요도</div>
           </div>
           <div class="interp-box" id="d-interp">—</div>
         </div>
@@ -369,36 +383,16 @@
       { m: '12월 丑', season: '늦겨울·동토', baseHeat: 92 }
     ];
 
-    const PILLAR_DEFS = [
-      { key: 'hour', label: '시주', s: '壬', b: '辰' },
-      { key: 'day', label: '일주', s: '丙', b: '午' },
-      { key: 'month', label: '월주', s: '甲', b: '未' },
-      { key: 'year', label: '년주', s: '丙', b: '寅' },
-      { key: 'daeun', label: '대운', s: '戊', b: '戌' },
-      { key: 'saeun', label: '세운', s: '丙', b: '午' }
-    ];
+    const monthSelect = document.getElementById('month-b');
+    const daySelect = document.getElementById('day-s');
 
-    document.getElementById('pillar-inputs').innerHTML = PILLAR_DEFS.map(p => `
-      <div class="pillar-box">
-        <label for="${p.key}-s">${p.label}</label>
-        <div class="pillar-2row">
-          <select id="${p.key}-s" aria-label="${p.label} 천간">${STEMS.map(x => `<option value="${x}" ${x===p.s?'selected':''}>${x}</option>`).join('')}</select>
-          <select id="${p.key}-b" aria-label="${p.label} 지지">${BRANCHES.map(x => `<option value="${x}" ${x===p.b?'selected':''}>${x}</option>`).join('')}</select>
-        </div>
-      </div>
-    `).join('') + `<button type="button" class="run-btn" id="run-btn">조후 분석</button>`;
+    monthSelect.innerHTML = BRANCHES.map((b, i) =>
+      `<option value="${b}" ${b === '未' ? 'selected' : ''}>${MONTHS[i].m} (${BRANCH_EL[b]})</option>`
+    ).join('');
 
-    function getPillars() {
-      const get = (k) => ({ s: document.getElementById(`${k}-s`).value, b: document.getElementById(`${k}-b`).value });
-      return {
-        hour: get('hour'),
-        day: get('day'),
-        month: get('month'),
-        year: get('year'),
-        daeun: get('daeun'),
-        saeun: get('saeun')
-      };
-    }
+    daySelect.innerHTML = STEMS.map(s =>
+      `<option value="${s}" ${s === '丙' ? 'selected' : ''}>${s} (${STEM_EL[s]})</option>`
+    ).join('');
 
     function getCellRule(monthIdx, stem) {
       const mInfo = MONTHS[monthIdx];
@@ -447,7 +441,7 @@
       const colors = ['#38bdf8', '#f97316', '#ef4444', '#64748b'];
       const svg = document.getElementById('balance-svg');
       svg.innerHTML = labels.map((lb, i) => {
-        const y = 10 + i * 26;
+        const y = 8 + i * 26;
         const w = Math.round((vals[i] / 100) * 204);
         return `
           <text x="2" y="${y + 13}" font-size="11" font-weight="700" fill="#334155">${lb}</text>
@@ -478,24 +472,21 @@
     });
 
     let activeCell = null;
-    let balanceMode = 'won'; // 'won' | 'luck'
-
-    function syncModeButtons() {
-      document.getElementById('mode-won').classList.toggle('active', balanceMode === 'won');
-      document.getElementById('mode-luck').classList.toggle('active', balanceMode === 'luck');
-    }
 
     function analyzeAll(focusCell = null) {
-      const p = getPillars();
-      const monthIdx = Math.max(0, BRANCHES.indexOf(p.month.b));
-      const dayStem = p.day.s;
+      const monthBranch = monthSelect.value;
+      const dayStem = daySelect.value;
+      const monthIdx = Math.max(0, BRANCHES.indexOf(monthBranch));
       const target = focusCell || { m: monthIdx, s: dayStem };
       activeCell = target;
 
+      const mEl = BRANCH_EL[monthBranch];
+      const dEl = STEM_EL[dayStem];
+
       document.getElementById('won-bar').innerHTML = `
-        <span class="pill">원국</span>
-        <strong>시 ${p.hour.s}${p.hour.b} · 일 ${p.day.s}${p.day.b} · 월 ${p.month.s}${p.month.b} · 년 ${p.year.s}${p.year.b}</strong>
-        <span style="color:var(--muted); margin-left:auto;">참고: 대운 ${p.daeun.s}${p.daeun.b} / 세운 ${p.saeun.s}${p.saeun.b}</span>
+        <span class="pill">기준</span>
+        <strong>${MONTHS[monthIdx].m} (${mEl}) · ${dayStem}일간 (${dEl})</strong>
+        <span style="color:var(--muted);">· 셀 클릭 시 비교</span>
       `;
 
       document.querySelectorAll('#heatmap-table th[data-stem]').forEach(th => {
@@ -513,74 +504,43 @@
 
       const mInfo = MONTHS[activeCell.m];
       const baseRule = getCellRule(activeCell.m, activeCell.s);
-
-      const wonEls = [
-        STEM_EL[p.hour.s], BRANCH_EL[p.hour.b],
-        STEM_EL[p.day.s],  BRANCH_EL[p.day.b],
-        STEM_EL[p.month.s],BRANCH_EL[p.month.b],
-        STEM_EL[p.year.s], BRANCH_EL[p.year.b]
-      ];
-      const fireCnt = wonEls.filter(e => e === '火').length;
-      const waterCnt = wonEls.filter(e => e === '水').length;
-      const metalCnt = wonEls.filter(e => e === '金').length;
-
-      let luckDelta = [0, 0, 0, 0];
-      if (balanceMode === 'luck') {
-        const luckEls = [
-          STEM_EL[p.daeun.s], BRANCH_EL[p.daeun.b],
-          STEM_EL[p.saeun.s], BRANCH_EL[p.saeun.b]
-        ];
-        const luckFire = luckEls.filter(e => e === '火').length;
-        const luckWater = luckEls.filter(e => e === '水').length;
-        const luckMetal = luckEls.filter(e => e === '金').length;
-        luckDelta = [
-          (luckWater - luckFire) * 3,
-          (luckFire + luckWater) * 1,
-          (luckFire - luckWater) * 3,
-          luckMetal * 3
-        ];
-      }
+      const cellEl = STEM_EL[activeCell.s];
+      const selMonthEl = BRANCH_EL[monthBranch];
 
       const bar = [
-        clamp(baseRule.bar[0] + waterCnt * 2 - fireCnt * 2 + luckDelta[0]),
-        clamp(baseRule.bar[1] + luckDelta[1]),
-        clamp(baseRule.bar[2] + fireCnt * 2 - waterCnt * 2 + luckDelta[2]),
-        clamp(baseRule.bar[3] + metalCnt * 2 + luckDelta[3])
+        clamp(baseRule.bar[0] + (selMonthEl === '水' ? 4 : selMonthEl === '火' ? -4 : 0) + (cellEl === '水' ? 2 : cellEl === '火' ? -2 : 0)),
+        clamp(baseRule.bar[1]),
+        clamp(baseRule.bar[2] + (selMonthEl === '火' ? 4 : selMonthEl === '水' ? -4 : 0) + (cellEl === '火' ? 2 : cellEl === '水' ? -2 : 0)),
+        clamp(baseRule.bar[3] + (cellEl === '金' ? 4 : 0))
       ];
 
       const [coldV, johuV, heatV, ctrlV] = bar;
-      const modeLabel = balanceMode === 'won' ? '원국 고정 기준' : '대운·세운 반영 기준';
       let interp = '';
       if (heatV >= 75 && coldV <= 25) {
-        interp = `[${modeLabel}] 한기(${coldV}%)가 낮고 열기/건조(${heatV}%)가 높아 조열 성향이 두드러집니다. 수분·윤택 확보와 과열·구설 관리가 핵심입니다.`;
+        interp = `한기(${coldV}%)가 낮고 열기/건조(${heatV}%)가 높아 조열 성향이 두드러집니다. 수분·윤택 확보가 핵심입니다.`;
       } else if (coldV >= 75 && heatV <= 35) {
-        interp = `[${modeLabel}] 한기(${coldV}%)가 강해 해동·온기(${johuV}%) 확보가 우선입니다. 초기 실행 지연과 냉습 정체를 경계하세요.`;
+        interp = `한기(${coldV}%)가 강해 해동·온기(${johuV}%) 확보가 우선입니다. 냉습 정체를 경계하세요.`;
       } else {
-        interp = `[${modeLabel}] 한기(${coldV}%)와 열기/건조(${heatV}%)의 편차가 중간권이며, 제어(${ctrlV}%) 지수에 따라 합충·격국 균형을 함께 보셔야 합니다.`;
+        interp = `한기(${coldV}%)와 열기/건조(${heatV}%) 편차가 중간권이며, 제어(${ctrlV}%) 지수에 따라 균형을 보세요.`;
       }
 
       document.getElementById('d-code').textContent = `${mInfo.m} · ${activeCell.s}`;
-      document.getElementById('d-title').textContent = `${mInfo.m} · ${activeCell.s}일간 조후 판독`;
+      document.getElementById('d-title').textContent = `${mInfo.m} · ${activeCell.s}일간`;
       document.getElementById('d-yong').textContent = baseRule.yong;
       document.getElementById('d-yong-desc').textContent = baseRule.desc;
       document.getElementById('d-sub').textContent = `보조: ${baseRule.sub}`;
       document.getElementById('d-warn').textContent = `주의: ${baseRule.warn}`;
-      document.getElementById('d-luck').textContent = `대운 ${p.daeun.s}${p.daeun.b} · 세운 ${p.saeun.s}${p.saeun.b} (${balanceMode === 'won' ? '현재 밸런스 미반영' : '현재 밸런스에 가중 반영 중'})`;
+      document.getElementById('d-basis').textContent =
+        activeCell.m === monthIdx && activeCell.s === dayStem
+          ? `선택한 월지(${monthBranch}) × 일간(${dayStem}) 기준`
+          : `${mInfo.m} × ${activeCell.s} 비교 중 (선택: ${monthBranch} · ${dayStem})`;
       document.getElementById('d-interp').textContent = interp;
       renderSVG(bar);
     }
 
     document.getElementById('run-btn').addEventListener('click', () => analyzeAll(null));
-    document.getElementById('month-b')?.addEventListener('change', () => analyzeAll(null));
-    document.getElementById('day-s')?.addEventListener('change', () => analyzeAll(null));
-
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        balanceMode = btn.dataset.mode;
-        syncModeButtons();
-        analyzeAll(activeCell);
-      });
-    });
+    monthSelect.addEventListener('change', () => analyzeAll(null));
+    daySelect.addEventListener('change', () => analyzeAll(null));
 
     tbody.addEventListener('click', (e) => {
       const btn = e.target.closest('.hm-btn');
@@ -588,7 +548,6 @@
       analyzeAll({ m: Number(btn.dataset.m), s: btn.dataset.stem });
     });
 
-    syncModeButtons();
     analyzeAll(null);
   </script>
 </body>
