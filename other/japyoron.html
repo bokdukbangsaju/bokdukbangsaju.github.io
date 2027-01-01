@@ -1,316 +1,823 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>춘하추동 신사주학 - 사주 좌표법(座標法) 및 십신 정리</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#4f46e5',
-                        secondary: '#06b6d4',
-                        darkBg: '#0f172a',
-                        cardBg: '#1e293b'
-                    }
-                }
-            }
-        }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Pretendard', sans-serif; }
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 dark:bg-darkBg dark:text-slate-100 min-h-screen transition-colors duration-300">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>좌표법에 따른 12운성 · 십신 · 좌표론 통합 자료</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --indigo: #4f46e5;
+      --indigo-soft: #e0e7ff;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --emerald-soft: #dcfce7;
+      --emerald-ink: #166534;
+      --rose-soft: #ffe4e6;
+      --rose-ink: #9f1239;
+      --cyan-soft: #cffafe;
+      --cyan-ink: #155e75;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 18px 16px 56px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
 
-    <!-- 상단 네비게이션 헤더 -->
-    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-cardBg/80 border-b border-slate-200 dark:border-slate-700 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-500 to-cyan-500 bg-clip-text text-transparent">
-                사주 좌표법 (座標法) 마스터
-            </h1>
-            <nav class="hidden md:flex space-x-6 text-sm font-medium">
-                <a href="#concept" class="hover:text-indigo-500 transition">좌표법 개요</a>
-                <a href="#pillars" class="hover:text-indigo-500 transition">년·월·일·시 위치</a>
-                <a href="#ten-gods" class="hover:text-indigo-500 transition">십신 위치별 심층 해석</a>
-                <a href="#examples" class="hover:text-indigo-500 transition">실전 예시</a>
-            </nav>
-            <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 transition" aria-label="테마 전환">
-                <svg id="theme-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-            </button>
-        </div>
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 900; color: var(--accent); }
+    header p { font-size: 0.82rem; color: var(--muted); }
+
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-head h2 { font-size: 1.08rem; font-weight: 900; color: var(--ink); }
+    .panel-head .hint { font-size: 0.82rem; color: var(--muted); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      vertical-align: top;
+      line-height: 1.48;
+    }
+    table.data-table th {
+      background: #1e293b;
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.data-table tbody tr:nth-child(even) { background: #f8fafc; }
+    table.data-table tbody tr:hover { background: #eff6ff; }
+    td.col-name { font-weight: 900; color: var(--accent); white-space: nowrap; text-align: center; }
+    td.col-desc { min-width: 220px; color: #334155; }
+    td.col-pillar { min-width: 150px; }
+
+    /* 좌표 입력 검색 */
+    .coord-input-table {
+      width: 100%;
+      max-width: 860px;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    .coord-input-table th, .coord-input-table td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .coord-input-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .coord-input-table td.row-label {
+      background: #fafbfc;
+      font-weight: 900;
+      color: var(--accent);
+      width: 104px;
+    }
+    .coord-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .coord-mini-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: left;
+    }
+    .coord-input-table select {
+      width: 100%;
+      padding: 6px 6px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: #fff;
+      color: var(--accent);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .result-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fafbfc;
+    }
+    .result-card h3 {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .result-line {
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .result-line:last-child { margin-bottom: 0; }
+    .result-line strong { color: #0f172a; }
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-right: 4px;
+    }
+    .tag.gold { background: var(--gold-soft); color: #92400e; }
+    .tag.green { background: var(--emerald-soft); color: var(--emerald-ink); }
+    .tag.indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .tag.rose { background: var(--rose-soft); color: var(--rose-ink); }
+    .tag.cyan { background: var(--cyan-soft); color: var(--cyan-ink); }
+
+    /* 좌표론 탭 스타일 */
+    .theory-banner {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .theory-banner .badge {
+      display: inline-block;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .theory-banner h3 { font-size: 1.35rem; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .theory-banner p { font-size: 0.88rem; color: #475569; max-width: 720px; margin: 0 auto; }
+
+    .theory-section { margin-bottom: 26px; }
+    .theory-section:last-child { margin-bottom: 0; }
+    .sec-title {
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+      margin-bottom: 12px;
+    }
+    .sec-title h4 { font-size: 1.05rem; font-weight: 900; color: #0f172a; }
+    .sec-title p { font-size: 0.8rem; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .info-card h5 { font-size: 0.96rem; font-weight: 900; color: var(--accent); margin-bottom: 6px; }
+    .info-card p { font-size: 0.85rem; color: #334155; }
+    .info-card ul { list-style: none; font-size: 0.83rem; color: #334155; margin-top: 6px; }
+    .info-card ul li { margin-bottom: 4px; }
+    .info-card ul li strong { color: #0f172a; }
+    .pillar-sub { font-size: 0.74rem; font-weight: 800; color: var(--indigo); }
+
+    .example-box {
+      background: #fff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .example-box:last-child { margin-bottom: 0; }
+    .example-box .ex-label { font-size: 0.76rem; font-weight: 800; color: var(--indigo); }
+    .example-box h5 { font-size: 0.96rem; font-weight: 900; color: #0f172a; margin: 2px 0 4px; }
+    .example-box .ex-struct { font-size: 0.8rem; color: #475569; margin-bottom: 6px; }
+    .example-box p { font-size: 0.85rem; color: #334155; }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>좌표법에 따른 십신 · 12운성 · 사주 좌표론</h1>
+        <p>좌표에 의한 12운성 · 좌표에 의한 십신 · 좌표 입력 검색 · 사주 좌표론 심층 정리</p>
+      </div>
+      <div style="font-size:0.78rem; color:var(--muted);">오프라인 단독 실행 (데이터 내장형)</div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-8 space-y-12">
-        <!-- 메인 배너 -->
-        <section class="text-center py-10 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-cyan-500/10 rounded-3xl border border-indigo-100 dark:border-slate-800">
-            <span class="px-3 py-1 text-xs font-semibold bg-indigo-500 text-white rounded-full uppercase tracking-wider">박청화 선생 춘하추동 신사주학</span>
-            <h2 class="text-3xl md:text-4xl font-extrabold mt-4 mb-3">사주 좌표법 및 십신 위치별 심층 정리</h2>
-            <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-sm md:text-base px-2">
-                사주 팔자의 8개 글자를 시간적·공간적·신체적·사회적 위치로 입체적 분석을 수행하는 명리학의 핵심 원리 및 위치별 통변 가이드입니다.
-            </p>
-        </section>
+    <nav class="tabs" role="tablist" aria-label="메인 탭">
+      <button type="button" class="tab-btn active" data-tab="unseong" role="tab">1. 좌표에 의한 12운성</button>
+      <button type="button" class="tab-btn" data-tab="sipsin" role="tab">2. 좌표에 의한 십신</button>
+      <button type="button" class="tab-btn" data-tab="search" role="tab">3. 좌표 입력 검색</button>
+      <button type="button" class="tab-btn" data-tab="theory" role="tab">4. 사주 좌표론 정리</button>
+    </nav>
 
-        <!-- 1. 사주 좌표법의 개요 -->
-        <section id="concept" class="space-y-6">
-            <div class="border-l-4 border-indigo-500 pl-4">
-                <h3 class="text-2xl font-bold">1. 사주 좌표법의 개요 및 특징</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400">평면적 오행·격국 해석을 넘어서는 3차원적 입체 분석 도구</p>
-            </div>
+    <section class="panel" id="panel-content" role="tabpanel"></section>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
-                    <h4 class="font-bold text-lg text-indigo-500 mb-2">① 정의 및 의의</h4>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        사주 좌표법은 사주 팔자의 8개 글자를 시간적·공간적·신체적·사회적 위치(년, 월, 일, 시)에 배치된 '좌표'로 나누어 입체적으로 분석하는 실전 명리학의 핵심 도구입니다.
-                    </p>
-                </div>
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
-                    <h4 class="font-bold text-lg text-indigo-500 mb-2">② 해석적 유용성</h4>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        전통 명리학의 평면적인 오행 과불급이나 격국·용신 중심의 2차원적 해석 한계를 극복합니다. 팔자의 특정 성분(육친/십신)이 '있어야 할 제자리에 위치해 있는가'를 판별하여 사주의 구조를 신속하게 파악합니다.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. 년·월·일·시 좌표의 해석 -->
-        <section id="pillars" class="space-y-6">
-            <div class="border-l-4 border-cyan-500 pl-4">
-                <h3 class="text-2xl font-bold">2. 년(年)·월(月)·일(日)·시(時) 좌표별 공간·시간·육친 해석</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400">각 사주 기둥이 가진 고유 영역의 의미 체계</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- 년주 -->
-                <div class="bg-white dark:bg-cardBg p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs text-indigo-500 font-bold">근(根) · 대과거</span>
-                        <h4 class="font-bold text-lg mt-1 mb-2">년주 (年柱)</h4>
-                        <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                            <li><strong>시간:</strong> 대과거, 초년기 (초·중학 시절)</li>
-                            <li><strong>공간:</strong> 조상 터전, 집터, 뒤뜰/후원</li>
-                            <li><strong>육친/신체:</strong> 조상, 선조, 머리(頭)·정신</li>
-                        </ul>
-                    </div>
-                </div>
-                <!-- 월주 -->
-                <div class="bg-white dark:bg-cardBg p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs text-indigo-500 font-bold">묘(苗) · 근과거/현재완료</span>
-                        <h4 class="font-bold text-lg mt-1 mb-2">월주 (月柱)</h4>
-                        <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                            <li><strong>시간:</strong> 근과거, 청년기</li>
-                            <li><strong>공간:</strong> 핵심 활동 운동장, 집안, 주방</li>
-                            <li><strong>육친/신체:</strong> 부모, 형제자매, 어깨·가슴(胸)</li>
-                        </ul>
-                    </div>
-                </div>
-                <!-- 일주 -->
-                <div class="bg-white dark:bg-cardBg p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs text-indigo-500 font-bold">화(華) · 현재</span>
-                        <h4 class="font-bold text-lg mt-1 mb-2">일주 (日柱)</h4>
-                        <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                            <li><strong>시간:</strong> 장년기, 근접한 현재</li>
-                            <li><strong>공간:</strong> 나의 거처, 안방, 개인 중심</li>
-                            <li><strong>육친/신체:</strong> 나 자신, 배우자, 몸통·복부(腹)</li>
-                        </ul>
-                    </div>
-                </div>
-                <!-- 시주 -->
-                <div class="bg-white dark:bg-cardBg p-5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs text-indigo-500 font-bold">실(實) · 미래</span>
-                        <h4 class="font-bold text-lg mt-1 mb-2">시주 (時柱)</h4>
-                        <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                            <li><strong>시간:</strong> 미래, 말년기, 최종 결실</li>
-                            <li><strong>공간:</strong> 대문 밖, 도로, 노상, 베란다</li>
-                            <li><strong>육친/신체:</strong> 자식, 아랫사람, 하체·사지(足)</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. 십신의 위치별 심층 해석 -->
-        <section id="ten-gods" class="space-y-6">
-            <div class="border-l-4 border-indigo-500 pl-4">
-                <h3 class="text-2xl font-bold">3. 십신(十神)의 위치별 심층 해석</h3>
-                <p class="text-sm text-slate-500 dark:text-slate-400">10가지 십신이 년·월·일·시에 배치될 때 발생하는 환경적/상황적 작용</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- 비견 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 rounded-md">比肩</span>
-                    <h4 class="text-lg font-bold">비견 (比肩)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 소년기 주도성/성장성 우수, 교우관계 활발.</li>
-                        <li><strong>월(月):</strong> 부모·형제 자리 무리 형성, 유산 분탈 및 금전 희생.</li>
-                        <li><strong>일(日):</strong> 배우자 자리 위치하여 인연/건강 불안, 갈등 발생.</li>
-                        <li><strong>시(時):</strong> 말년 재물 소모, 타인과의 거래 시 희생 요소 발생.</li>
-                    </ul>
-                </div>
-                <!-- 겁재 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 rounded-md">劫財</span>
-                    <h4 class="text-lg font-bold">겁재 (劫財)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 강한 승부욕과 경쟁심, 독하고 강인한 성향.</li>
-                        <li><strong>월(月):</strong> 부모·형제 불화 인자, 가문 상속 분탈 및 희생.</li>
-                        <li><strong>일(日):</strong> 배우자 자리 불안정, 인연의 굴곡 발생.</li>
-                        <li><strong>시(時):</strong> 대문 밖 도둑 형태, 자식 관련 재산 소모 및 말년 희생.</li>
-                    </ul>
-                </div>
-                <!-- 식신 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 rounded-md">食神</span>
-                    <h4 class="text-lg font-bold">식신 (食神)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 조상대 재물 풍성, 유년기 의식주 혜택 풍족.</li>
-                        <li><strong>월(月):</strong> 부모 상속 우수 인자, 개인 재능 및 기술 발달.</li>
-                        <li><strong>일(日):</strong> 재물 생산 우수. 남명은 배우자와 유정, 여명은 남편 인연 약화.</li>
-                        <li><strong>시(時):</strong> 말년 장수 및 건강, 자식의 봉양으로 의식주 풍족.</li>
-                    </ul>
-                </div>
-                <!-- 상관 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 rounded-md">傷官</span>
-                    <h4 class="text-lg font-bold">상관 (傷官)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 조상 인연 박함, 규범을 넘는 성향, 풍류/오락성.</li>
-                        <li><strong>월(月):</strong> 가문 몰락 인자, 뛰어난 예능·예술적 재능과 수완.</li>
-                        <li><strong>일(日):</strong> 경제적 재주 뛰어남, 여명은 남편 무력화/이별 경향.</li>
-                        <li><strong>시(時):</strong> 말년 자식 덕 부족, 늦게까지 홀로 지내는 외로움.</li>
-                    </ul>
-                </div>
-                <!-- 편재 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 rounded-md">偏財</span>
-                    <h4 class="text-lg font-bold">편재 (偏財)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 조상이 큰 재물 다룸, 어릴 때 학업 방해(학마).</li>
-                        <li><strong>월(月):</strong> 부모 대 재산 성쇠 굴곡, 어려서부터 돈 버는 재주 추구.</li>
-                        <li><strong>일(日):</strong> 본인 사업 활동성 강함, 배우자도 경제력 보유.</li>
-                        <li><strong>시(時):</strong> 대문 밖 큰 돈, 노후 사업 재물 성취.</li>
-                    </ul>
-                </div>
-                <!-- 정재 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 rounded-md">正財</span>
-                    <h4 class="text-lg font-bold">정재 (正財)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 정당하고 안정적인 가문, 정당한 유산 상속.</li>
-                        <li><strong>월(月):</strong> 확실한 부모 상속, 알뜰한 재산 가치 추구.</li>
-                        <li><strong>일(日):</strong> 남명 현숙한 아내 획득, 여명 알뜰한 주머니 재물.</li>
-                        <li><strong>시(時):</strong> 말년 재산 창고, 남명은 만혼(늦은 결혼) 인자.</li>
-                    </ul>
-                </div>
-                <!-- 편관 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 rounded-md">偏官</span>
-                    <h4 class="text-lg font-bold">편관 (偏官)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 권력 중심 조상, 어릴 때 질병/수술 등 고통 경험.</li>
-                        <li><strong>월(月):</strong> 가문 권세, 군경·특수 전문 조직 인연.</li>
-                        <li><strong>일(日):</strong> 특수 직업 종사, 나를 억누르는 호랑이 같은 배우자.</li>
-                        <li><strong>시(時):</strong> 대문 밖 호랑이, 말년 건강 고충(봉사/특수직 해소 가능).</li>
-                    </ul>
-                </div>
-                <!-- 정관 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 rounded-md">正官</span>
-                    <h4 class="text-lg font-bold">정관 (正官)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 조부 명망가, 일찍 명예와 반장 등 관직 획득.</li>
-                        <li><strong>월(月):</strong> 가문 관직 상속, 평생 안정된 관길(官路) 종사.</li>
-                        <li><strong>일(日):</strong> 무난한 직장 인연 및 정당/단정한 배우자.</li>
-                        <li><strong>시(時):</strong> 말년 벼슬/명예, 현달하는 자식, 여명 만혼 인자.</li>
-                    </ul>
-                </div>
-                <!-- 편인 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300 rounded-md">偏印</span>
-                    <h4 class="text-lg font-bold">편인 (偏印)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 성장성 부족, 눈치 자람, 이공계/의학 특수 학문.</li>
-                        <li><strong>월(月):</strong> 부모 육친 애로, 전문성 및 특수 자격 인자.</li>
-                        <li><strong>일(日):</strong> 배우자와 정신적 갈등, 배우자를 답답하게 만듦.</li>
-                        <li><strong>시(時):</strong> 말년 식복/활동 약화, 임대사업/문서 재산 형태 유효.</li>
-                    </ul>
-                </div>
-                <!-- 정인 -->
-                <div class="bg-white dark:bg-cardBg p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-                    <span class="px-2.5 py-1 text-xs font-bold bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300 rounded-md">正印</span>
-                    <h4 class="text-lg font-bold">정인 (正印)</h4>
-                    <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-400">
-                        <li><strong>년(年):</strong> 가권 정당 계승 조부, 학문성 강함, 높은 자부심.</li>
-                        <li><strong>월(月):</strong> 글, 학문, 문서권 바탕의 직업적 발전.</li>
-                        <li><strong>일(日):</strong> 포근한 케어형 배우자, 권리·문서 자산 보유.</li>
-                        <li><strong>시(時):</strong> 확실한 권리/부동산/결재권 보유, 자식의 의존.</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. 실전 예시 -->
-        <section id="examples" class="bg-indigo-900/5 dark:bg-cardBg p-6 md:p-8 rounded-3xl border border-indigo-100 dark:border-slate-800 space-y-6">
-            <div class="border-l-4 border-indigo-600 pl-4">
-                <h3 class="text-2xl font-bold">4. 실전 명리 통변 예시</h3>
-                <p class="text-sm text-slate-600 dark:text-slate-400">좌표법을 실전 사주에 직관적으로 적용하는 3가지 사례</p>
-            </div>
-
-            <div class="space-y-6">
-                <!-- 예시 1 -->
-                <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl shadow-sm space-y-3">
-                    <span class="text-xs font-bold text-indigo-500">[예시 1] 남명(男命) 재성 위치</span>
-                    <h4 class="font-bold text-lg">안방과 대문 밖의 배회</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400"><strong>구조:</strong> 일주 辛卯 (일지 卯木 재성) / 시주 庚寅 (시지 寅木 재성)</p>
-                    <p class="text-xs md:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        일지(日支) 안방에 아내가 이미 자리잡고 있으나, 시지(時支)라는 대문 밖 좌표에 인목(寅木) 재성이 놓인 구조입니다. 대문 밖으로 나서기만 하면 눈에 들어오는 괜찮은 이성이 있어, 안방의 아내에 만족하지 못하고 집 안팎을 수시로 배회하게 됩니다. 오행 세력 계산 없이 '안방과 대문 밖의 재성' 좌표만으로 부부 갈등 인자를 즉시 독해합니다.
-                    </p>
-                </div>
-                <!-- 예시 2 -->
-                <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl shadow-sm space-y-3">
-                    <span class="text-xs font-bold text-indigo-500">[예시 2] 여명(女命) 정관 위치</span>
-                    <h4 class="font-bold text-lg">결혼 시기와 인연의 성격</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400"><strong>구조:</strong> 甲木 일간 여성에서 酉金 정관의 위치 비교 (Case A: 월/일주 vs Case B: 시주)</p>
-                    <p class="text-xs md:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        정관이 월/일주에 있으면 적령기에 가까운 곳에서 남편 인연이 형성되어 일찍 성혼합니다. 반면, 시주(時柱)에만 정관이 위치하면 근접 환경에 남편 인자가 드물어 조기 결혼 시 이별수가 발생하기 쉽습니다. 이 경우 늦게 결혼(만혼)하거나 후원자 형태의 남편을 만나는 개운법을 안내합니다.
-                    </p>
-                </div>
-                <!-- 예시 3 -->
-                <div class="bg-white dark:bg-slate-800/60 p-6 rounded-2xl shadow-sm space-y-3">
-                    <span class="text-xs font-bold text-indigo-500">[예시 3] 식신·편재 위치</span>
-                    <h4 class="font-bold text-lg">부모 유산 vs 노후 재물 환경</h4>
-                    <p class="text-xs text-slate-500 dark:text-slate-400"><strong>구조:</strong> 월주(月柱) 식신/편재 vs 시주(時柱) 식신/편재</p>
-                    <p class="text-xs md:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        월주(月)에 식신/편재가 갖추어지면 부모 대의 경제적 기반이 튼튼해 유산 상속을 크게 받는 좌표입니다. 시주(時)에 위치하면 젊어서는 부모 혜택이 적더라도 대문 밖 활동 수단을 확보한 격으로, 노후 임대사업이나 사업성 재물을 통해 결실을 맺습니다.
-                    </p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-12">
-        박청하 선생 춘하추동 신사주학 좌표론 정리 아카이브 &copy; 2026
+    <footer>
+      박청하 선생 춘하추동 신사주학 좌표론 · 좌표법 12운성/십신 통합 정리 아카이브
     </footer>
+  </div>
 
-    <script>
-        function toggleDarkMode() {
-            document.documentElement.classList.toggle('dark');
-        }
-    </script>
+  <script>
+    const DATA = {
+      "unseong": [
+        {"title": "1. 장생(長生)", "desc": "세상에 갓 태어난, 탄생을 의미하고, 주위로부터 축복을 받고, 어떤 기둥에 있던 육친의 혜택을 받을 수 있다고 본다.", "rows": {"년주": "· 조상 덕이 있다.", "월주": "· 부모덕 형제 덕이 있으며, 인덕이 있다. 윗사람 덕", "일주": "· 배우자가 근면하며, 배우자 덕이 있다. 본인도 근면하다.", "시주": "· 자식 덕이 있다. 노후가 좋다."}},
+        {"title": "2. 목욕(沐浴)", "desc": "갓 태어난, 몸을 씻는 것과 같다. 도화살 작용과 비슷하다.", "rows": {"년주": "· 조상 중에 풍류를 즐겼던 분이 있거나, 조상 중에 두 번 이상 결혼한 분이 있을 수 있다.", "월주": "· 부모 형제 중에 풍류를 즐겼던 분이 있거나, 본인이 풍류를 즐긴다.", "일주": "· 자신이나 배우자가 바람을 피울 가능성이 많다.", "시주": "· 자식이 바람을 피우거나, 자식이 속을 썩인다."}},
+        {"title": "3. 관대(冠帶)", "desc": "성인식과도 같은 것. 30이 넘어야 운이 트인다.", "rows": {"년주": "· 조상 덕이 있으나 30이 넘어야 철이 들고 운이 풀린다.", "월주": "· 부모님이 완고한 분이며, 사회적 덕망이 있으신 분이다.", "일주": "· 본인과 배우자 모두 고집이 세다.", "시주": "· 자식이 일찍 성공하여 자식 덕이 있다."}},
+        {"title": "4. 건록(建祿)", "desc": "현시대에 중견 간부급으로 보고, 사업을 하여도 성공한다.", "rows": {"년주": "· 조상님이 자수성가 하였다.", "월주": "· 부모형제가 자수성가 하였다. 고향을 일찍 떠난다.", "일주": "· 부부의 인연이 바뀌는 수가 있다.", "시주": "· 자손이 자수성가 한다."}},
+        {"title": "5. 제왕(帝旺)", "desc": "무리하게 일을 처리하여. 부작용을 일으킬 수도 있다. 과감성.", "rows": {"년주": "· 선대에 부귀하였다.", "월주": "· 부모형제가 발복한다.", "일주": "· 부부의 인연이 바뀌는 수가 있다.", "시주": "· 자손이 가문을 빛낸다."}},
+        {"title": "6. 쇠(衰)", "desc": "인간이 노년기에 접어들어 쇠퇴한 형상을 의미한다.", "rows": {"년주": "· 조상 덕이 없다.", "월주": "· 부모 형제 덕이 없으며, 부모 형제 중에 병약한 사람이 있다", "일주": "· 부부의인연이 바뀌든가, 부부간에 건강이 안 좋을 수 있다.", "시주": "· 자손 덕이 없으며 늙어서 고독하다."}},
+        {"title": "7. 병(病)", "desc": "늙어서 병이든 상태를 말한다.", "rows": {"년주": "· 조상의 가문이 미미 하였다.", "월주": "· 부모형제 덕이 없다. 부모형제가 병약하다.", "일주": "· 부부가 병약하다.", "시주": "· 자식이 병약하다."}},
+        {"title": "8. 사(死)", "desc": "죽는 것이다. 자신이 뿌린 자손들만 남는다.", "rows": {"년주": "· 조상의 가문은 좋으나 덕이 없으며, 양자로 가는 수가 있다.", "월주": "· 머리가 좋으며, 장남 출신이 많고, 부모형제 덕이 없다.", "일주": "· 배우자가 허약하거나, 사별하는 수가 있다.", "시주": "· 자녀가 부실하다."}},
+        {"title": "9. 묘(墓)", "desc": "죽어서 땅속에 묻히는 것을 의미하고, 묘에 해당하는 육친들은 대개 마음속에 간직하고 표현을 잘 하지 않는다.", "rows": {"년주": "· 선조가 근면 성실 했다.", "월주": "· 부모 형제가 근면 성실하다. 덕은 없고. 선대에 자손 없는 제사를 지내는 수가 있다.", "일주": "· 부부의 인연이 약하다. 재혼하는 수가 있다. 여자는 양녀로 가거나, 장남에게 시집가면 액을 면한다. 괜찮다.", "시주": "· 자식 인연이 박하고, 양자나 양녀를 두는 수가 있고. 말년이 고독."}},
+        {"title": "10. 절(絶)", "desc": "다시, 새로 발동할 시기, 창조적 기틀을 마련하는 상태.", "rows": {"년주": "· 조상의 가문이 약했다.", "월주": "· 부모형제가 곤란한 일을 많이 당한다.", "일주": "· 시집 장가가기 힘들다.", "시주": "· 자식 덕이 없으며 말년이 고독하다."}},
+        {"title": "11. 태(胎)", "desc": "절에서 유기를 받아 새로 태동하여 자리를 잡는 형상이다.", "rows": {"년주": "· 선대에 조상들이 자수성가 하였다.", "월주": "· 부모형제 덕이 없다. 마음들이 유약하다.", "일주": "· 배우자가 유약하다.", "시주": "· 아들이 귀하고 딸이 많다."}},
+        {"title": "12. 양(養)", "desc": "태가 자라나는 상태를 말한다.", "rows": {"년주": "· 조상, 가문이 양자로 자라났다.", "월주": "· 본인이나 부모형제 중에 양자로 가는 수가 있다.", "일주": "· 색정 재난이 있고, 부부인연이 바뀔 수 있고, 무녀가 될 수.", "시주": "· 양자를 키우는 수가 있고, 늙어서 자식을 봉양하는 수가 있다"}}
+      ],
+      "sipsin": [
+        {"title": "1. 비견", "desc": "", "rows": {"년주": "· 성장성이 좋으며, 건강하고 교우관계가 활발하다.", "월주": "· 성장성이 좋으며, 건강하고 교우관계가 활발하다,", "일지": "· 배우자의 건강 불안 근심, 부부인연 불안, 부부불화.", "시주": "· 돈쓰는 자식, 예쁜 도둑."}},
+        {"title": "2. 겁재", "desc": "", "rows": {"년주": "· 성장과 경쟁심, 넘어져도 잘 안 운다.", "월주": "· 부모형제와의 불화, 상속이나 혜택의 분 탈.", "일지": "· 부부 애정 불안, 배우자의 건강불안.", "시주": "· 도둑 같은 자식, 자식을 위해희생 봉사."}},
+        {"title": "3. 식신", "desc": "", "rows": {"년주": "· 어린시기에 의식주 풍족,", "월주": "· 부모혜택 있다. 유산상속 있다.", "일지": "· 재물 생산의 능력이 있고, 여명은 자식이 자라면 남편과 멀어진다.", "시주": "· 말년장수. 건강. 자식이 경재적인 혜택 있다."}},
+        {"title": "4. 상관", "desc": "", "rows": {"년주": "· 조상과 인연이 박함,", "월주": "· 부모와 불화", "일지": "· 경재 적인 수완이 있고, 여명은 남편 덕 부족.", "시주": "· 남자는 자식인연 박하고, 말년이 외롭다."}},
+        {"title": "5. 편재", "desc": "무리하게 일을 처리하여. 부작용을 일으킬 수도 있다. 과감성.", "rows": {"년주": "· 조상 중에 큰 부자, 일간은 어려서부터 투기를 좋아함.", "월주": "· 부모의 번창, 기복은 크고, 공부에는 방해요인이다.", "일지": "· 배우자의 경재력 사업성이 좋음. 여자는 시부모봉양 가능성.", "시주": "· 대문 밖의 여자, 노후에 재물활동 한다."}},
+        {"title": "6. 정재", "desc": "", "rows": {"년주": "· 조상이 부자, 상속, 어려서부터 돈에 대한 건전한 철학", "월주": "· 상속 있음", "일지": "· 남자는 좋은 배우자, 여명은 주머니에 돈이 떨어지지 않는다.", "시주": "· 말년에 재산창고, 여명은 상속이 있다."}},
+        {"title": "7. 편관", "desc": "", "rows": {"년주": "· 벼슬이나 권위 중심의 조상, 지도력이 있다. 권위주의 적인 성향. 여자는 조혼 가능성이 있다.", "월주": "· 엄한부모, 과 시성 공부, 과 시성 시험, 강한 기술성, 전문성, 호랑이 가죽을 벗기고자의 강한 지향성.", "일지": "· 아들인연 많음, 강한 직장, 군, 경, 법무, 의료, 호랑이 같은 처.", "시주": "· 봉사성 벼슬, 자식의 현달, 말년에 세균성 질환, 여자는 제비조심, 바쁘게 살면 좋음."}},
+        {"title": "8. 정관", "desc": "", "rows": {"년주": "· 조부가 실력자나 명문의 후손, 소년의 명예. 여자는 조혼", "월주": "· 조직이나 명예, 가권의 상속. 평생 직업과 관련, 여자는 부모가 혼처를 정해줌.", "일지": "· 직장인연, 여자는 무난한 배필, 무엇이든 반듯해야 만족한다.", "시주": "· 말년의 벼슬, 자식의 현달, 여자가 시에만 관이 있으면 만혼. 여자는 시에만 관이 있으면 결혼을 늦게 하라,"}},
+        {"title": "9. 편인", "desc": "", "rows": {"년주": "· 성장성 부족, 조상 혜택의 부족, 눈칫밥.", "월주": "· 부모덕 부족, 기술성, 전문성", "일지": "· 처와의 정신적인 갈등, 학문성 좋음.", "시주": "· 말년에 임대사업, 문서재산, 활동성 부족, 건강 불안."}},
+        {"title": "10. 정인", "desc": "", "rows": {"년주": "· 학문성 강화, 삶에 대한 긍정적인 의식, 인내심 강함.", "월주": "· 학문성이 좋으며, 직업이나 자격과 관련하여 자존심이 강하다.", "일지": "· 학문성, 인덕, 상속 혜택, 자식들은 객지로 나간다. 여자는 친정어머니와 동거 가능성 있다.", "시주": "· 결재권, 문서재산, 임대사업, 여자는 자식걱정, 자식들은 객지로 나감."}}
+      ]
+    };
+
+    const PILLARS = ['시주', '일주', '월주', '년주'];
+
+    let activeTab = 'unseong';
+    let coordState = {
+      stemSipsin: { 시주: '8. 정관', 일주: '', 월주: '6. 정재', 년주: '1. 비견' },
+      branchUnseong: { 시주: '3. 관대(冠帶)', 일주: '4. 건록(建祿)', 월주: '7. 병(病)', 년주: '4. 건록(建祿)' },
+      branchSipsin: { 시주: '6. 정재', 일주: '1. 비견', 월주: '9. 편인', 년주: '1. 비견' }
+    };
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderUnseongTab() {
+      const rowsHtml = DATA.unseong.map(item => `
+        <tr>
+          <td class="col-name">${esc(item.title)}</td>
+          <td class="col-desc">${esc(item.desc)}</td>
+          <td class="col-pillar">${esc(item.rows['시주'] || '-')}</td>
+          <td class="col-pillar">${esc(item.rows['일주'] || '-')}</td>
+          <td class="col-pillar">${esc(item.rows['월주'] || '-')}</td>
+          <td class="col-pillar">${esc(item.rows['년주'] || '-')}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="panel-head">
+          <h2>좌표에 의한 12운성</h2>
+          <span class="hint">12운성 · 내용 · 시주 · 일주 · 월주 · 년주</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>12운성</th>
+                <th>내용</th>
+                <th>시주</th>
+                <th>일주</th>
+                <th>월주</th>
+                <th>년주</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSipsinTab() {
+      const rowsHtml = DATA.sipsin.map(item => {
+        const extra = item.desc ? `<br><span style="font-size:0.78rem; color:#64748b;">참고: ${esc(item.desc)}</span>` : '';
+        return `
+          <tr>
+            <td class="col-name">${esc(item.title)}${extra}</td>
+            <td class="col-pillar">${esc(item.rows['시주'] || '-')}</td>
+            <td class="col-pillar">${esc(item.rows['일지'] || item.rows['일주'] || '-')}</td>
+            <td class="col-pillar">${esc(item.rows['월주'] || '-')}</td>
+            <td class="col-pillar">${esc(item.rows['년주'] || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="panel-head">
+          <h2>좌표에 의한 십신</h2>
+          <span class="hint">십신 · 시주 · 일지 · 월주 · 년주</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>십신</th>
+                <th>시주</th>
+                <th>일지</th>
+                <th>월주</th>
+                <th>년주</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function findUnseong(val) {
+      if (!val) return null;
+      return DATA.unseong.find(u => u.title === val || u.title.includes(val) || u.title.replace(/^\d+\.\s*/, '') === val);
+    }
+
+    function findSipsin(val) {
+      if (!val) return null;
+      return DATA.sipsin.find(s => s.title === val || s.title.includes(val) || s.title.replace(/^\d+\.\s*/, '') === val);
+    }
+
+    function getSipsinMeaning(sObj, pillar) {
+      if (!sObj) return '선택 안 됨';
+      if (pillar === '일주') return sObj.rows['일지'] || sObj.rows['일주'] || '-';
+      return sObj.rows[pillar] || '-';
+    }
+
+    function renderSearchResults() {
+      const cards = PILLARS.map(p => {
+        const stemVal = coordState.stemSipsin[p];
+        const uVal = coordState.branchUnseong[p];
+        const bSipsinVal = coordState.branchSipsin[p];
+
+        const stemObj = findSipsin(stemVal);
+        const uObj = findUnseong(uVal);
+        const bSipsinObj = findSipsin(bSipsinVal);
+
+        const stemMeaning = getSipsinMeaning(stemObj, p);
+        const uMeaning = uObj ? (uObj.rows[p] || '-') : '선택 안 됨';
+        const bSipsinMeaning = getSipsinMeaning(bSipsinObj, p);
+
+        return `
+          <div class="result-card">
+            <h3>${p} 좌표 해석</h3>
+            <div class="result-line">
+              <span class="tag">천간·십신</span> <strong>${esc(stemVal ? stemVal.replace(/^\d+\.\s*/, '') : '-')}</strong>
+              <div style="margin-top:3px; color:#334155;">${esc(stemMeaning)}</div>
+            </div>
+            <div class="result-line">
+              <span class="tag gold">지지·12운성</span> <strong>${esc(uVal ? uVal.replace(/^\d+\.\s*/, '') : '-')}</strong>
+              ${uObj && uObj.desc ? `<div style="margin-top:2px; font-size:0.79rem; color:#64748b;">${esc(uObj.desc)}</div>` : ''}
+              <div style="margin-top:3px; color:#334155;">${esc(uMeaning)}</div>
+            </div>
+            <div class="result-line">
+              <span class="tag green">지지·십신</span> <strong>${esc(bSipsinVal ? bSipsinVal.replace(/^\d+\.\s*/, '') : '-')}</strong>
+              <div style="margin-top:3px; color:#334155;">${esc(bSipsinMeaning)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="result-grid">${cards}</div>`;
+    }
+
+    function renderSearchTab() {
+      const sipsinOptions = (selected) =>
+        `<option value="">선택 안 함</option>` +
+        DATA.sipsin.map(s => {
+          const label = s.title.replace(/^\d+\.\s*/, '');
+          return `<option value="${esc(s.title)}" ${selected === s.title ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('');
+
+      const unseongOptions = (selected) =>
+        `<option value="">선택 안 함</option>` +
+        DATA.unseong.map(u => {
+          const label = u.title.replace(/^\d+\.\s*/, '');
+          return `<option value="${esc(u.title)}" ${selected === u.title ? 'selected' : ''}>${esc(label)}</option>`;
+        }).join('');
+
+      return `
+        <div class="panel-head">
+          <h2>좌표 입력 검색</h2>
+          <span class="hint">천간은 십신, 지지는 12운성과 십신을 모두 선택해 조회할 수 있습니다.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="coord-input-table">
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>시주</th>
+                <th>일주</th>
+                <th>월주</th>
+                <th>년주</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-label">천간</td>
+                ${PILLARS.map(p => `
+                  <td>
+                    <div class="coord-stack">
+                      <span class="coord-mini-label">십신</span>
+                      <select class="coord-sel" data-kind="stemSipsin" data-pillar="${p}">${sipsinOptions(coordState.stemSipsin[p])}</select>
+                    </div>
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="row-label">지지</td>
+                ${PILLARS.map(p => `
+                  <td>
+                    <div class="coord-stack">
+                      <span class="coord-mini-label">12운성</span>
+                      <select class="coord-sel" data-kind="branchUnseong" data-pillar="${p}">${unseongOptions(coordState.branchUnseong[p])}</select>
+                      <span class="coord-mini-label">십신</span>
+                      <select class="coord-sel" data-kind="branchSipsin" data-pillar="${p}">${sipsinOptions(coordState.branchSipsin[p])}</select>
+                    </div>
+                  </td>
+                `).join('')}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn" id="btn-search-run">좌표 검색</button>
+          <button type="button" class="btn secondary" id="btn-search-clear">초기화</button>
+        </div>
+        <div id="search-results">${renderSearchResults()}</div>
+      `;
+    }
+
+    function renderTheoryTab() {
+      return `
+        <div class="theory-banner">
+          <span class="badge">박청하 선생 춘하추동 신사주학</span>
+          <h3>사주 좌표법 (座標法) 및 십신 위치별 심층 정리</h3>
+          <p>사주 팔자의 8개 글자를 시간적·공간적·신체적·사회적 위치로 입체적 분석을 수행하는 명리학의 핵심 원리 및 위치별 통변 가이드입니다.</p>
+        </div>
+
+        <div class="theory-section">
+          <div class="sec-title">
+            <h4>1. 사주 좌표법의 개요 및 특징</h4>
+            <p>평면적 오행·격국 해석을 넘어서는 3차원적 입체 분석 도구</p>
+          </div>
+          <div class="grid-2">
+            <div class="info-card">
+              <h5>① 정의 및 의의</h5>
+              <p>사주 좌표법은 사주 팔자의 8개 글자를 시간적·공간적·신체적·사회적 위치(년, 월, 일, 시)에 배치된 '좌표'로 나누어 입체적으로 분석하는 실전 명리학의 핵심 도구입니다.</p>
+            </div>
+            <div class="info-card">
+              <h5>② 해석적 유용성</h5>
+              <p>전통 명리학의 평면적인 오행 과불급이나 격국·용신 중심의 2차원적 해석 한계를 극복합니다. 팔자의 특정 성분(육친/십신)이 '있어야 할 제자리에 위치해 있는가'를 판별하여 사주의 구조를 신속하게 파악합니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="theory-section">
+          <div class="sec-title">
+            <h4>2. 년(年)·월(月)·일(日)·시(時) 좌표별 공간·시간·육친 해석</h4>
+            <p>각 사주 기둥이 가진 고유 영역의 의미 체계</p>
+          </div>
+          <div class="grid-4">
+            <div class="info-card">
+              <div class="pillar-sub">근(根) · 대과거</div>
+              <h5>년주 (年柱)</h5>
+              <ul>
+                <li><strong>시간:</strong> 대과거, 초년기 (초·중학 시절)</li>
+                <li><strong>공간:</strong> 조상 터전, 집터, 뒤뜰/후원</li>
+                <li><strong>육친/신체:</strong> 조상, 선조, 머리(頭)·정신</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <div class="pillar-sub">묘(苗) · 근과거/현재완료</div>
+              <h5>월주 (月柱)</h5>
+              <ul>
+                <li><strong>시간:</strong> 근과거, 청년기</li>
+                <li><strong>공간:</strong> 핵심 활동 운동장, 집안, 주방</li>
+                <li><strong>육친/신체:</strong> 부모, 형제자매, 어깨·가슴(胸)</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <div class="pillar-sub">화(華) · 현재</div>
+              <h5>일주 (日柱)</h5>
+              <ul>
+                <li><strong>시간:</strong> 장년기, 근접한 현재</li>
+                <li><strong>공간:</strong> 나의 거처, 안방, 개인 중심</li>
+                <li><strong>육친/신체:</strong> 나 자신, 배우자, 몸통·복부(腹)</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <div class="pillar-sub">실(實) · 미래</div>
+              <h5>시주 (時柱)</h5>
+              <ul>
+                <li><strong>시간:</strong> 미래, 말년기, 최종 결실</li>
+                <li><strong>공간:</strong> 대문 밖, 도로, 노상, 베란다</li>
+                <li><strong>육친/신체:</strong> 자식, 아랫사람, 하체·사지(足)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="theory-section">
+          <div class="sec-title">
+            <h4>3. 십신(十神)의 위치별 심층 해석</h4>
+            <p>10가지 십신이 년·월·일·시에 배치될 때 발생하는 환경적/상황적 작용</p>
+          </div>
+          <div class="grid-2">
+            <div class="info-card">
+              <span class="tag indigo">比肩</span>
+              <h5 style="margin-top:4px;">비견 (比肩)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 소년기 주도성/성장성 우수, 교우관계 활발.</li>
+                <li><strong>월(月):</strong> 부모·형제 자리 무리 형성, 유산 분탈 및 금전 희생.</li>
+                <li><strong>일(日):</strong> 배우자 자리 위치하여 인연/건강 불안, 갈등 발생.</li>
+                <li><strong>시(時):</strong> 말년 재물 소모, 타인과의 거래 시 희생 요소 발생.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag indigo">劫財</span>
+              <h5 style="margin-top:4px;">겁재 (劫財)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 강한 승부욕과 경쟁심, 독하고 강인한 성향.</li>
+                <li><strong>월(月):</strong> 부모·형제 불화 인자, 가문 상속 분탈 및 희생.</li>
+                <li><strong>일(日):</strong> 배우자 자리 불안정, 인연의 굴곡 발생.</li>
+                <li><strong>시(時):</strong> 대문 밖 도둑 형태, 자식 관련 재산 소모 및 말년 희생.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag green">食神</span>
+              <h5 style="margin-top:4px;">식신 (食神)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 조상대 재물 풍성, 유년기 의식주 혜택 풍족.</li>
+                <li><strong>월(月):</strong> 부모 상속 우수 인자, 개인 재능 및 기술 발달.</li>
+                <li><strong>일(日):</strong> 재물 생산 우수. 남명은 배우자와 유정, 여명은 남편 인연 약화.</li>
+                <li><strong>시(時):</strong> 말년 장수 및 건강, 자식의 봉양으로 의식주 풍족.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag green">傷官</span>
+              <h5 style="margin-top:4px;">상관 (傷官)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 조상 인연 박함, 규범을 넘는 성향, 풍류/오락성.</li>
+                <li><strong>월(月):</strong> 가문 몰락 인자, 뛰어난 예능·예술적 재능과 수완.</li>
+                <li><strong>일(日):</strong> 경제적 재주 뛰어남, 여명은 남편 무력화/이별 경향.</li>
+                <li><strong>시(時):</strong> 말년 자식 덕 부족, 늦게까지 홀로 지내는 외로움.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag gold">偏財</span>
+              <h5 style="margin-top:4px;">편재 (偏財)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 조상이 큰 재물 다룸, 어릴 때 학업 방해(학마).</li>
+                <li><strong>월(月):</strong> 부모 대 재산 성쇠 굴곡, 어려서부터 돈 버는 재주 추구.</li>
+                <li><strong>일(日):</strong> 본인 사업 활동성 강함, 배우자도 경제력 보유.</li>
+                <li><strong>시(時):</strong> 대문 밖 큰 돈, 노후 사업 재물 성취.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag gold">正財</span>
+              <h5 style="margin-top:4px;">정재 (正財)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 정당하고 안정적인 가문, 정당한 유산 상속.</li>
+                <li><strong>월(月):</strong> 확실한 부모 상속, 알뜰한 재산 가치 추구.</li>
+                <li><strong>일(日):</strong> 남명 현숙한 아내 획득, 여명 알뜰한 주머니 재물.</li>
+                <li><strong>시(時):</strong> 말년 재산 창고, 남명은 만혼(늦은 결혼) 인자.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag rose">偏官</span>
+              <h5 style="margin-top:4px;">편관 (偏官)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 권력 중심 조상, 어릴 때 질병/수술 등 고통 경험.</li>
+                <li><strong>월(月):</strong> 가문 권세, 군경·특수 전문 조직 인연.</li>
+                <li><strong>일(日):</strong> 특수 직업 종사, 나를 억누르는 호랑이 같은 배우자.</li>
+                <li><strong>시(時):</strong> 대문 밖 호랑이, 말년 건강 고충(봉사/특수직 해소 가능).</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag rose">正官</span>
+              <h5 style="margin-top:4px;">정관 (正官)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 조부 명망가, 일찍 명예와 반장 등 관직 획득.</li>
+                <li><strong>월(月):</strong> 가문 관직 상속, 평생 안정된 관길(官路) 종사.</li>
+                <li><strong>일(日):</strong> 무난한 직장 인연 및 정당/단정한 배우자.</li>
+                <li><strong>시(時):</strong> 말년 벼슬/명예, 현달하는 자식, 여명 만혼 인자.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag cyan">偏印</span>
+              <h5 style="margin-top:4px;">편인 (偏印)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 성장성 부족, 눈치 자람, 이공계/의학 특수 학문.</li>
+                <li><strong>월(月):</strong> 부모 육친 애로, 전문성 및 특수 자격 인자.</li>
+                <li><strong>일(日):</strong> 배우자와 정신적 갈등, 배우자를 답답하게 만듦.</li>
+                <li><strong>시(時):</strong> 말년 식복/활동 약화, 임대사업/문서 재산 형태 유효.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <span class="tag cyan">正印</span>
+              <h5 style="margin-top:4px;">정인 (正印)</h5>
+              <ul>
+                <li><strong>년(年):</strong> 가권 정당 계승 조부, 학문성 강함, 높은 자부심.</li>
+                <li><strong>월(月):</strong> 글, 학문, 문서권 바탕의 직업적 발전.</li>
+                <li><strong>일(日):</strong> 포근한 케어형 배우자, 권리·문서 자산 보유.</li>
+                <li><strong>시(時):</strong> 확실한 권리/부동산/결재권 보유, 자식의 의존.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="theory-section">
+          <div class="sec-title">
+            <h4>4. 실전 명리 통변 예시</h4>
+            <p>좌표법을 실전 사주에 직관적으로 적용하는 3가지 사례</p>
+          </div>
+          <div class="example-box">
+            <div class="ex-label">[예시 1] 남명(男命) 재성 위치</div>
+            <h5>안방과 대문 밖의 배회</h5>
+            <div class="ex-struct"><strong>구조:</strong> 일주 辛卯 (일지 卯木 재성) / 시주 庚寅 (시지 寅木 재성)</div>
+            <p>일지(日支) 안방에 아내가 이미 자리잡고 있으나, 시지(時支)라는 대문 밖 좌표에 인목(寅木) 재성이 놓인 구조입니다. 대문 밖으로 나서기만 하면 눈에 들어오는 괜찮은 이성이 있어, 안방의 아내에 만족하지 못하고 집 안팎을 수시로 배회하게 됩니다. 오행 세력 계산 없이 '안방과 대문 밖의 재성' 좌표만으로 부부 갈등 인자를 즉시 독해합니다.</p>
+          </div>
+          <div class="example-box">
+            <div class="ex-label">[예시 2] 여명(女命) 정관 위치</div>
+            <h5>결혼 시기와 인연의 성격</h5>
+            <div class="ex-struct"><strong>구조:</strong> 甲木 일간 여성에서 酉金 정관의 위치 비교 (Case A: 월/일주 vs Case B: 시주)</div>
+            <p>정관이 월/일주에 있으면 적령기에 가까운 곳에서 남편 인연이 형성되어 일찍 성혼합니다. 반면, 시주(時柱)에만 정관이 위치하면 근접 환경에 남편 인자가 드물어 조기 결혼 시 이별수가 발생하기 쉽습니다. 이 경우 늦게 결혼(만혼)하거나 후원자 형태의 남편을 만나는 개운법을 안내합니다.</p>
+          </div>
+          <div class="example-box">
+            <div class="ex-label">[예시 3] 식신·편재 위치</div>
+            <h5>부모 유산 vs 노후 재물 환경</h5>
+            <div class="ex-struct"><strong>구조:</strong> 월주(月柱) 식신/편재 vs 시주(時柱) 식신/편재</div>
+            <p>월주(月)에 식신/편재가 갖추어지면 부모 대의 경제적 기반이 튼튼해 유산 상속을 크게 받는 좌표입니다. 시주(時)에 위치하면 젊어서는 부모 혜택이 적더라도 대문 밖 활동 수단을 확보한 격으로, 노후 임대사업이나 사업성 재물을 통해 결실을 맺습니다.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSearchEvents() {
+      document.querySelectorAll('.coord-sel').forEach(sel => {
+        sel.addEventListener('change', () => {
+          coordState[sel.dataset.kind][sel.dataset.pillar] = sel.value;
+          document.getElementById('search-results').innerHTML = renderSearchResults();
+        });
+      });
+      document.getElementById('btn-search-run')?.addEventListener('click', () => {
+        document.getElementById('search-results').innerHTML = renderSearchResults();
+      });
+      document.getElementById('btn-search-clear')?.addEventListener('click', () => {
+        coordState = {
+          stemSipsin: { 시주: '', 일주: '', 월주: '', 년주: '' },
+          branchUnseong: { 시주: '', 일주: '', 월주: '', 년주: '' },
+          branchSipsin: { 시주: '', 일주: '', 월주: '', 년주: '' }
+        };
+        render();
+      });
+    }
+
+    function render() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      });
+      const panel = document.getElementById('panel-content');
+      if (activeTab === 'unseong') {
+        panel.innerHTML = renderUnseongTab();
+      } else if (activeTab === 'sipsin') {
+        panel.innerHTML = renderSipsinTab();
+      } else if (activeTab === 'search') {
+        panel.innerHTML = renderSearchTab();
+        bindSearchEvents();
+      } else {
+        panel.innerHTML = renderTheoryTab();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    render();
+  </script>
 </body>
 </html>
+```[cite: 8, 9]
