@@ -51,8 +51,65 @@
             color: #f39c12;
         }
 
+        /* 일간 · 월지 빠른 검색 박스 */
+        .quick-search-box {
+            margin: 12px 12px 4px 12px;
+            padding: 12px;
+            background-color: #1f2d3d;
+            border: 1px solid #3d5266;
+            border-radius: 6px;
+        }
+        .quick-search-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #f39c12;
+            margin-bottom: 8px;
+        }
+        .quick-search-controls {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .quick-search-controls select {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 6px;
+            font-size: 12.5px;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            border: 1px solid #4a627a;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .quick-search-controls select:focus {
+            outline: none;
+            border-color: #e67e22;
+        }
+        #quick-go-btn {
+            width: 100%;
+            padding: 8px;
+            font-size: 12.5px;
+            font-weight: bold;
+            background-color: #e67e22;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        #quick-go-btn:hover {
+            background-color: #d35400;
+        }
+        #quick-search-status {
+            margin-top: 7px;
+            font-size: 11.5px;
+            color: #cbd5e1;
+            text-align: center;
+            min-height: 16px;
+        }
+
         .menu-section {
-            padding: 12px 0;
+            padding: 10px 0 16px 0;
         }
         .menu-section-title {
             padding: 10px 18px;
@@ -95,7 +152,7 @@
             overflow: hidden;
             background-color: #f8f9fa;
         }
-        
+
         iframe {
             width: 100%;
             height: 100%;
@@ -111,6 +168,44 @@
         <div class="menu-header">
             <h1>窮通寶鑑 (궁통보감)</h1>
         </div>
+
+        <!-- 일간 · 월지 빠른 검색 -->
+        <div class="quick-search-box">
+            <div class="quick-search-title">일간 · 월지 빠른 검색</div>
+            <div class="quick-search-controls">
+                <select id="ilgan-select" aria-label="일간 선택">
+                    <option value="">일간 선택</option>
+                    <option value="甲">甲 (갑목)</option>
+                    <option value="乙">乙 (을목)</option>
+                    <option value="丙">丙 (병화)</option>
+                    <option value="丁">丁 (정화)</option>
+                    <option value="戊">戊 (무토)</option>
+                    <option value="己">己 (기토)</option>
+                    <option value="庚">庚 (경금)</option>
+                    <option value="辛">辛 (신금)</option>
+                    <option value="壬">壬 (임수)</option>
+                    <option value="癸">癸 (계수)</option>
+                </select>
+                <select id="wolji-select" aria-label="월지 선택">
+                    <option value="">월지 선택</option>
+                    <option value="寅">寅월 (봄)</option>
+                    <option value="卯">卯월 (봄)</option>
+                    <option value="辰">辰월 (봄)</option>
+                    <option value="巳">巳월 (여름)</option>
+                    <option value="午">午월 (여름)</option>
+                    <option value="未">未월 (여름)</option>
+                    <option value="申">申월 (가을)</option>
+                    <option value="酉">酉월 (가을)</option>
+                    <option value="戌">戌월 (가을)</option>
+                    <option value="亥">亥월 (겨울)</option>
+                    <option value="子">子월 (겨울)</option>
+                    <option value="丑">丑월 (겨울)</option>
+                </select>
+            </div>
+            <button type="button" id="quick-go-btn">해당 본문 이동</button>
+            <div id="quick-search-status"></div>
+        </div>
+
         <div class="menu-section">
             <div class="menu-section-title">목차 선택</div>
             <ul class="menu-list" id="menu-list">
@@ -174,14 +269,68 @@
     <script>
         // 메뉴 클릭 시 우측 내용 프레임(iframe)의 페이지를 전환하는 함수
         function loadChapter(pageUrl, element) {
-            // 모든 메뉴 아이템의 active 클래스 제거
             document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
-            // 클릭한 항목에 active 클래스 추가
-            if(element) element.classList.add('active');
-
-            // iframe 소스 변경 (해당 chXX.html 로드)
+            if (element) element.classList.add('active');
             document.getElementById('content-viewer').src = pageUrl;
         }
+
+        // 월지 -> 계절 인덱스 (0: 三春, 1: 三夏, 2: 三秋, 3: 三冬)
+        const SEASON_INDEX = {
+            '寅': 0, '卯': 0, '辰': 0,
+            '巳': 1, '午': 1, '未': 1,
+            '申': 2, '酉': 2, '戌': 2,
+            '亥': 3, '子': 3, '丑': 3
+        };
+
+        // 일간·월지 -> gungXX.html 파일 번호 매핑
+        const CHAPTER_MAP = {
+            '甲': ['gung04.html', 'gung05.html', 'gung06.html', 'gung07.html'],
+            '乙': ['gung08.html', 'gung09.html', 'gung10.html', 'gung11.html'],
+            '丙': ['gung13.html', 'gung14.html', 'gung15.html', 'gung16.html'],
+            '丁': ['gung17.html', 'gung18.html', 'gung19.html', 'gung20.html'],
+            '戊': ['gung22.html', 'gung23.html', 'gung24.html', 'gung25.html'],
+            '己': ['gung26.html', 'gung27.html', 'gung28.html', 'gung30.html'], // 30. 三冬己土 · 論金
+            '庚': ['gung31.html', 'gung32.html', 'gung33.html', 'gung34.html'],
+            '辛': ['gung35.html', 'gung36.html', 'gung37.html', 'gung38.html'],
+            '壬': ['gung40.html', 'gung41.html', 'gung42.html', 'gung43.html'],
+            '癸': ['gung44.html', 'gung45.html', 'gung46.html', 'gung47.html']
+        };
+
+        function navigateByIlganWolji() {
+            const ilgan = document.getElementById('ilgan-select').value;
+            const wolji = document.getElementById('wolji-select').value;
+            const statusEl = document.getElementById('quick-search-status');
+
+            if (!ilgan || !wolji) {
+                statusEl.textContent = '일간과 월지를 모두 선택해 주세요.';
+                return;
+            }
+
+            const seasonIdx = SEASON_INDEX[wolji];
+            const targetFile = CHAPTER_MAP[ilgan][seasonIdx];
+            const menuItems = Array.from(document.querySelectorAll('#menu-list .menu-item'));
+            const targetItem = menuItems.find(item => {
+                const attr = item.getAttribute('onclick') || '';
+                return attr.includes(`'${targetFile}'`);
+            });
+
+            if (targetItem) {
+                loadChapter(targetFile, targetItem);
+                targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                statusEl.textContent = `${ilgan}일간 · ${wolji}월 → ${targetItem.textContent.trim()}`;
+            } else {
+                loadChapter(targetFile, null);
+                statusEl.textContent = `${ilgan}일간 · ${wolji}월 → ${targetFile}`;
+            }
+        }
+
+        document.getElementById('quick-go-btn').addEventListener('click', navigateByIlganWolji);
+        document.getElementById('ilgan-select').addEventListener('change', () => {
+            if (document.getElementById('wolji-select').value) navigateByIlganWolji();
+        });
+        document.getElementById('wolji-select').addEventListener('change', () => {
+            if (document.getElementById('ilgan-select').value) navigateByIlganWolji();
+        });
     </script>
 </body>
 </html>
