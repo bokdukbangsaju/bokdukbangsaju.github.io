@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사주풀이 교본 명식 검색기</title>
+  <!-- Excel(.xlsx) 실시간 파싱용 SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --accent: #0f4c81;
+      --accent-soft: #e0f2fe;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 16px 60px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 900; color: var(--accent); }
+    header p { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+
+    .excel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn.secondary {
+      background: #fff;
+      color: var(--accent);
+    }
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--emerald);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .file-label:hover { opacity: 0.9; }
+    #excelInput { display: none; }
+
+    .status-bar {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    /* 오행 글자색 및 셀 배경색 */
+    .elem-wood   { color: #15803d; font-weight: 900; }
+    .elem-fire   { color: #dc2626; font-weight: 900; }
+    .elem-earth  { color: #b45309; font-weight: 900; }
+    .elem-metal  { color: #334155; font-weight: 900; }
+    .elem-water  { color: #1d4ed8; font-weight: 900; }
+
+    .cell-wood   { background-color: #dcfce7 !important; color: #14532d !important; }
+    .cell-fire   { background-color: #fee2e2 !important; color: #7f1d1d !important; }
+    .cell-earth  { background-color: #fef3c7 !important; color: #78350f !important; }
+    .cell-metal  { background-color: #f1f5f9 !important; color: #0f172a !important; }
+    .cell-water  { background-color: #dbeafe !important; color: #1e3a8a !important; }
+
+    .excel-yellow { background-color: #ffff00 !important; color: #0f172a !important; font-weight: 900; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .legend-item {
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    /* 검색 필터 패널 */
+    .filter-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: end;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field select, .field input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    /* 결과 카드 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .saju-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .badge.id { background: #e2e8f0; color: #334155; }
+    .badge.gender-M { background: #dbeafe; color: #1d4ed8; }
+    .badge.gender-F { background: #ffe4e6; color: #be123c; }
+    .badge.kw1 { background: var(--accent-soft); color: var(--accent); }
+    .badge.kw2 { background: var(--gold-soft); color: #92400e; }
+    .source-tag { font-size: 0.78rem; color: var(--muted); }
+
+    .card-body {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: minmax(280px, 380px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .card-body { grid-template-columns: 1fr; }
+    }
+
+    /* 명식표 */
+    table.manse {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      background: #fff;
+      font-size: 0.88rem;
+    }
+    table.manse th, table.manse td {
+      border: 1px solid var(--line);
+      padding: 6px 4px;
+    }
+    table.manse th {
+      background: #1e293b;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    table.manse td.row-lbl {
+      background: #f1f5f9;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #475569;
+      width: 46px;
+    }
+    table.manse td.ganji {
+      font-family: 'Batang', 'Serif', serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 8px 4px;
+    }
+    table.manse td.sipsin {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      background: #fafbfc;
+    }
+    table.manse td.jijang {
+      font-family: 'Batang', 'Serif', serif;
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    .daeun-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .daeun-lbl {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .daeun-chip {
+      font-family: 'Batang', 'Serif', serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .content-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .content-box h4 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .content-text {
+      font-size: 0.93rem;
+      color: #1e293b;
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>사주풀이 교본 명식 검색기</h1>
+        <p>키워드 1 · 키워드 2 선택으로 명식과 간명 내용을 빠르게 조회하고, 업데이트된 Excel을 불러와 바로 반영합니다.</p>
+      </div>
+      <div class="excel-controls">
+        <label class="file-label" for="excelInput">Excel 업데이트 불러오기</label>
+        <input type="file" id="excelInput" accept=".xlsx,.xls" />
+        <button type="button" class="btn secondary" id="btnResetDefault">기본 데이터 복원</button>
+      </div>
+    </header>
+
+    <div class="status-bar">
+      <span id="dataStatus">기본 내장 데이터 사용 중 (총 8건)</span>
+      <span id="resultCount">검색 결과: 8건</span>
+    </div>
+
+    <div class="legend-bar" aria-label="오행 및 셀 색상 범례">
+      <span style="color:var(--muted);">색상 기준:</span>
+      <span class="legend-item elem-wood cell-wood">木 (목 · 초록)</span>
+      <span class="legend-item elem-fire cell-fire">火 (화 · 빨강)</span>
+      <span class="legend-item elem-earth cell-earth">土 (토 · 황토/노랑)</span>
+      <span class="legend-item elem-metal cell-metal">金 (금 · 회색)</span>
+      <span class="legend-item elem-water cell-water">水 (수 · 파랑)</span>
+      <span class="legend-item excel-yellow">乾/坤 강조 (Excel 노랑 셀)</span>
+    </div>
+
+    <section class="filter-panel" aria-label="검색 필터">
+      <div class="field">
+        <label for="kw1Select">키워드 1</label>
+        <select id="kw1Select"></select>
+      </div>
+      <div class="field">
+        <label for="kw2Select">키워드 2</label>
+        <select id="kw2Select"></select>
+      </div>
+      <div class="field">
+        <label for="textSearch">자유 검색 (내용 · 간지 · 출처)</label>
+        <input type="text" id="textSearch" placeholder="예: 丁亥, 관살혼잡, 승진..." />
+      </div>
+      <div class="field">
+        <button type="button" class="btn secondary" id="btnClearFilters" style="width:100%;">필터 초기화</button>
+      </div>
+    </section>
+
+    <main id="resultsArea" class="cards-grid"></main>
+  </div>
+
+  <script>
+    const DEFAULT_RECORDS = [
+      {
+        "id": 1,
+        "gender": "乾",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "정재", "stem": "庚", "branch": "戌", "branchSipsin": "식상", "jijanggan": ["辛", "丁", "戊"] },
+          "day": { "stemSipsin": "★", "stem": "丁", "branch": "亥", "branchSipsin": "정관", "jijanggan": ["戊", "甲", "壬"] },
+          "month": { "stemSipsin": "정인", "stem": "甲", "branch": "子", "branchSipsin": "편관", "jijanggan": ["壬", "癸"] },
+          "year": { "stemSipsin": "편관", "stem": "癸", "branch": "亥", "branchSipsin": "정관", "jijanggan": ["戊", "甲", "壬"] }
+        },
+        "daeun": ["丁巳", "戊午", "己未", "庚申", "辛酉", "壬戌", "癸亥"],
+        "source": "사주풀이 공식교본",
+        "kw1": "부부관계",
+        "kw2": "폭력적인 남편",
+        "content": "숨만 쉬고 사는 형국\n수생목을 하고, 나마는 물이 丁火를 극하여, 남편에게 구박당하는 형국"
+      },
+      {
+        "id": 2,
+        "gender": "乾",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "식신", "stem": "壬", "branch": "午", "branchSipsin": "정관", "jijanggan": ["丙", "丁"] },
+          "day": { "stemSipsin": "★", "stem": "庚", "branch": "申", "branchSipsin": "비견", "jijanggan": ["戊", "壬", "庚"] },
+          "month": { "stemSipsin": "상관", "stem": "癸", "branch": "亥", "branchSipsin": "식신", "jijanggan": ["戊", "甲", "壬"] },
+          "year": { "stemSipsin": "상관", "stem": "癸", "branch": "卯", "branchSipsin": "정재", "jijanggan": ["甲", "乙"] }
+        },
+        "daeun": ["丁巳", "戊午", "己未", "庚申", "辛酉", "壬戌"],
+        "source": "사주풀이 공식교본",
+        "kw1": "부부관계",
+        "kw2": "배우자를 힘들게 하는 남자사주",
+        "content": "묘목은 작은 나무라, 많은 물, 수기를 감당을 할 수가 없다.\n재성, 묘목은 많은 물에 썩고 있는 형상으로 부인은 약하고, 일간은 너무 강하여\n독불장군 식으로 배우자를 괴롭히는 형상"
+      },
+      {
+        "id": 3,
+        "gender": "坤",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "정재", "stem": "庚", "branch": "子", "branchSipsin": "편관", "jijanggan": ["壬", "癸"] },
+          "day": { "stemSipsin": "★", "stem": "丁", "branch": "丑", "branchSipsin": "식신", "jijanggan": ["癸", "辛", "己"] },
+          "month": { "stemSipsin": "정관", "stem": "壬", "branch": "辰", "branchSipsin": "상관", "jijanggan": ["乙", "癸", "戊"] },
+          "year": { "stemSipsin": "편재", "stem": "辛", "branch": "酉", "branchSipsin": "편재", "jijanggan": ["庚", "辛"] }
+        },
+        "daeun": ["戊戌", "丁酉", "丙申", "乙未", "甲午", "癸巳"],
+        "source": "사주풀이 공식교본",
+        "kw1": "자식",
+        "kw2": "효자",
+        "content": "丁火일간은 나무의 생조가 없어, 너무 약하며, 水기 남편이 극하여 고생함\n자식을 낳으면, 자식이 토극수하여, 아버지 수의 기운을 제압하여, 어머니를 \n구해주는 좋은 형상이 되고, 자식이 태어나면 부부사이 좋아지며, 부자유친"
+      },
+      {
+        "id": 4,
+        "gender": "乾",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "정관", "stem": "癸", "branch": "巳", "branchSipsin": "비견", "jijanggan": ["戊", "庚", "丙"] },
+          "day": { "stemSipsin": "★", "stem": "丙", "branch": "戌", "branchSipsin": "식신", "jijanggan": ["辛", "丁", "戊"] },
+          "month": { "stemSipsin": "정관", "stem": "癸", "branch": "卯", "branchSipsin": "정인", "jijanggan": ["甲", "乙"] },
+          "year": { "stemSipsin": "편관", "stem": "壬", "branch": "申", "branchSipsin": "편재", "jijanggan": ["戊", "壬", "庚"] }
+        },
+        "daeun": ["丙申", "丁酉", "戊戌", "己亥", "庚子", "辛丑", "壬寅"],
+        "source": "사주풀이 공식교본",
+        "kw1": "자식",
+        "kw2": "강한 아버지를 극하여 어머니를 돕는 형국",
+        "content": "병화 일간이 수기가 강하여 힘을 못 쓰는 형국이며, 묘목이 많은 물에 부목되어\n자식인 병화를 도와줄수 없는 형국에서, 자식이 태어나면, 술토가 힘을 받아\n아버지, 수기를 극하여 어머니를 도와주는 형상"
+      },
+      {
+        "id": 5,
+        "gender": "坤",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "정관", "stem": "甲", "branch": "戌", "branchSipsin": "겁재", "jijanggan": ["辛", "丁", "戊"] },
+          "day": { "stemSipsin": "★", "stem": "己", "branch": "卯", "branchSipsin": "편관", "jijanggan": ["甲", "乙"] },
+          "month": { "stemSipsin": "비견", "stem": "己", "branch": "未", "branchSipsin": "비견", "jijanggan": ["丁", "乙", "己"] },
+          "year": { "stemSipsin": "겁재", "stem": "戊", "branch": "辰", "branchSipsin": "겁재", "jijanggan": ["乙", "癸", "戊"] }
+        },
+        "daeun": ["壬子", "癸丑", "甲寅", "乙卯", "丙辰", "丁巳", "戊午"],
+        "source": "사주풀이 공식교본",
+        "kw1": "부부관계",
+        "kw2": "음란의 구성",
+        "content": "묘목 남편을 두고, 갑목 남의 남자와 합을 하면 남의 남자를 사랑하는 형국"
+      },
+      {
+        "id": 6,
+        "gender": "坤",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "편관", "stem": "庚", "branch": "午", "branchSipsin": "상관", "jijanggan": ["戊", "庚", "丙"] },
+          "day": { "stemSipsin": "★", "stem": "甲", "branch": "戌", "branchSipsin": "편재", "jijanggan": ["辛", "丁", "戊"] },
+          "month": { "stemSipsin": "상관", "stem": "丁", "branch": "酉", "branchSipsin": "정관", "jijanggan": ["庚", "辛"] },
+          "year": { "stemSipsin": "식신", "stem": "丙", "branch": "子", "branchSipsin": "정인", "jijanggan": ["壬", "癸"] }
+        },
+        "daeun": ["辛卯", "壬辰", "癸巳", "甲午", "乙未", "丙申"],
+        "source": "사주풀이 공식교본",
+        "kw1": "부부관계",
+        "kw2": "관살혼잡",
+        "content": "가을에 태어난 갑목, 술토는 재고 귀인이라 재물을 모으는 재주 있고,\n자오유 도화성이 강하여 인기가 있는 형국이고, 유금 정관과, 경금 편관이 있어\n재혼 가능성이 많으며, 자식이 태어나면 남편을 심하게 극을 하여, 남편이\n오래 살기는 힘든 형국이라, 이혼이 가능한 명이 됨."
+      },
+      {
+        "id": 7,
+        "gender": "乾",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "편관", "stem": "丙", "branch": "戌", "branchSipsin": "편인", "jijanggan": ["辛", "丁", "戊"] },
+          "day": { "stemSipsin": "★", "stem": "庚", "branch": "午", "branchSipsin": "정관", "jijanggan": ["戊", "庚", "丙"] },
+          "month": { "stemSipsin": "편인", "stem": "壬", "branch": "寅", "branchSipsin": "편재", "jijanggan": ["戊", "丙", "甲"] },
+          "year": { "stemSipsin": "정관", "stem": "丁", "branch": "卯", "branchSipsin": "정재", "jijanggan": ["甲", "乙"] }
+        },
+        "daeun": ["丙申", "丁酉", "戊戌", "己亥", "庚子", "辛丑"],
+        "source": "사주풀이 공식교본",
+        "kw1": "직장",
+        "kw2": "승진/퇴직",
+        "content": "승진운 = 인오술 확국, 퇴직운 = 인신 충\n병술년에 고관이 된 명주, 병화 관성운 + 인오술\n화국= 관성 국 승진운, 경신년에 퇴직 = 인신충"
+      },
+      {
+        "id": 8,
+        "gender": "坤",
+        "genderHighlight": true,
+        "pillars": {
+          "hour": { "stemSipsin": "편관", "stem": "庚", "branch": "午", "branchSipsin": "상관", "jijanggan": ["丙", "丁"] },
+          "day": { "stemSipsin": "★", "stem": "甲", "branch": "午", "branchSipsin": "상관", "jijanggan": ["丙", "丁"] },
+          "month": { "stemSipsin": "식신", "stem": "丙", "branch": "申", "branchSipsin": "편관", "jijanggan": ["戊", "壬", "庚"] },
+          "year": { "stemSipsin": "식신", "stem": "丙", "branch": "寅", "branchSipsin": "비견", "jijanggan": ["戊", "丙", "甲"] }
+        },
+        "daeun": ["庚寅", "辛卯", "壬辰", "癸巳", "甲午", "乙未"],
+        "source": "사주풀이 공식교본",
+        "kw1": "자식",
+        "kw2": "자식이 흉",
+        "content": "배우자 2명, 화 자식이 너무 많아 흉, 득자 유별\n갑오일주 : 말을 탄 형상으로 인물이 좋고, 센스 있고, 인기 있으며 식상화기가\n강하여, 관성 rudra, 신금이 강한 불에 녹아서 없어지는 형국. 배우자 복이 약함"
+      }
+    ];
+    const STORAGE_KEY = 'saju_textbook_records_v1';
+    const STORAGE_META_KEY = 'saju_textbook_meta_v1';
+
+    let records = [];
+
+    const ELEMENT_MAP = {
+      '甲': 'wood', '乙': 'wood', '寅': 'wood', '卯': 'wood',
+      '丙': 'fire', '丁': 'fire', '巳': 'fire', '午': 'fire',
+      '戊': 'earth', '己': 'earth', '辰': 'earth', '戌': 'earth', '丑': 'earth', '未': 'earth',
+      '庚': 'metal', '辛': 'metal', '申': 'metal', '酉': 'metal',
+      '壬': 'water', '癸': 'water', '亥': 'water', '子': 'water'
+    };
+    function getElem(ch) {
+      return ELEMENT_MAP[String(ch || '').trim()] || '';
+    }
+    function elemTextClass(ch) {
+      const e = getElem(ch);
+      return e ? `elem-${e}` : '';
+    }
+    function elemCellClass(ch) {
+      const e = getElem(ch);
+      return e ? `cell-${e}` : '';
+    }
+    function formatJijang(arr) {
+      if (!arr || !arr.length) return '-';
+      return arr.map(ch => `<span class="${elemTextClass(ch)}">${esc(ch)}</span>`).join('<br>');
+    }
+    function formatDaeunChip(d) {
+      const s = String(d || '').trim();
+      if (!s) return '';
+      const chars = [...s].map(ch => `<span class="${elemTextClass(ch)}">${esc(ch)}</span>`).join('');
+      const bg = getElem(s[0]) ? `cell-${getElem(s[0])}` : '';
+      return `<span class="daeun-chip ${bg}">${chars}</span>`;
+    }
+
+    function loadInitialData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const meta = localStorage.getItem(STORAGE_META_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            records = parsed;
+            document.getElementById('dataStatus').textContent =
+              `저장된 업데이트 데이터 사용 중 (${meta || '사용자 업로드'} · 총 ${records.length}건)`;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      records = DEFAULT_RECORDS.slice();
+      document.getElementById('dataStatus').textContent =
+        `기본 내장 데이터 사용 중 (사주풀이 교본 정리(간명분석용).xlsx · 총 ${records.length}건)`;
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function populateKw1() {
+      const kw1Select = document.getElementById('kw1Select');
+      const prev = kw1Select.value;
+      const kw1Set = [...new Set(records.map(r => r.kw1).filter(Boolean))];
+      kw1Select.innerHTML = '<option value="">전체</option>' +
+        kw1Set.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      if (kw1Set.includes(prev)) kw1Select.value = prev;
+      populateKw2();
+    }
+
+    function populateKw2() {
+      const kw1 = document.getElementById('kw1Select').value;
+      const kw2Select = document.getElementById('kw2Select');
+      const prev = kw2Select.value;
+      const pool = kw1 ? records.filter(r => r.kw1 === kw1) : records;
+      const kw2Set = [...new Set(pool.map(r => r.kw2).filter(Boolean))];
+      kw2Select.innerHTML = '<option value="">전체</option>' +
+        kw2Set.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+      if (kw2Set.includes(prev)) kw2Select.value = prev;
+    }
+
+    function renderResults() {
+      const kw1 = document.getElementById('kw1Select').value;
+      const kw2 = document.getElementById('kw2Select').value;
+      const q = document.getElementById('textSearch').value.trim().toLowerCase();
+
+      const filtered = records.filter(r => {
+        if (kw1 && r.kw1 !== kw1) return false;
+        if (kw2 && r.kw2 !== kw2) return false;
+        if (q) {
+          const ganji = [
+            r.pillars.hour.stem + r.pillars.hour.branch,
+            r.pillars.day.stem + r.pillars.day.branch,
+            r.pillars.month.stem + r.pillars.month.branch,
+            r.pillars.year.stem + r.pillars.year.branch
+          ].join(' ');
+          const haystack = [r.kw1, r.kw2, r.content, r.source, r.gender, ganji].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('resultCount').textContent = `검색 결과: ${filtered.length}건 / 전체 ${records.length}건`;
+
+      const area = document.getElementById('resultsArea');
+      if (filtered.length === 0) {
+        area.innerHTML = `<div class="empty-state">선택하신 조건에 맞는 사주 명식이 없습니다. 필터를 변경하거나 초기화해 보세요.</div>`;
+        return;
+      }
+
+      area.innerHTML = filtered.map(r => {
+        const p = r.pillars;
+        const gClass = r.genderHighlight ? 'excel-yellow' : (r.gender === '乾' ? 'gender-M' : (r.gender === '坤' ? 'gender-F' : 'id'));
+        const gText = r.gender === '乾' ? '乾 (남)' : (r.gender === '坤' ? '坤 (여)' : (r.gender || '-'));
+        const daeunHtml = (r.daeun && r.daeun.length)
+          ? `<div class="daeun-row"><span class="daeun-lbl">大運</span>${r.daeun.map(formatDaeunChip).join('')}</div>`
+          : '';
+
+        return `
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#${r.id}</span>
+                <span class="badge ${gClass}">${esc(gText)}</span>
+                ${r.kw1 ? `<span class="badge kw1">${esc(r.kw1)}</span>` : ''}
+                ${r.kw2 ? `<span class="badge kw2">${esc(r.kw2)}</span>` : ''}
+              </div>
+              <div class="source-tag">출처: ${esc(r.source || '-')}</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">${esc(p.hour.stemSipsin || '-')}</td>
+                      <td class="sipsin">${esc(p.day.stemSipsin || '★')}</td>
+                      <td class="sipsin">${esc(p.month.stemSipsin || '-')}</td>
+                      <td class="sipsin">${esc(p.year.stemSipsin || '-')}</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji ${elemCellClass(p.hour.stem)}">${esc(p.hour.stem || '-')}</td>
+                      <td class="ganji ${elemCellClass(p.day.stem)}">${esc(p.day.stem || '-')}</td>
+                      <td class="ganji ${elemCellClass(p.month.stem)}">${esc(p.month.stem || '-')}</td>
+                      <td class="ganji ${elemCellClass(p.year.stem)}">${esc(p.year.stem || '-')}</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji ${elemCellClass(p.hour.branch)}">${esc(p.hour.branch || '-')}</td>
+                      <td class="ganji ${elemCellClass(p.day.branch)}">${esc(p.day.branch || '-')}</td>
+                      <td class="ganji ${elemCellClass(p.month.branch)}">${esc(p.month.branch || '-')}</td>
+                      <td class="ganji ${elemCellClass(p.year.branch)}">${esc(p.year.branch || '-')}</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">${esc(p.hour.branchSipsin || '-')}</td>
+                      <td class="sipsin">${esc(p.day.branchSipsin || '-')}</td>
+                      <td class="sipsin">${esc(p.month.branchSipsin || '-')}</td>
+                      <td class="sipsin">${esc(p.year.branchSipsin || '-')}</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang">${formatJijang(p.hour.jijanggan)}</td>
+                      <td class="jijang">${formatJijang(p.day.jijanggan)}</td>
+                      <td class="jijang">${formatJijang(p.month.jijanggan)}</td>
+                      <td class="jijang">${formatJijang(p.year.jijanggan)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                ${daeunHtml}
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">${esc(r.content || '(등록된 내용이 없습니다)')}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function parseWorkbook(wb, filename) {
+      const targetName = wb.SheetNames.find(n => n.includes('간명분석')) || wb.SheetNames[0];
+      const ws = wb.Sheets[targetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      const cell = (r, c) => {
+        if (!rows[r] || rows[r][c] === undefined || rows[r][c] === null) return '';
+        return String(rows[r][c]).trim();
+      };
+
+      const starts = [];
+      for (let r = 0; r < rows.length; r++) {
+        if (cell(r, 1) === '時' && cell(r, 3) === '日') {
+          starts.push(r);
+        }
+      }
+
+      if (starts.length === 0) {
+        alert('시트에서 사주 명식 블록(時 · 日 · 月 · 年)을 찾지 못했습니다.');
+        return;
+      }
+
+      const parsed = starts.map((r, i) => {
+        const nextR = (i + 1 < starts.length) ? starts[i + 1] : rows.length;
+        const meta = { source: '', kw1: '', kw2: '', content: '' };
+        for (let rr = r; rr < nextR; rr++) {
+          const lbl = cell(rr, 1);
+          const val = cell(rr, 4);
+          if (lbl.includes('출처')) meta.source = val;
+          else if (lbl.includes('키워드 1') || lbl === '키워드1') meta.kw1 = val;
+          else if (lbl.includes('키워드 2') || lbl === '키워드2') meta.kw2 = val;
+          else if (lbl.includes('내용')) meta.content = val;
+        }
+
+        const cols = [5, 7, 9, 11, 13, 15, 17];
+        const daeun = [];
+        cols.forEach(c => {
+          const g = cell(r + 12, c);
+          const j = cell(r + 14, c);
+          if (g || j) daeun.push(g + j);
+        });
+
+        const jijang = (col) => [cell(r + 7, col), cell(r + 8, col), cell(r + 9, col)].filter(Boolean);
+
+        const genderCell = ws[XLSX.utils.encode_cell({ r: r + 1, c: 19 })];
+        const genderHighlight = !!(genderCell && genderCell.s && genderCell.s.fgColor && String(genderCell.s.fgColor.rgb || '').toUpperCase().endsWith('FFFF00'));
+
+        return {
+          id: i + 1,
+          gender: cell(r + 1, 19),
+          genderHighlight,
+          pillars: {
+            hour:  { stemSipsin: cell(r + 1, 1), stem: cell(r + 2, 1), branch: cell(r + 4, 1), branchSipsin: cell(r + 6, 1), jijanggan: jijang(1) },
+            day:   { stemSipsin: cell(r + 1, 3), stem: cell(r + 2, 3), branch: cell(r + 4, 3), branchSipsin: cell(r + 6, 3), jijanggan: jijang(3) },
+            month: { stemSipsin: cell(r + 1, 5), stem: cell(r + 2, 5), branch: cell(r + 4, 5), branchSipsin: cell(r + 6, 5), jijanggan: jijang(5) },
+            year:  { stemSipsin: cell(r + 1, 7), stem: cell(r + 2, 7), branch: cell(r + 4, 7), branchSipsin: cell(r + 6, 7), jijanggan: jijang(7) }
+          },
+          daeun,
+          source: meta.source,
+          kw1: meta.kw1,
+          kw2: meta.kw2,
+          content: meta.content
+        };
+      });
+
+      records = parsed;
+      const nowStr = new Date().toLocaleString('ko-KR');
+      const metaLabel = `${filename} · ${nowStr}`;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        localStorage.setItem(STORAGE_META_KEY, metaLabel);
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+      document.getElementById('dataStatus').textContent =
+        `업데이트 완료 (${metaLabel} · 총 ${records.length}건)`;
+      populateKw1();
+      renderResults();
+    }
+
+    document.getElementById('excelInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        alert('SheetJS 라이브러리를 불러오지 못했습니다. 인터넷 연결 상태를 확인해 주세요.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          parseWorkbook(wb, file.name);
+        } catch (err) {
+          alert('엑셀 파일을 읽는 중 오류가 발생했습니다: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnResetDefault').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_META_KEY);
+      records = DEFAULT_RECORDS.slice();
+      document.getElementById('dataStatus').textContent =
+        `기본 내장 데이터 사용 중 (사주풀이 교본 정리(간명분석용).xlsx · 총 ${records.length}건)`;
+      populateKw1();
+      renderResults();
+    });
+
+    document.getElementById('kw1Select').addEventListener('change', () => {
+      populateKw2();
+      renderResults();
+    });
+    document.getElementById('kw2Select').addEventListener('change', renderResults);
+    document.getElementById('textSearch').addEventListener('input', renderResults);
+    document.getElementById('btnClearFilters').addEventListener('click', () => {
+      document.getElementById('kw1Select').value = '';
+      populateKw2();
+      document.getElementById('kw2Select').value = '';
+      document.getElementById('textSearch').value = '';
+      renderResults();
+    });
+
+    loadInitialData();
+    populateKw1();
+    renderResults();
+  </script>
+</body>
+</html>
