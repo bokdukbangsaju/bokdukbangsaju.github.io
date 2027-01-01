@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>사주풀이 교본 명식 검색기</title>
   <!-- Excel(.xlsx) 실시간 파싱용 SheetJS -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -72,6 +71,11 @@
     .btn.secondary {
       background: #fff;
       color: var(--accent);
+    }
+    .btn.export {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
     }
     .file-label {
       display: inline-flex;
@@ -316,18 +320,19 @@
     <header>
       <div>
         <h1>사주풀이 교본 명식 검색기</h1>
-        <p>키워드 1 · 키워드 2 선택으로 명식과 간명 내용을 빠르게 조회하고, 업데이트된 Excel을 불러와 바로 반영합니다.</p>
+        <p>Excel을 불러와 중복 제외 후 자동 병합하고, <strong>GitHub용 HTML 저장</strong> 버튼으로 배포 파일을 바로 만듭니다.</p>
       </div>
       <div class="excel-controls">
         <label class="file-label" for="excelInput">Excel 업데이트 불러오기</label>
-        <input type="file" id="excelInput" accept=".xlsx,.xls" />
+        <input type="file" id="excelInput" accept=".xlsx,.xls">
+        <button type="button" class="btn export" id="btnExportHtml" title="현재 병합된 전체 데이터를 DEFAULT_RECORDS에 내장한 HTML 파일을 다운로드합니다">GitHub용 HTML 저장</button>
         <button type="button" class="btn secondary" id="btnResetDefault">기본 데이터 복원</button>
       </div>
     </header>
 
     <div class="status-bar">
-      <span id="dataStatus">기본 내장 데이터 사용 중 (총 8건)</span>
-      <span id="resultCount">검색 결과: 8건</span>
+      <span id="dataStatus">저장된 업데이트 데이터 사용 중 (사주풀이 교본 정리(간명분석용).xlsx (간명분석(사주풀이교본)) · +4건 추가 · 2027. 1. 1. 오후 8:06:41 · 총 12건)</span>
+      <span id="resultCount">검색 결과: 12건 / 전체 12건</span>
     </div>
 
     <div class="legend-bar" aria-label="오행 및 셀 색상 범례">
@@ -343,155 +348,1612 @@
     <section class="filter-panel" aria-label="검색 필터">
       <div class="field">
         <label for="kw1Select">키워드 1</label>
-        <select id="kw1Select"></select>
+        <select id="kw1Select"><option value="">전체</option><option value="부부관계">부부관계</option><option value="자식">자식</option><option value="직장">직장</option><option value="재력">재력</option></select>
       </div>
       <div class="field">
         <label for="kw2Select">키워드 2</label>
-        <select id="kw2Select"></select>
+        <select id="kw2Select"><option value="">전체</option><option value="폭력적인 남편">폭력적인 남편</option><option value="배우자를 힘들게 하는 남자사주">배우자를 힘들게 하는 남자사주</option><option value="효자">효자</option><option value="강한 아버지를 극하여 어머니를 돕는 형국">강한 아버지를 극하여 어머니를 돕는 형국</option><option value="음란의 구성">음란의 구성</option><option value="관살혼잡">관살혼잡</option><option value="승진/퇴직">승진/퇴직</option><option value="자식이 흉">자식이 흉</option><option value="재성혼잡">재성혼잡</option><option value="식신多">식신多</option><option value="재성운">재성운</option></select>
       </div>
       <div class="field">
         <label for="textSearch">자유 검색 (내용 · 간지 · 출처)</label>
-        <input type="text" id="textSearch" placeholder="예: 丁亥, 관살혼잡, 승진..." />
+        <input type="text" id="textSearch" placeholder="예: 丁亥, 관살혼잡, 승진...">
       </div>
       <div class="field">
         <button type="button" class="btn secondary" id="btnClearFilters" style="width:100%;">필터 초기화</button>
       </div>
     </section>
 
-    <main id="resultsArea" class="cards-grid"></main>
+    <main id="resultsArea" class="cards-grid">
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#1</span>
+                <span class="badge excel-yellow">乾 (남)</span>
+                <span class="badge kw1">부부관계</span>
+                <span class="badge kw2">폭력적인 남편</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정재</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">정인</td>
+                      <td class="sipsin">편관</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-metal">庚</td>
+                      <td class="ganji cell-fire">丁</td>
+                      <td class="ganji cell-wood">甲</td>
+                      <td class="ganji cell-water">癸</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-water">亥</td>
+                      <td class="ganji cell-water">子</td>
+                      <td class="ganji cell-water">亥</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">식상</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">정관</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-wood">甲</span><br><span class="elem-water">壬</span></td>
+                      <td class="jijang"><span class="elem-water">壬</span><br><span class="elem-water">癸</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-wood">甲</span><br><span class="elem-water">壬</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-earth">未</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-metal">酉</span></span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-earth">戌</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-water">亥</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">숨만 쉬고 사는 형국
+수생목을 하고, 나마는 물이 丁火를 극하여, 남편에게 구박당하는 형국</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#2</span>
+                <span class="badge excel-yellow">乾 (남)</span>
+                <span class="badge kw1">부부관계</span>
+                <span class="badge kw2">배우자를 힘들게 하는 남자사주</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">상관</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-water">壬</td>
+                      <td class="ganji cell-metal">庚</td>
+                      <td class="ganji cell-water">癸</td>
+                      <td class="ganji cell-water">癸</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-metal">申</td>
+                      <td class="ganji cell-water">亥</td>
+                      <td class="ganji cell-wood">卯</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">비견</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">정재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-fire">丙</span><br><span class="elem-fire">丁</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-water">壬</span><br><span class="elem-metal">庚</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-wood">甲</span><br><span class="elem-water">壬</span></td>
+                      <td class="jijang"><span class="elem-wood">甲</span><br><span class="elem-wood">乙</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-earth">未</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-metal">酉</span></span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-earth">戌</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">묘목은 작은 나무라, 많은 물, 수기를 감당을 할 수가 없다.
+재성, 묘목은 많은 물에 썩고 있는 형상으로 부인은 약하고, 일간은 너무 강하여
+독불장군 식으로 배우자를 괴롭히는 형상</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#3</span>
+                <span class="badge excel-yellow">坤 (여)</span>
+                <span class="badge kw1">자식</span>
+                <span class="badge kw2">효자</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정재</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">편재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-metal">庚</td>
+                      <td class="ganji cell-fire">丁</td>
+                      <td class="ganji cell-water">壬</td>
+                      <td class="ganji cell-metal">辛</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-water">子</td>
+                      <td class="ganji cell-earth">丑</td>
+                      <td class="ganji cell-earth">辰</td>
+                      <td class="ganji cell-metal">酉</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">편재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-water">壬</span><br><span class="elem-water">癸</span></td>
+                      <td class="jijang"><span class="elem-water">癸</span><br><span class="elem-metal">辛</span><br><span class="elem-earth">己</span></td>
+                      <td class="jijang"><span class="elem-wood">乙</span><br><span class="elem-water">癸</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-metal">庚</span><br><span class="elem-metal">辛</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-earth">戌</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-metal">酉</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">乙</span><span class="elem-earth">未</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">甲</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-fire">巳</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">丁火일간은 나무의 생조가 없어, 너무 약하며, 水기 남편이 극하여 고생함
+자식을 낳으면, 자식이 토극수하여, 아버지 수의 기운을 제압하여, 어머니를 
+구해주는 좋은 형상이 되고, 자식이 태어나면 부부사이 좋아지며, 부자유친</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#4</span>
+                <span class="badge excel-yellow">乾 (남)</span>
+                <span class="badge kw1">자식</span>
+                <span class="badge kw2">강한 아버지를 극하여 어머니를 돕는 형국</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">편관</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-water">癸</td>
+                      <td class="ganji cell-fire">丙</td>
+                      <td class="ganji cell-water">癸</td>
+                      <td class="ganji cell-water">壬</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-fire">巳</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-wood">卯</td>
+                      <td class="ganji cell-metal">申</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">비견</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">정인</td>
+                      <td class="sipsin">편재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-metal">庚</span><br><span class="elem-fire">丙</span></td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-wood">甲</span><br><span class="elem-wood">乙</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-water">壬</span><br><span class="elem-metal">庚</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-metal">酉</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-earth">戌</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-water">亥</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-water">子</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-earth">丑</span></span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-wood">寅</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">병화 일간이 수기가 강하여 힘을 못 쓰는 형국이며, 묘목이 많은 물에 부목되어
+자식인 병화를 도와줄수 없는 형국에서, 자식이 태어나면, 술토가 힘을 받아
+아버지, 수기를 극하여 어머니를 도와주는 형상</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#5</span>
+                <span class="badge excel-yellow">坤 (여)</span>
+                <span class="badge kw1">부부관계</span>
+                <span class="badge kw2">음란의 구성</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">비견</td>
+                      <td class="sipsin">겁재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-wood">甲</td>
+                      <td class="ganji cell-earth">己</td>
+                      <td class="ganji cell-earth">己</td>
+                      <td class="ganji cell-earth">戊</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-wood">卯</td>
+                      <td class="ganji cell-earth">未</td>
+                      <td class="ganji cell-earth">辰</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">겁재</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">비견</td>
+                      <td class="sipsin">겁재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-wood">甲</span><br><span class="elem-wood">乙</span></td>
+                      <td class="jijang"><span class="elem-fire">丁</span><br><span class="elem-wood">乙</span><br><span class="elem-earth">己</span></td>
+                      <td class="jijang"><span class="elem-wood">乙</span><br><span class="elem-water">癸</span><br><span class="elem-earth">戊</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-water">子</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-earth">丑</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">甲</span><span class="elem-wood">寅</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">乙</span><span class="elem-wood">卯</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-earth">辰</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-fire">午</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">묘목 남편을 두고, 갑목 남의 남자와 합을 하면 남의 남자를 사랑하는 형국</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#6</span>
+                <span class="badge excel-yellow">坤 (여)</span>
+                <span class="badge kw1">부부관계</span>
+                <span class="badge kw2">관살혼잡</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">식신</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-metal">庚</td>
+                      <td class="ganji cell-wood">甲</td>
+                      <td class="ganji cell-fire">丁</td>
+                      <td class="ganji cell-fire">丙</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-metal">酉</td>
+                      <td class="ganji cell-water">子</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">편재</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">정인</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-metal">庚</span><br><span class="elem-fire">丙</span></td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-metal">庚</span><br><span class="elem-metal">辛</span></td>
+                      <td class="jijang"><span class="elem-water">壬</span><br><span class="elem-water">癸</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-wood">卯</span></span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-earth">辰</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">甲</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">乙</span><span class="elem-earth">未</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-metal">申</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">가을에 태어난 갑목, 술토는 재고 귀인이라 재물을 모으는 재주 있고,
+자오유 도화성이 강하여 인기가 있는 형국이고, 유금 정관과, 경금 편관이 있어
+재혼 가능성이 많으며, 자식이 태어나면 남편을 심하게 극을 하여, 남편이
+오래 살기는 힘든 형국이라, 이혼이 가능한 명이 됨.</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#7</span>
+                <span class="badge excel-yellow">乾 (남)</span>
+                <span class="badge kw1">직장</span>
+                <span class="badge kw2">승진/퇴직</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">편인</td>
+                      <td class="sipsin">정관</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-fire">丙</td>
+                      <td class="ganji cell-metal">庚</td>
+                      <td class="ganji cell-water">壬</td>
+                      <td class="ganji cell-fire">丁</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-wood">寅</td>
+                      <td class="ganji cell-wood">卯</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편인</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">편재</td>
+                      <td class="sipsin">정재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-metal">庚</span><br><span class="elem-fire">丙</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-fire">丙</span><br><span class="elem-wood">甲</span></td>
+                      <td class="jijang"><span class="elem-wood">甲</span><br><span class="elem-wood">乙</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-metal">酉</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-earth">戌</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-water">亥</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-water">子</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-earth">丑</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">승진운 = 인오술 확국, 퇴직운 = 인신 충
+병술년에 고관이 된 명주, 병화 관성운 + 인오술
+화국= 관성 국 승진운, 경신년에 퇴직 = 인신충</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#8</span>
+                <span class="badge excel-yellow">坤 (여)</span>
+                <span class="badge kw1">자식</span>
+                <span class="badge kw2">자식이 흉</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">식신</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-metal">庚</td>
+                      <td class="ganji cell-wood">甲</td>
+                      <td class="ganji cell-fire">丙</td>
+                      <td class="ganji cell-fire">丙</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-metal">申</td>
+                      <td class="ganji cell-wood">寅</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">비견</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-fire">丙</span><br><span class="elem-fire">丁</span></td>
+                      <td class="jijang"><span class="elem-fire">丙</span><br><span class="elem-fire">丁</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-water">壬</span><br><span class="elem-metal">庚</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-fire">丙</span><br><span class="elem-wood">甲</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-wood">寅</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-wood">卯</span></span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-earth">辰</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">甲</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">乙</span><span class="elem-earth">未</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">배우자 2명, 화 자식이 너무 많아 흉, 득자 유별
+갑오일주 : 말을 탄 형상으로 인물이 좋고, 센스 있고, 인기 있으며 식상화기가
+강하여, 관성 rudra, 신금이 강한 불에 녹아서 없어지는 형국. 배우자 복이 약함</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#9</span>
+                <span class="badge gender-M">乾 (남)</span>
+                <span class="badge kw1">재력</span>
+                <span class="badge kw2">재성혼잡</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정재</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">비견</td>
+                      <td class="sipsin">비견</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-wood">甲</td>
+                      <td class="ganji cell-metal">辛</td>
+                      <td class="ganji cell-metal">辛</td>
+                      <td class="ganji cell-metal">辛</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-wood">卯</td>
+                      <td class="ganji cell-earth">丑</td>
+                      <td class="ganji cell-metal">酉</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">편재</td>
+                      <td class="sipsin">편인</td>
+                      <td class="sipsin">겁재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-fire">丙</span><br><span class="elem-fire">丁</span></td>
+                      <td class="jijang"><span class="elem-wood">甲</span><br><span class="elem-wood">乙</span></td>
+                      <td class="jijang"><span class="elem-water">癸</span><br><span class="elem-metal">辛</span><br><span class="elem-earth">己</span></td>
+                      <td class="jijang"><span class="elem-metal">庚</span><br><span class="elem-metal">辛</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-wood"><span class="elem-wood">甲</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">乙</span><span class="elem-earth">未</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-metal">酉</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-earth">戌</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-water">亥</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-water">子</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">어머니 궁에 丑土 편인이라 어머니 덕이 있는 사주로, 재물을 물려받을 수 있는 사주 구성이 되고. 甲木은 정재이고, 배우자궁 일지에 卯木은 편재이며, 편재는 큰돈이고 큰 무대. 활동무대가 크고 넓다고 합니다. 일지에 편재는 배우자가 재를 취하는 능력이 좋다고 통변하며, 배우자나 처가가, 재력가 일수 있다고 하며. 현실적인 배우자 좋은 배우자입니다. 남자사주에 재성이 음양이 다르면서 둘이면. 배우자와 이별수가 있고. 비견 겁재는 일간의 힘이 되고, 대항력이며, 경쟁력 이고, 호승심이 되고. 비견 겁재는 일간의 분신으로, 하나의 몸으로 보아야 하며. 丁酉대운에, 丙辰 년을 만나면, 사망 아니면 중상의 운이 됩니다. 丙辰년을 만나면=丙火는 辛金과 합을 하여 辛金의기능이 상실되며. 辰土는 酉金과 합을 하면, 일간 辛金의 분신이, 기능 상실이 되는 이치로 사망에 이를 수도 있는 흉한 운기가 되는 것이고. 일간과, 일지나, 건록 양인을, 충을 하거나 합을 하여 기능이 상실되면 병이 유발하거나, 사망의 운기가 됩니다.</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#10</span>
+                <span class="badge gender-F">坤 (여)</span>
+                <span class="badge kw1">부부관계</span>
+                <span class="badge kw2">식신多</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">비견</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-earth">己</td>
+                      <td class="ganji cell-fire">丙</td>
+                      <td class="ganji cell-earth">戊</td>
+                      <td class="ganji cell-fire">丙</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-earth">丑</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-earth">戌</td>
+                      <td class="ganji cell-wood">寅</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">편인</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-water">癸</span><br><span class="elem-metal">辛</span><br><span class="elem-earth">己</span></td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-fire">丙</span><br><span class="elem-wood">甲</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-earth">辰</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">甲</span><span class="elem-fire">午</span></span><span class="daeun-chip cell-wood"><span class="elem-wood">乙</span><span class="elem-earth">未</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丙</span><span class="elem-metal">申</span></span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-metal">酉</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">화개가 강하면 예, 기능, 장인정신이 강하고, 지장간에 신금 배우자, 여러 남자를 만나고 헤어지는 명이됨. 백호, 괴강 기질이 강하여, 많이 거느리는 형상</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#11</span>
+                <span class="badge gender-F">坤 (여)</span>
+                <span class="badge kw1">부부관계</span>
+                <span class="badge kw2">관살혼잡</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">상관</td>
+                      <td class="sipsin">겁재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-earth">戊</td>
+                      <td class="ganji cell-water">癸</td>
+                      <td class="ganji cell-wood">甲</td>
+                      <td class="ganji cell-water">壬</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-fire">午</td>
+                      <td class="ganji cell-earth">丑</td>
+                      <td class="ganji cell-earth">辰</td>
+                      <td class="ganji cell-metal">申</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">편재</td>
+                      <td class="sipsin">편관</td>
+                      <td class="sipsin">정관</td>
+                      <td class="sipsin">정인</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-fire">丙</span><br><span class="elem-fire">丁</span></td>
+                      <td class="jijang"><span class="elem-water">癸</span><br><span class="elem-metal">辛</span><br><span class="elem-earth">己</span></td>
+                      <td class="jijang"><span class="elem-wood">乙</span><br><span class="elem-water">癸</span><br><span class="elem-earth">戊</span></td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-water">壬</span><br><span class="elem-metal">庚</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-fire"><span class="elem-fire">丁</span><span class="elem-earth">戌</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-water">亥</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-water">子</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-earth">丑</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-wood">寅</span></span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-wood">卯</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">목을 키우는 명으로 건강하고, 재물은 있으며, 여러남자를 만나고 이별하는 형상 계축 백호, 갑진 백호 기질이 강하여, 이혼하면 가주가 되어 혼자서도 잘 살수 있는 명</div>
+              </div>
+            </div>
+          </article>
+        
+          <article class="saju-card">
+            <div class="card-head">
+              <div class="badges">
+                <span class="badge id">#12</span>
+                <span class="badge gender-M">乾 (남)</span>
+                <span class="badge kw1">재력</span>
+                <span class="badge kw2">재성운</span>
+              </div>
+              <div class="source-tag">출처: 사주풀이 공식교본</div>
+            </div>
+            <div class="card-body">
+              <div>
+                <table class="manse">
+                  <thead>
+                    <tr>
+                      <th>구분</th>
+                      <th>時</th>
+                      <th>日</th>
+                      <th>月</th>
+                      <th>年</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">정재</td>
+                      <td class="sipsin">★</td>
+                      <td class="sipsin">식신</td>
+                      <td class="sipsin">정관</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">天干</td>
+                      <td class="ganji cell-earth">戊</td>
+                      <td class="ganji cell-wood">乙</td>
+                      <td class="ganji cell-fire">丁</td>
+                      <td class="ganji cell-metal">庚</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地支</td>
+                      <td class="ganji cell-wood">寅</td>
+                      <td class="ganji cell-wood">卯</td>
+                      <td class="ganji cell-water">亥</td>
+                      <td class="ganji cell-earth">戌</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">十神</td>
+                      <td class="sipsin">겁재</td>
+                      <td class="sipsin">비견</td>
+                      <td class="sipsin">정인</td>
+                      <td class="sipsin">정재</td>
+                    </tr>
+                    <tr>
+                      <td class="row-lbl">地藏干</td>
+                      <td class="jijang"><span class="elem-earth">戊</span><br><span class="elem-fire">丙</span><br><span class="elem-wood">甲</span></td>
+                      <td class="jijang"><span class="elem-wood">甲</span><br><span class="elem-wood">乙</span></td>
+                      <td class="jijang"><span class="elem-water">癸</span><br><span class="elem-wood">甲</span><br><span class="elem-water">壬</span></td>
+                      <td class="jijang"><span class="elem-metal">辛</span><br><span class="elem-fire">丁</span><br><span class="elem-earth">戊</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="daeun-row"><span class="daeun-lbl">大運</span><span class="daeun-chip cell-water"><span class="elem-water">癸</span><span class="elem-fire">巳</span></span><span class="daeun-chip cell-water"><span class="elem-water">壬</span><span class="elem-earth">辰</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">辛</span><span class="elem-wood">卯</span></span><span class="daeun-chip cell-metal"><span class="elem-metal">庚</span><span class="elem-wood">寅</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">己</span><span class="elem-earth">丑</span></span><span class="daeun-chip cell-earth"><span class="elem-earth">戊</span><span class="elem-water">子</span></span></div>
+              </div>
+              <div class="content-box">
+                <h4>간명 내용 및 해설</h4>
+                <div class="content-text">천간에 식상, 재성, 관성이 있고, 지지에 뿌리를 내려, 일간이 신강하며 먹을 복, 재물 복. 명예 복이 모두 있어 운에서 오면 다 취할 수 있고. 庚辰년, 庚金 관성과 합을 하고, 辰土 재성 운이, 寅 卯辰 국을 이룬 덕으로, 주식을 매입하여 많은 돈을 벌었다고 합니다. 辰土와 戌土는 辰戌沖이 되나. 辰土 재성 운이 寅卯辰 방합으로 국을 이루니 辰戌 충은 발생하지 아니하며. 방합 만 성립을 하여 辰土 재성 운이 국을 이루어 재물 상승 운이 됩니다. 丁亥 년에 주식으로 손해를 봤다고 합니다. 亥水 정인운 일간이 강한데, 인성 운은 과하여 기신 운이 되고. 주식으로 손해를 본 달은, 乙巳 月이고, 乙木 運은 원국에 庚金 관성과 합을 하면, 현재의 근무처를 남이 가져가는 형국으로, 근무처가 없어지면. 봉급이 중단되는 형국이 되고. 월운에 巳火는 원국에 月支, 亥水와 상충이 되어, 손재 운이 됩니다. 식상은 일간의 마음이고 계획이며, 실천을 의미하니, 충이되면 신용이나 명예가 하락하고, 투자를 하면, 재물 손재 운이 됩니다.</div>
+              </div>
+            </div>
+          </article>
+        </main>
   </div>
 
   <script>
     const DEFAULT_RECORDS = [
-      {
-        "id": 1,
-        "gender": "乾",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "정재", "stem": "庚", "branch": "戌", "branchSipsin": "식상", "jijanggan": ["辛", "丁", "戊"] },
-          "day": { "stemSipsin": "★", "stem": "丁", "branch": "亥", "branchSipsin": "정관", "jijanggan": ["戊", "甲", "壬"] },
-          "month": { "stemSipsin": "정인", "stem": "甲", "branch": "子", "branchSipsin": "편관", "jijanggan": ["壬", "癸"] },
-          "year": { "stemSipsin": "편관", "stem": "癸", "branch": "亥", "branchSipsin": "정관", "jijanggan": ["戊", "甲", "壬"] }
-        },
-        "daeun": ["丁巳", "戊午", "己未", "庚申", "辛酉", "壬戌", "癸亥"],
-        "source": "사주풀이 공식교본",
-        "kw1": "부부관계",
-        "kw2": "폭력적인 남편",
-        "content": "숨만 쉬고 사는 형국\n수생목을 하고, 나마는 물이 丁火를 극하여, 남편에게 구박당하는 형국"
+  {
+    "id": 1,
+    "gender": "乾",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정재",
+        "stem": "庚",
+        "branch": "戌",
+        "branchSipsin": "식상",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
       },
-      {
-        "id": 2,
-        "gender": "乾",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "식신", "stem": "壬", "branch": "午", "branchSipsin": "정관", "jijanggan": ["丙", "丁"] },
-          "day": { "stemSipsin": "★", "stem": "庚", "branch": "申", "branchSipsin": "비견", "jijanggan": ["戊", "壬", "庚"] },
-          "month": { "stemSipsin": "상관", "stem": "癸", "branch": "亥", "branchSipsin": "식신", "jijanggan": ["戊", "甲", "壬"] },
-          "year": { "stemSipsin": "상관", "stem": "癸", "branch": "卯", "branchSipsin": "정재", "jijanggan": ["甲", "乙"] }
-        },
-        "daeun": ["丁巳", "戊午", "己未", "庚申", "辛酉", "壬戌"],
-        "source": "사주풀이 공식교본",
-        "kw1": "부부관계",
-        "kw2": "배우자를 힘들게 하는 남자사주",
-        "content": "묘목은 작은 나무라, 많은 물, 수기를 감당을 할 수가 없다.\n재성, 묘목은 많은 물에 썩고 있는 형상으로 부인은 약하고, 일간은 너무 강하여\n독불장군 식으로 배우자를 괴롭히는 형상"
+      "day": {
+        "stemSipsin": "★",
+        "stem": "丁",
+        "branch": "亥",
+        "branchSipsin": "정관",
+        "jijanggan": [
+          "戊",
+          "甲",
+          "壬"
+        ]
       },
-      {
-        "id": 3,
-        "gender": "坤",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "정재", "stem": "庚", "branch": "子", "branchSipsin": "편관", "jijanggan": ["壬", "癸"] },
-          "day": { "stemSipsin": "★", "stem": "丁", "branch": "丑", "branchSipsin": "식신", "jijanggan": ["癸", "辛", "己"] },
-          "month": { "stemSipsin": "정관", "stem": "壬", "branch": "辰", "branchSipsin": "상관", "jijanggan": ["乙", "癸", "戊"] },
-          "year": { "stemSipsin": "편재", "stem": "辛", "branch": "酉", "branchSipsin": "편재", "jijanggan": ["庚", "辛"] }
-        },
-        "daeun": ["戊戌", "丁酉", "丙申", "乙未", "甲午", "癸巳"],
-        "source": "사주풀이 공식교본",
-        "kw1": "자식",
-        "kw2": "효자",
-        "content": "丁火일간은 나무의 생조가 없어, 너무 약하며, 水기 남편이 극하여 고생함\n자식을 낳으면, 자식이 토극수하여, 아버지 수의 기운을 제압하여, 어머니를 \n구해주는 좋은 형상이 되고, 자식이 태어나면 부부사이 좋아지며, 부자유친"
+      "month": {
+        "stemSipsin": "정인",
+        "stem": "甲",
+        "branch": "子",
+        "branchSipsin": "편관",
+        "jijanggan": [
+          "壬",
+          "癸"
+        ]
       },
-      {
-        "id": 4,
-        "gender": "乾",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "정관", "stem": "癸", "branch": "巳", "branchSipsin": "비견", "jijanggan": ["戊", "庚", "丙"] },
-          "day": { "stemSipsin": "★", "stem": "丙", "branch": "戌", "branchSipsin": "식신", "jijanggan": ["辛", "丁", "戊"] },
-          "month": { "stemSipsin": "정관", "stem": "癸", "branch": "卯", "branchSipsin": "정인", "jijanggan": ["甲", "乙"] },
-          "year": { "stemSipsin": "편관", "stem": "壬", "branch": "申", "branchSipsin": "편재", "jijanggan": ["戊", "壬", "庚"] }
-        },
-        "daeun": ["丙申", "丁酉", "戊戌", "己亥", "庚子", "辛丑", "壬寅"],
-        "source": "사주풀이 공식교본",
-        "kw1": "자식",
-        "kw2": "강한 아버지를 극하여 어머니를 돕는 형국",
-        "content": "병화 일간이 수기가 강하여 힘을 못 쓰는 형국이며, 묘목이 많은 물에 부목되어\n자식인 병화를 도와줄수 없는 형국에서, 자식이 태어나면, 술토가 힘을 받아\n아버지, 수기를 극하여 어머니를 도와주는 형상"
-      },
-      {
-        "id": 5,
-        "gender": "坤",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "정관", "stem": "甲", "branch": "戌", "branchSipsin": "겁재", "jijanggan": ["辛", "丁", "戊"] },
-          "day": { "stemSipsin": "★", "stem": "己", "branch": "卯", "branchSipsin": "편관", "jijanggan": ["甲", "乙"] },
-          "month": { "stemSipsin": "비견", "stem": "己", "branch": "未", "branchSipsin": "비견", "jijanggan": ["丁", "乙", "己"] },
-          "year": { "stemSipsin": "겁재", "stem": "戊", "branch": "辰", "branchSipsin": "겁재", "jijanggan": ["乙", "癸", "戊"] }
-        },
-        "daeun": ["壬子", "癸丑", "甲寅", "乙卯", "丙辰", "丁巳", "戊午"],
-        "source": "사주풀이 공식교본",
-        "kw1": "부부관계",
-        "kw2": "음란의 구성",
-        "content": "묘목 남편을 두고, 갑목 남의 남자와 합을 하면 남의 남자를 사랑하는 형국"
-      },
-      {
-        "id": 6,
-        "gender": "坤",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "편관", "stem": "庚", "branch": "午", "branchSipsin": "상관", "jijanggan": ["戊", "庚", "丙"] },
-          "day": { "stemSipsin": "★", "stem": "甲", "branch": "戌", "branchSipsin": "편재", "jijanggan": ["辛", "丁", "戊"] },
-          "month": { "stemSipsin": "상관", "stem": "丁", "branch": "酉", "branchSipsin": "정관", "jijanggan": ["庚", "辛"] },
-          "year": { "stemSipsin": "식신", "stem": "丙", "branch": "子", "branchSipsin": "정인", "jijanggan": ["壬", "癸"] }
-        },
-        "daeun": ["辛卯", "壬辰", "癸巳", "甲午", "乙未", "丙申"],
-        "source": "사주풀이 공식교본",
-        "kw1": "부부관계",
-        "kw2": "관살혼잡",
-        "content": "가을에 태어난 갑목, 술토는 재고 귀인이라 재물을 모으는 재주 있고,\n자오유 도화성이 강하여 인기가 있는 형국이고, 유금 정관과, 경금 편관이 있어\n재혼 가능성이 많으며, 자식이 태어나면 남편을 심하게 극을 하여, 남편이\n오래 살기는 힘든 형국이라, 이혼이 가능한 명이 됨."
-      },
-      {
-        "id": 7,
-        "gender": "乾",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "편관", "stem": "丙", "branch": "戌", "branchSipsin": "편인", "jijanggan": ["辛", "丁", "戊"] },
-          "day": { "stemSipsin": "★", "stem": "庚", "branch": "午", "branchSipsin": "정관", "jijanggan": ["戊", "庚", "丙"] },
-          "month": { "stemSipsin": "편인", "stem": "壬", "branch": "寅", "branchSipsin": "편재", "jijanggan": ["戊", "丙", "甲"] },
-          "year": { "stemSipsin": "정관", "stem": "丁", "branch": "卯", "branchSipsin": "정재", "jijanggan": ["甲", "乙"] }
-        },
-        "daeun": ["丙申", "丁酉", "戊戌", "己亥", "庚子", "辛丑"],
-        "source": "사주풀이 공식교본",
-        "kw1": "직장",
-        "kw2": "승진/퇴직",
-        "content": "승진운 = 인오술 확국, 퇴직운 = 인신 충\n병술년에 고관이 된 명주, 병화 관성운 + 인오술\n화국= 관성 국 승진운, 경신년에 퇴직 = 인신충"
-      },
-      {
-        "id": 8,
-        "gender": "坤",
-        "genderHighlight": true,
-        "pillars": {
-          "hour": { "stemSipsin": "편관", "stem": "庚", "branch": "午", "branchSipsin": "상관", "jijanggan": ["丙", "丁"] },
-          "day": { "stemSipsin": "★", "stem": "甲", "branch": "午", "branchSipsin": "상관", "jijanggan": ["丙", "丁"] },
-          "month": { "stemSipsin": "식신", "stem": "丙", "branch": "申", "branchSipsin": "편관", "jijanggan": ["戊", "壬", "庚"] },
-          "year": { "stemSipsin": "식신", "stem": "丙", "branch": "寅", "branchSipsin": "비견", "jijanggan": ["戊", "丙", "甲"] }
-        },
-        "daeun": ["庚寅", "辛卯", "壬辰", "癸巳", "甲午", "乙未"],
-        "source": "사주풀이 공식교본",
-        "kw1": "자식",
-        "kw2": "자식이 흉",
-        "content": "배우자 2명, 화 자식이 너무 많아 흉, 득자 유별\n갑오일주 : 말을 탄 형상으로 인물이 좋고, 센스 있고, 인기 있으며 식상화기가\n강하여, 관성 rudra, 신금이 강한 불에 녹아서 없어지는 형국. 배우자 복이 약함"
+      "year": {
+        "stemSipsin": "편관",
+        "stem": "癸",
+        "branch": "亥",
+        "branchSipsin": "정관",
+        "jijanggan": [
+          "戊",
+          "甲",
+          "壬"
+        ]
       }
-    ];
+    },
+    "daeun": [
+      "丁巳",
+      "戊午",
+      "己未",
+      "庚申",
+      "辛酉",
+      "壬戌",
+      "癸亥"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "부부관계",
+    "kw2": "폭력적인 남편",
+    "content": "숨만 쉬고 사는 형국\n수생목을 하고, 나마는 물이 丁火를 극하여, 남편에게 구박당하는 형국"
+  },
+  {
+    "id": 2,
+    "gender": "乾",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "식신",
+        "stem": "壬",
+        "branch": "午",
+        "branchSipsin": "정관",
+        "jijanggan": [
+          "丙",
+          "丁"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "庚",
+        "branch": "申",
+        "branchSipsin": "비견",
+        "jijanggan": [
+          "戊",
+          "壬",
+          "庚"
+        ]
+      },
+      "month": {
+        "stemSipsin": "상관",
+        "stem": "癸",
+        "branch": "亥",
+        "branchSipsin": "식신",
+        "jijanggan": [
+          "戊",
+          "甲",
+          "壬"
+        ]
+      },
+      "year": {
+        "stemSipsin": "상관",
+        "stem": "癸",
+        "branch": "卯",
+        "branchSipsin": "정재",
+        "jijanggan": [
+          "甲",
+          "乙"
+        ]
+      }
+    },
+    "daeun": [
+      "丁巳",
+      "戊午",
+      "己未",
+      "庚申",
+      "辛酉",
+      "壬戌"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "부부관계",
+    "kw2": "배우자를 힘들게 하는 남자사주",
+    "content": "묘목은 작은 나무라, 많은 물, 수기를 감당을 할 수가 없다.\n재성, 묘목은 많은 물에 썩고 있는 형상으로 부인은 약하고, 일간은 너무 강하여\n독불장군 식으로 배우자를 괴롭히는 형상"
+  },
+  {
+    "id": 3,
+    "gender": "坤",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정재",
+        "stem": "庚",
+        "branch": "子",
+        "branchSipsin": "편관",
+        "jijanggan": [
+          "壬",
+          "癸"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "丁",
+        "branch": "丑",
+        "branchSipsin": "식신",
+        "jijanggan": [
+          "癸",
+          "辛",
+          "己"
+        ]
+      },
+      "month": {
+        "stemSipsin": "정관",
+        "stem": "壬",
+        "branch": "辰",
+        "branchSipsin": "상관",
+        "jijanggan": [
+          "乙",
+          "癸",
+          "戊"
+        ]
+      },
+      "year": {
+        "stemSipsin": "편재",
+        "stem": "辛",
+        "branch": "酉",
+        "branchSipsin": "편재",
+        "jijanggan": [
+          "庚",
+          "辛"
+        ]
+      }
+    },
+    "daeun": [
+      "戊戌",
+      "丁酉",
+      "丙申",
+      "乙未",
+      "甲午",
+      "癸巳"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "자식",
+    "kw2": "효자",
+    "content": "丁火일간은 나무의 생조가 없어, 너무 약하며, 水기 남편이 극하여 고생함\n자식을 낳으면, 자식이 토극수하여, 아버지 수의 기운을 제압하여, 어머니를 \n구해주는 좋은 형상이 되고, 자식이 태어나면 부부사이 좋아지며, 부자유친"
+  },
+  {
+    "id": 4,
+    "gender": "乾",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정관",
+        "stem": "癸",
+        "branch": "巳",
+        "branchSipsin": "비견",
+        "jijanggan": [
+          "戊",
+          "庚",
+          "丙"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "丙",
+        "branch": "戌",
+        "branchSipsin": "식신",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      },
+      "month": {
+        "stemSipsin": "정관",
+        "stem": "癸",
+        "branch": "卯",
+        "branchSipsin": "정인",
+        "jijanggan": [
+          "甲",
+          "乙"
+        ]
+      },
+      "year": {
+        "stemSipsin": "편관",
+        "stem": "壬",
+        "branch": "申",
+        "branchSipsin": "편재",
+        "jijanggan": [
+          "戊",
+          "壬",
+          "庚"
+        ]
+      }
+    },
+    "daeun": [
+      "丙申",
+      "丁酉",
+      "戊戌",
+      "己亥",
+      "庚子",
+      "辛丑",
+      "壬寅"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "자식",
+    "kw2": "강한 아버지를 극하여 어머니를 돕는 형국",
+    "content": "병화 일간이 수기가 강하여 힘을 못 쓰는 형국이며, 묘목이 많은 물에 부목되어\n자식인 병화를 도와줄수 없는 형국에서, 자식이 태어나면, 술토가 힘을 받아\n아버지, 수기를 극하여 어머니를 도와주는 형상"
+  },
+  {
+    "id": 5,
+    "gender": "坤",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정관",
+        "stem": "甲",
+        "branch": "戌",
+        "branchSipsin": "겁재",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "己",
+        "branch": "卯",
+        "branchSipsin": "편관",
+        "jijanggan": [
+          "甲",
+          "乙"
+        ]
+      },
+      "month": {
+        "stemSipsin": "비견",
+        "stem": "己",
+        "branch": "未",
+        "branchSipsin": "비견",
+        "jijanggan": [
+          "丁",
+          "乙",
+          "己"
+        ]
+      },
+      "year": {
+        "stemSipsin": "겁재",
+        "stem": "戊",
+        "branch": "辰",
+        "branchSipsin": "겁재",
+        "jijanggan": [
+          "乙",
+          "癸",
+          "戊"
+        ]
+      }
+    },
+    "daeun": [
+      "壬子",
+      "癸丑",
+      "甲寅",
+      "乙卯",
+      "丙辰",
+      "丁巳",
+      "戊午"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "부부관계",
+    "kw2": "음란의 구성",
+    "content": "묘목 남편을 두고, 갑목 남의 남자와 합을 하면 남의 남자를 사랑하는 형국"
+  },
+  {
+    "id": 6,
+    "gender": "坤",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "편관",
+        "stem": "庚",
+        "branch": "午",
+        "branchSipsin": "상관",
+        "jijanggan": [
+          "戊",
+          "庚",
+          "丙"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "甲",
+        "branch": "戌",
+        "branchSipsin": "편재",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      },
+      "month": {
+        "stemSipsin": "상관",
+        "stem": "丁",
+        "branch": "酉",
+        "branchSipsin": "정관",
+        "jijanggan": [
+          "庚",
+          "辛"
+        ]
+      },
+      "year": {
+        "stemSipsin": "식신",
+        "stem": "丙",
+        "branch": "子",
+        "branchSipsin": "정인",
+        "jijanggan": [
+          "壬",
+          "癸"
+        ]
+      }
+    },
+    "daeun": [
+      "辛卯",
+      "壬辰",
+      "癸巳",
+      "甲午",
+      "乙未",
+      "丙申"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "부부관계",
+    "kw2": "관살혼잡",
+    "content": "가을에 태어난 갑목, 술토는 재고 귀인이라 재물을 모으는 재주 있고,\n자오유 도화성이 강하여 인기가 있는 형국이고, 유금 정관과, 경금 편관이 있어\n재혼 가능성이 많으며, 자식이 태어나면 남편을 심하게 극을 하여, 남편이\n오래 살기는 힘든 형국이라, 이혼이 가능한 명이 됨."
+  },
+  {
+    "id": 7,
+    "gender": "乾",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "편관",
+        "stem": "丙",
+        "branch": "戌",
+        "branchSipsin": "편인",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "庚",
+        "branch": "午",
+        "branchSipsin": "정관",
+        "jijanggan": [
+          "戊",
+          "庚",
+          "丙"
+        ]
+      },
+      "month": {
+        "stemSipsin": "편인",
+        "stem": "壬",
+        "branch": "寅",
+        "branchSipsin": "편재",
+        "jijanggan": [
+          "戊",
+          "丙",
+          "甲"
+        ]
+      },
+      "year": {
+        "stemSipsin": "정관",
+        "stem": "丁",
+        "branch": "卯",
+        "branchSipsin": "정재",
+        "jijanggan": [
+          "甲",
+          "乙"
+        ]
+      }
+    },
+    "daeun": [
+      "丙申",
+      "丁酉",
+      "戊戌",
+      "己亥",
+      "庚子",
+      "辛丑"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "직장",
+    "kw2": "승진/퇴직",
+    "content": "승진운 = 인오술 확국, 퇴직운 = 인신 충\n병술년에 고관이 된 명주, 병화 관성운 + 인오술\n화국= 관성 국 승진운, 경신년에 퇴직 = 인신충"
+  },
+  {
+    "id": 8,
+    "gender": "坤",
+    "genderHighlight": true,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "편관",
+        "stem": "庚",
+        "branch": "午",
+        "branchSipsin": "상관",
+        "jijanggan": [
+          "丙",
+          "丁"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "甲",
+        "branch": "午",
+        "branchSipsin": "상관",
+        "jijanggan": [
+          "丙",
+          "丁"
+        ]
+      },
+      "month": {
+        "stemSipsin": "식신",
+        "stem": "丙",
+        "branch": "申",
+        "branchSipsin": "편관",
+        "jijanggan": [
+          "戊",
+          "壬",
+          "庚"
+        ]
+      },
+      "year": {
+        "stemSipsin": "식신",
+        "stem": "丙",
+        "branch": "寅",
+        "branchSipsin": "비견",
+        "jijanggan": [
+          "戊",
+          "丙",
+          "甲"
+        ]
+      }
+    },
+    "daeun": [
+      "庚寅",
+      "辛卯",
+      "壬辰",
+      "癸巳",
+      "甲午",
+      "乙未"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "자식",
+    "kw2": "자식이 흉",
+    "content": "배우자 2명, 화 자식이 너무 많아 흉, 득자 유별\n갑오일주 : 말을 탄 형상으로 인물이 좋고, 센스 있고, 인기 있으며 식상화기가\n강하여, 관성 rudra, 신금이 강한 불에 녹아서 없어지는 형국. 배우자 복이 약함"
+  },
+  {
+    "id": 9,
+    "gender": "乾",
+    "genderHighlight": false,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정재",
+        "stem": "甲",
+        "branch": "午",
+        "branchSipsin": "편관",
+        "jijanggan": [
+          "丙",
+          "丁"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "辛",
+        "branch": "卯",
+        "branchSipsin": "편재",
+        "jijanggan": [
+          "甲",
+          "乙"
+        ]
+      },
+      "month": {
+        "stemSipsin": "비견",
+        "stem": "辛",
+        "branch": "丑",
+        "branchSipsin": "편인",
+        "jijanggan": [
+          "癸",
+          "辛",
+          "己"
+        ]
+      },
+      "year": {
+        "stemSipsin": "비견",
+        "stem": "辛",
+        "branch": "酉",
+        "branchSipsin": "겁재",
+        "jijanggan": [
+          "庚",
+          "辛"
+        ]
+      }
+    },
+    "daeun": [
+      "甲午",
+      "乙未",
+      "丙申",
+      "丁酉",
+      "戊戌",
+      "己亥",
+      "庚子"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "재력",
+    "kw2": "재성혼잡",
+    "content": "어머니 궁에 丑土 편인이라 어머니 덕이 있는 사주로, 재물을 물려받을 수 있는 사주 구성이 되고. 甲木은 정재이고, 배우자궁 일지에 卯木은 편재이며, 편재는 큰돈이고 큰 무대. 활동무대가 크고 넓다고 합니다. 일지에 편재는 배우자가 재를 취하는 능력이 좋다고 통변하며, 배우자나 처가가, 재력가 일수 있다고 하며. 현실적인 배우자 좋은 배우자입니다. 남자사주에 재성이 음양이 다르면서 둘이면. 배우자와 이별수가 있고. 비견 겁재는 일간의 힘이 되고, 대항력이며, 경쟁력 이고, 호승심이 되고. 비견 겁재는 일간의 분신으로, 하나의 몸으로 보아야 하며. 丁酉대운에, 丙辰 년을 만나면, 사망 아니면 중상의 운이 됩니다. 丙辰년을 만나면=丙火는 辛金과 합을 하여 辛金의기능이 상실되며. 辰土는 酉金과 합을 하면, 일간 辛金의 분신이, 기능 상실이 되는 이치로 사망에 이를 수도 있는 흉한 운기가 되는 것이고. 일간과, 일지나, 건록 양인을, 충을 하거나 합을 하여 기능이 상실되면 병이 유발하거나, 사망의 운기가 됩니다."
+  },
+  {
+    "id": 10,
+    "gender": "坤",
+    "genderHighlight": false,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "상관",
+        "stem": "己",
+        "branch": "丑",
+        "branchSipsin": "상관",
+        "jijanggan": [
+          "癸",
+          "辛",
+          "己"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "丙",
+        "branch": "戌",
+        "branchSipsin": "식신",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      },
+      "month": {
+        "stemSipsin": "식신",
+        "stem": "戊",
+        "branch": "戌",
+        "branchSipsin": "식신",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      },
+      "year": {
+        "stemSipsin": "비견",
+        "stem": "丙",
+        "branch": "寅",
+        "branchSipsin": "편인",
+        "jijanggan": [
+          "戊",
+          "丙",
+          "甲"
+        ]
+      }
+    },
+    "daeun": [
+      "壬辰",
+      "癸巳",
+      "甲午",
+      "乙未",
+      "丙申",
+      "丁酉"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "부부관계",
+    "kw2": "식신多",
+    "content": "화개가 강하면 예, 기능, 장인정신이 강하고, 지장간에 신금 배우자, 여러 남자를 만나고 헤어지는 명이됨. 백호, 괴강 기질이 강하여, 많이 거느리는 형상"
+  },
+  {
+    "id": 11,
+    "gender": "坤",
+    "genderHighlight": false,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정관",
+        "stem": "戊",
+        "branch": "午",
+        "branchSipsin": "편재",
+        "jijanggan": [
+          "丙",
+          "丁"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "癸",
+        "branch": "丑",
+        "branchSipsin": "편관",
+        "jijanggan": [
+          "癸",
+          "辛",
+          "己"
+        ]
+      },
+      "month": {
+        "stemSipsin": "상관",
+        "stem": "甲",
+        "branch": "辰",
+        "branchSipsin": "정관",
+        "jijanggan": [
+          "乙",
+          "癸",
+          "戊"
+        ]
+      },
+      "year": {
+        "stemSipsin": "겁재",
+        "stem": "壬",
+        "branch": "申",
+        "branchSipsin": "정인",
+        "jijanggan": [
+          "戊",
+          "壬",
+          "庚"
+        ]
+      }
+    },
+    "daeun": [
+      "丁戌",
+      "戊亥",
+      "己子",
+      "庚丑",
+      "辛寅",
+      "癸卯"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "부부관계",
+    "kw2": "관살혼잡",
+    "content": "목을 키우는 명으로 건강하고, 재물은 있으며, 여러남자를 만나고 이별하는 형상 계축 백호, 갑진 백호 기질이 강하여, 이혼하면 가주가 되어 혼자서도 잘 살수 있는 명"
+  },
+  {
+    "id": 12,
+    "gender": "乾",
+    "genderHighlight": false,
+    "pillars": {
+      "hour": {
+        "stemSipsin": "정재",
+        "stem": "戊",
+        "branch": "寅",
+        "branchSipsin": "겁재",
+        "jijanggan": [
+          "戊",
+          "丙",
+          "甲"
+        ]
+      },
+      "day": {
+        "stemSipsin": "★",
+        "stem": "乙",
+        "branch": "卯",
+        "branchSipsin": "비견",
+        "jijanggan": [
+          "甲",
+          "乙"
+        ]
+      },
+      "month": {
+        "stemSipsin": "식신",
+        "stem": "丁",
+        "branch": "亥",
+        "branchSipsin": "정인",
+        "jijanggan": [
+          "癸",
+          "甲",
+          "壬"
+        ]
+      },
+      "year": {
+        "stemSipsin": "정관",
+        "stem": "庚",
+        "branch": "戌",
+        "branchSipsin": "정재",
+        "jijanggan": [
+          "辛",
+          "丁",
+          "戊"
+        ]
+      }
+    },
+    "daeun": [
+      "癸巳",
+      "壬辰",
+      "辛卯",
+      "庚寅",
+      "己丑",
+      "戊子"
+    ],
+    "source": "사주풀이 공식교본",
+    "kw1": "재력",
+    "kw2": "재성운",
+    "content": "천간에 식상, 재성, 관성이 있고, 지지에 뿌리를 내려, 일간이 신강하며 먹을 복, 재물 복. 명예 복이 모두 있어 운에서 오면 다 취할 수 있고. 庚辰년, 庚金 관성과 합을 하고, 辰土 재성 운이, 寅 卯辰 국을 이룬 덕으로, 주식을 매입하여 많은 돈을 벌었다고 합니다. 辰土와 戌土는 辰戌沖이 되나. 辰土 재성 운이 寅卯辰 방합으로 국을 이루니 辰戌 충은 발생하지 아니하며. 방합 만 성립을 하여 辰土 재성 운이 국을 이루어 재물 상승 운이 됩니다. 丁亥 년에 주식으로 손해를 봤다고 합니다. 亥水 정인운 일간이 강한데, 인성 운은 과하여 기신 운이 되고. 주식으로 손해를 본 달은, 乙巳 月이고, 乙木 運은 원국에 庚金 관성과 합을 하면, 현재의 근무처를 남이 가져가는 형국으로, 근무처가 없어지면. 봉급이 중단되는 형국이 되고. 월운에 巳火는 원국에 月支, 亥水와 상충이 되어, 손재 운이 됩니다. 식상은 일간의 마음이고 계획이며, 실천을 의미하니, 충이되면 신용이나 명예가 하락하고, 투자를 하면, 재물 손재 운이 됩니다."
+  }
+];
     const STORAGE_KEY = 'saju_textbook_records_v1';
     const STORAGE_META_KEY = 'saju_textbook_meta_v1';
 
@@ -527,6 +1989,17 @@
       return `<span class="daeun-chip ${bg}">${chars}</span>`;
     }
 
+    function recordKey(r) {
+      const p = r.pillars || {};
+      const ganji = [
+        (p.hour && p.hour.stem || '') + (p.hour && p.hour.branch || ''),
+        (p.day && p.day.stem || '') + (p.day && p.day.branch || ''),
+        (p.month && p.month.stem || '') + (p.month && p.month.branch || ''),
+        (p.year && p.year.stem || '') + (p.year && p.year.branch || '')
+      ].join('');
+      return [ganji, (r.kw1 || '').trim(), (r.kw2 || '').trim()].join('|');
+    }
+
     function loadInitialData() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -545,7 +2018,7 @@
       }
       records = DEFAULT_RECORDS.slice();
       document.getElementById('dataStatus').textContent =
-        `기본 내장 데이터 사용 중 (사주풀이 교본 정리(간명분석용).xlsx · 총 ${records.length}건)`;
+        `기본 내장 데이터 사용 중 (총 ${records.length}건)`;
     }
 
     function esc(s) {
@@ -687,62 +2160,103 @@
       }).join('');
     }
 
-    function parseWorkbook(wb, filename) {
-      const targetName = wb.SheetNames.find(n => n.includes('간명분석')) || wb.SheetNames[0];
-      const ws = wb.Sheets[targetName];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    // 모든 시트를 유연하게 스캔하여 時/日/月/年 블록 위치가 조금 바뀌어도 인식
+    function findBlocksInWorkbook(wb) {
+      const candidates = wb.SheetNames.slice().sort((a, b) => {
+        const aScore = a.includes('간명분석') ? -1 : 0;
+        const bScore = b.includes('간명분석') ? -1 : 0;
+        return aScore - bScore;
+      });
 
-      const cell = (r, c) => {
-        if (!rows[r] || rows[r][c] === undefined || rows[r][c] === null) return '';
-        return String(rows[r][c]).trim();
-      };
+      for (const sheetName of candidates) {
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        const cell = (r, c) => {
+          if (!rows[r] || rows[r][c] === undefined || rows[r][c] === null) return '';
+          return String(rows[r][c]).replace(/\s+/g, ' ').trim();
+        };
 
-      const starts = [];
-      for (let r = 0; r < rows.length; r++) {
-        if (cell(r, 1) === '時' && cell(r, 3) === '日') {
-          starts.push(r);
+        const starts = [];
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r] || [];
+          let cHour = -1, cDay = -1, cMonth = -1, cYear = -1;
+          for (let c = 0; c < row.length; c++) {
+            const v = cell(r, c);
+            if (cHour === -1 && (v === '時' || v.includes('時'))) cHour = c;
+            else if (cHour !== -1 && cDay === -1 && (v === '日' || v.includes('日'))) cDay = c;
+            else if (cDay !== -1 && cMonth === -1 && (v === '月' || v.includes('月'))) cMonth = c;
+            else if (cMonth !== -1 && cYear === -1 && (v === '年' || v.includes('年'))) cYear = c;
+          }
+          if (cHour !== -1 && cDay !== -1 && cMonth !== -1 && cYear !== -1) {
+            starts.push({ r, cHour, cDay, cMonth, cYear });
+          }
+        }
+
+        if (starts.length > 0) {
+          return { sheetName, ws, rows, cell, starts };
         }
       }
+      return null;
+    }
 
-      if (starts.length === 0) {
-        alert('시트에서 사주 명식 블록(時 · 日 · 月 · 年)을 찾지 못했습니다.');
+    function parseWorkbook(wb, filename) {
+      const found = findBlocksInWorkbook(wb);
+      if (!found) {
+        alert('모든 시트에서 사주 명식 블록(時 · 日 · 月 · 年)을 찾지 못했습니다.\n시트 이름: ' + wb.SheetNames.join(', '));
         return;
       }
 
-      const parsed = starts.map((r, i) => {
-        const nextR = (i + 1 < starts.length) ? starts[i + 1] : rows.length;
+      const { sheetName, ws, rows, cell, starts } = found;
+
+      const parsed = starts.map((st, i) => {
+        const r = st.r;
+        const nextR = (i + 1 < starts.length) ? starts[i + 1].r : rows.length;
         const meta = { source: '', kw1: '', kw2: '', content: '' };
+
         for (let rr = r; rr < nextR; rr++) {
-          const lbl = cell(rr, 1);
-          const val = cell(rr, 4);
+          const lbl = cell(rr, st.cHour);
+          const val = cell(rr, st.cDay + 1) || cell(rr, 4);
           if (lbl.includes('출처')) meta.source = val;
-          else if (lbl.includes('키워드 1') || lbl === '키워드1') meta.kw1 = val;
-          else if (lbl.includes('키워드 2') || lbl === '키워드2') meta.kw2 = val;
+          else if (lbl.includes('키워드 1') || lbl.includes('키워드1')) meta.kw1 = val;
+          else if (lbl.includes('키워드 2') || lbl.includes('키워드2')) meta.kw2 = val;
           else if (lbl.includes('내용')) meta.content = val;
         }
 
-        const cols = [5, 7, 9, 11, 13, 15, 17];
         const daeun = [];
-        cols.forEach(c => {
+        for (let c = st.cMonth; c <= st.cMonth + 12; c += 2) {
           const g = cell(r + 12, c);
           const j = cell(r + 14, c);
           if (g || j) daeun.push(g + j);
-        });
+        }
 
         const jijang = (col) => [cell(r + 7, col), cell(r + 8, col), cell(r + 9, col)].filter(Boolean);
 
-        const genderCell = ws[XLSX.utils.encode_cell({ r: r + 1, c: 19 })];
+        // 성별(乾/坤) 위치: 기본 19열 우선, 없으면 해당 행 오른쪽 탐색
+        let genderCol = 19;
+        let gender = cell(r + 1, genderCol);
+        if (gender !== '乾' && gender !== '坤') {
+          const row1 = rows[r + 1] || [];
+          for (let c = st.cYear + 1; c < row1.length; c++) {
+            const v = cell(r + 1, c);
+            if (v === '乾' || v === '坤') {
+              gender = v;
+              genderCol = c;
+              break;
+            }
+          }
+        }
+        const genderCell = ws[XLSX.utils.encode_cell({ r: r + 1, c: genderCol })];
         const genderHighlight = !!(genderCell && genderCell.s && genderCell.s.fgColor && String(genderCell.s.fgColor.rgb || '').toUpperCase().endsWith('FFFF00'));
 
         return {
           id: i + 1,
-          gender: cell(r + 1, 19),
+          gender,
           genderHighlight,
           pillars: {
-            hour:  { stemSipsin: cell(r + 1, 1), stem: cell(r + 2, 1), branch: cell(r + 4, 1), branchSipsin: cell(r + 6, 1), jijanggan: jijang(1) },
-            day:   { stemSipsin: cell(r + 1, 3), stem: cell(r + 2, 3), branch: cell(r + 4, 3), branchSipsin: cell(r + 6, 3), jijanggan: jijang(3) },
-            month: { stemSipsin: cell(r + 1, 5), stem: cell(r + 2, 5), branch: cell(r + 4, 5), branchSipsin: cell(r + 6, 5), jijanggan: jijang(5) },
-            year:  { stemSipsin: cell(r + 1, 7), stem: cell(r + 2, 7), branch: cell(r + 4, 7), branchSipsin: cell(r + 6, 7), jijanggan: jijang(7) }
+            hour:  { stemSipsin: cell(r + 1, st.cHour),  stem: cell(r + 2, st.cHour),  branch: cell(r + 4, st.cHour),  branchSipsin: cell(r + 6, st.cHour),  jijanggan: jijang(st.cHour) },
+            day:   { stemSipsin: cell(r + 1, st.cDay),   stem: cell(r + 2, st.cDay),   branch: cell(r + 4, st.cDay),   branchSipsin: cell(r + 6, st.cDay),   jijanggan: jijang(st.cDay) },
+            month: { stemSipsin: cell(r + 1, st.cMonth), stem: cell(r + 2, st.cMonth), branch: cell(r + 4, st.cMonth), branchSipsin: cell(r + 6, st.cMonth), jijanggan: jijang(st.cMonth) },
+            year:  { stemSipsin: cell(r + 1, st.cYear),  stem: cell(r + 2, st.cYear),  branch: cell(r + 4, st.cYear),  branchSipsin: cell(r + 6, st.cYear),  jijanggan: jijang(st.cYear) }
           },
           daeun,
           source: meta.source,
@@ -752,9 +2266,21 @@
         };
       });
 
-      records = parsed;
+      // 기존 records에 중복 제외 병합
+      const existingKeys = new Set(records.map(recordKey));
+      let addedCount = 0;
+      parsed.forEach(item => {
+        const key = recordKey(item);
+        if (!existingKeys.has(key)) {
+          existingKeys.add(key);
+          records.push(item);
+          addedCount++;
+        }
+      });
+      records.forEach((item, idx) => { item.id = idx + 1; });
+
       const nowStr = new Date().toLocaleString('ko-KR');
-      const metaLabel = `${filename} · ${nowStr}`;
+      const metaLabel = `${filename} (${sheetName}) · +${addedCount}건 추가 · ${nowStr}`;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
         localStorage.setItem(STORAGE_META_KEY, metaLabel);
@@ -765,6 +2291,26 @@
         `업데이트 완료 (${metaLabel} · 총 ${records.length}건)`;
       populateKw1();
       renderResults();
+      alert(`"${sheetName}" 시트에서 ${parsed.length}건을 읽었습니다.\n중복 제외 후 ${addedCount}건이 새로 추가되었습니다. (전체 ${records.length}건)\n\nGitHub Pages에 전체 공개하려면 [GitHub용 HTML 저장] 버튼을 눌러 다운로드한 파일을 저장소에 업로드하세요.`);
+    }
+
+    // 현재 records를 DEFAULT_RECORDS에 내장한 GitHub 배포용 HTML 다운로드
+    function exportHtmlForGitHub() {
+      const jsonText = JSON.stringify(records, null, 2);
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const updatedHtml = docHtml.replace(
+        /const DEFAULT_RECORDS = \[([\s\S]*?)\];/,
+        `const DEFAULT_RECORDS = ${jsonText};`
+      );
+      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'myeonsik_study.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     document.getElementById('excelInput').addEventListener('change', function (e) {
@@ -788,12 +2334,14 @@
       e.target.value = '';
     });
 
+    document.getElementById('btnExportHtml').addEventListener('click', exportHtmlForGitHub);
+
     document.getElementById('btnResetDefault').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(STORAGE_META_KEY);
       records = DEFAULT_RECORDS.slice();
       document.getElementById('dataStatus').textContent =
-        `기본 내장 데이터 사용 중 (사주풀이 교본 정리(간명분석용).xlsx · 총 ${records.length}건)`;
+        `기본 내장 데이터 사용 중 (총 ${records.length}건)`;
       populateKw1();
       renderResults();
     });
@@ -816,5 +2364,5 @@
     populateKw1();
     renderResults();
   </script>
-</body>
-</html>
+
+</body></html>
